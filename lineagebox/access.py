@@ -61,6 +61,7 @@ SCOPED = {
     "paper_seen": "account_id = {account}",
     "paper_offer": "account_id = {account}",
     "comment": "image_id IN temp.seen_image",
+    "back_scan": "image_id IN temp.seen_image",  # the scan of its back attached by hand (back_scans.py)
     "video_chapters": "image_id IN temp.seen_image",
     "image_place": "image_id IN temp.seen_image",  # placed on the map by hand (places.py)
     "folder_place": "folder_id IN temp.seen_folder",

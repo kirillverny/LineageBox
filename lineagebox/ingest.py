@@ -812,6 +812,7 @@ def _has_work(con: sqlite3.Connection, image_id: int) -> bool:
           OR EXISTS (SELECT 1 FROM image_tag WHERE image_id = :i AND source = 'user')
           OR EXISTS (SELECT 1 FROM image_place WHERE image_id = :i)
           OR EXISTS (SELECT 1 FROM comment WHERE image_id = :i) OR EXISTS (SELECT 1 FROM story WHERE image_id = :i)
+          OR EXISTS (SELECT 1 FROM back_scan WHERE image_id = :i AND removed_at IS NULL)
           OR EXISTS (SELECT 1 FROM album_photo WHERE image_id = :i)
           OR EXISTS (SELECT 1 FROM tour_photo WHERE image_id = :i)
           OR EXISTS (SELECT 1 FROM favourite WHERE image_id = :i))""", {"i": image_id}).fetchone() is not None

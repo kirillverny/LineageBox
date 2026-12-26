@@ -581,6 +581,12 @@ opens the photo, and ↗ still opens it in a new tab. On a phone or tablet, hold
   the wheel; **⛶** (or **v**) shows only the photo.
 - The faces found on the photo are outlined on it, with their names; click or tap one to name it, or to fix its name.
   **☺ Faces** (or **f**) hides the outlines.
+- **⇄ Turn over** (or **b**) turns the photo over to the back of the print, and to its front again; the back zooms like
+  the front. It shows on photos with a scan of their back: attach one under **The back of the print**, near the foot of
+  the side panel, a JPEG, PNG, TIFF or HEIC of up to 200 MB. Anyone who can see the photo can attach one and sees it
+  turned over; whoever attached it, or an admin, can pick another or take it off (**Undo** brings it back for a month).
+  The scan is kept in LineageBox's catalog folder, never in your photo folders. A back your scanner saved beside its
+  front ([backs of prints](#dates)) turns over too, for those who may see that back.
 - **The side panel** starts with when and where it was taken (**Change the date** under them), then its caption, the
   people in it, the AI's description, and comments and stories; similar photos, albums, details, the files and tools
   come after. **People** says how many faces are still unnamed, and shows each one, ready to name. In a crowd, more
@@ -1387,7 +1393,8 @@ The menu at the side shows one part at a time (on a phone, it is above the setti
 - In a box for a name, `↓` `↑` go through the people suggested and Enter uses the one picked; Enter with none picked
   adds the name as typed.
 - `g` then a letter goes to a page (the help lists them).
-- On a photo, `←` `→` step through photos and `Esc` goes back; `h` gives it your heart, or takes it off.
+- On a photo, `←` `→` step through photos and `Esc` goes back; `h` gives it your heart, or takes it off,
+  and `b` turns it over, when its back is scanned.
 - On a tour, an album or Your favorites, `p` plays the slideshow. The slideshow holds the keyboard while it plays:
   space pauses, `←` `→` step, `Esc` closes it and puts you back on **Play**; a screen reader stays in it.
 - On someone's Through the years, `p` plays or pauses and `←` `→` step a year.

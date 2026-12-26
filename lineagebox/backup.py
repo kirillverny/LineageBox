@@ -48,8 +48,9 @@ RETRY_AFTER = timedelta(hours=3)   # after a try that failed
 OVERDUE = timedelta(days=2)        # without a good copy for this long: a problem on the Status page
 LEFT_OVER = timedelta(hours=12)    # a temporary file this old was left by a copy cut off (a restart, a power cut)
 # What the family gave LineageBox that isn't in the catalog: its folder (in the data folder, and beside the copies), the
-# catalog's table of it, how its files are named there (stories.add, music.add), and what it is in words
+# catalog's table of it, how its files are named there (stories.save, back_scans.attach, music.add), and what it is in words
 SOUNDS = (("stories", "story", "*/*", re.compile(r"[0-9a-f]{2}/[0-9a-f]{32}\.\w+"), "the recorded stories"),
+          ("backs", "back_scan", "*/*", re.compile(r"[0-9a-f]{2}/[0-9a-f]{32}\.\w+"), "the scans of photos' backs"),
           ("music", "music", "*", re.compile(r"[0-9a-f]{64}\.\w+"), "the slideshow music"))
 WAIT = 20.0                        # seconds Back up now waits for its copy before answering that it carries on
 
