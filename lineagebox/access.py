@@ -63,7 +63,9 @@ SCOPED = {
     "comment": "image_id IN temp.seen_image",
     # the family's words in other languages (wording.py): of whom and what they see; tags are everyone's
     "wording": "person_id IN temp.seen_person OR comment_id IN (SELECT id FROM temp.comment) OR tag_id IS NOT NULL "
-               "OR album_id IN (SELECT id FROM temp.album) OR paper_id IN temp.seen_image",
+               "OR (album_id IN (SELECT id FROM temp.album) AND (image_id IS NULL OR image_id IN temp.seen_image)) "
+               "OR paper_id IN temp.seen_image OR place_name IN (SELECT name FROM main.image_place WHERE image_id IN "
+               "temp.seen_image UNION SELECT name FROM main.folder_place WHERE folder_id IN temp.seen_folder)",
     "back_scan": "image_id IN temp.seen_image",  # the scan of its back attached by hand (back_scans.py)
     "video_chapters": "image_id IN temp.seen_image",
     "image_place": "image_id IN temp.seen_image",  # placed on the map by hand (places.py)

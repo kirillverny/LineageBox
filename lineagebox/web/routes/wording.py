@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 
-from lineagebox import catalog, changes, tagging, wording
+from lineagebox import catalog, changes, places, tagging, wording
 from lineagebox.i18n import gettext
 from lineagebox.web.common import ADMIN, MEMBER, from_app, image_or_404, people_or_404
 from lineagebox.web.deps import con, site, viewer, writer
@@ -17,23 +17,28 @@ from lineagebox.web.site import Site
 router = APIRouter()
 ACCESS = {
     "/api/people/{person_id}/wording": MEMBER,
+    "/api/people/{person_id}/story/wording": MEMBER,
     "/api/images/{image_id}/caption/wording": MEMBER,
+    "/api/images/{image_id}/place/wording": MEMBER,
     "/api/tags/{tag_id}/wording": ADMIN,  # as renaming it
     "/api/albums/{album_id}/wording": MEMBER,  # whoever made it, or an admin
+    "/api/albums/{album_id}/photos/{image_id}/wording": MEMBER,  # the same
     "/api/historical/{paper_id}/wording": MEMBER,
 }
 # {"name:ru": "Эмма"}: a field and a language, and the words (wording.save)
 Words = Annotated[dict[str, Annotated[str, Field(max_length=2200)]], Field(max_length=200)]
+Story = Annotated[dict[str, Annotated[str, Field(max_length=21000)]], Field(max_length=50)]
 
 
-def _save(s: Site, w, v, kind: str, item_id: int, words: dict[str, str], tab: str, summary: str) -> dict:
-    """Keep the words, and have the photos they are found by searched again. tab: the kind of change, as Recent changes
-    groups them."""
-    with changes.tracking(w, v, tab, summary, wording.spec(kind, item_id)) as kept:
-        wording.save(w, kind, item_id, words, v.account_id)
+def _save(s: Site, w, v, kind: str, item, words: dict[str, str], tab: str, summary: str,
+          searched: bool = True) -> dict:
+    """Keep the words, and have the photos they are found by (if they are: searched) searched again. tab: the kind of
+    change, as Recent changes groups them."""
+    with changes.tracking(w, v, tab, summary, wording.spec(kind, item)) as kept:
+        wording.save(w, kind, item, words, v.account_id)
     if kept.id is None:
         return {"message": gettext("Nothing changed.")}
-    ids = sorted(wording.photos(w, [dict.fromkeys(wording.COLUMNS) | {wording.KINDS[kind].column: item_id}]))
+    ids = sorted(wording.photos(w, [wording.row_of(kind, item)])) if searched else []
     later = tagging.reindex_many(w, ids)
     w.commit()
     if later:
@@ -48,6 +53,17 @@ def person_wording(person_id: int, body: Words, v=Depends(viewer), c=Depends(con
     people_or_404(c, person_id)
     name = catalog.person(c, person_id)["name"]
     return _save(s, w, v, "person", person_id, body, "person", f"Wrote {name}'s name in other languages")
+
+
+@router.post("/api/people/{person_id}/story/wording", dependencies=[Depends(from_app)])
+def story_wording(person_id: int, body: Story, v=Depends(viewer), c=Depends(con), w=Depends(writer),
+                  s: Site = Depends(site)):
+    people_or_404(c, person_id)
+    p = catalog.person(c, person_id)
+    if not p["biography"]:
+        raise HTTPException(404, "Nobody has written their life story yet: reload the page.")
+    return _save(s, w, v, "person", person_id, body, "person", f"Wrote {p['name']}'s life story in other languages",
+                 searched=False)
 
 
 @router.post("/api/images/{image_id}/caption/wording", dependencies=[Depends(from_app)])
@@ -73,6 +89,29 @@ def album_wording(album_id: int, body: Words, v=Depends(viewer), c=Depends(con),
                   s: Site = Depends(site)):
     a = _own_album(c, v, album_id)
     return _save(s, w, v, "album", album_id, body, "album", f"Wrote the album “{a['name']}” in other languages")
+
+
+@router.post("/api/albums/{album_id}/photos/{image_id}/wording", dependencies=[Depends(from_app)])
+def album_caption_wording(album_id: int, image_id: int, body: Words, v=Depends(viewer), c=Depends(con),
+                          w=Depends(writer), s: Site = Depends(site)):
+    a = _own_album(c, v, album_id)
+    if not c.execute("SELECT 1 FROM album_photo WHERE album_id = ? AND image_id = ? AND caption != ''",
+                     (album_id, image_id)).fetchone():
+        raise HTTPException(404, "The album has no caption for this photo any more: reload the page.")
+    return _save(s, w, v, "album caption", (album_id, image_id), body, "album",
+                 f"Wrote a caption in the album “{a['name']}” in other languages")
+
+
+@router.post("/api/images/{image_id}/place/wording", dependencies=[Depends(from_app)])
+def place_wording(image_id: int, body: Words, v=Depends(viewer), c=Depends(con), w=Depends(writer),
+                  s: Site = Depends(site)):
+    """What the place this photo is at is called in other languages, for every photo at a place of that name: anyone
+    who sees the photo, as they may put it on the map."""
+    image_or_404(c, image_id)
+    name = places.written_name(c, image_id, places.photo_place(c, image_id, catalog.image(c, image_id)))
+    if not name:
+        raise HTTPException(404, "The place has no name any more: reload the page.")
+    return _save(s, w, v, "place", name, body, "places", f"Wrote the place “{name}” in other languages")
 
 
 @router.post("/api/historical/{paper_id}/wording", dependencies=[Depends(from_app)])

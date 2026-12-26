@@ -110,8 +110,11 @@
     </div>
     <form class="album-caption" data-api="/api/albums/{{ album.id }}/caption">
       <input type="hidden" name="image_id" value="{{ p.id }}">
-      <input name="text" value="{{ p.caption }}" maxlength="500" placeholder="{{ p.own or _('A caption for this album') }}" aria-label="{{ _("The album's caption for this photo") }}" data-submit>
+      <input name="text" value="{{ caption_words[p.id].caption[""] if p.id in caption_words }}" maxlength="500" placeholder="{{ p.own or _('A caption for this album') }}" aria-label="{{ _("The album's caption for this photo") }}" data-submit>
     </form>
+    {%- if p.id in caption_words %}
+    {{ m.in_other_languages("/api/albums/%d/photos/%d/wording"|format(album.id, p.id), caption_words[p.id], [("caption", none, 500)]) }}
+    {%- endif %}
   </li>
   {%- endfor %}
 </ol>

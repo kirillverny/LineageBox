@@ -363,6 +363,8 @@ def image_page(request: Request, image_id: int, ctx: str = "", v=Depends(viewer)
                 f.update(name=outside[f["person_id"]], outside=True)
         linked += [{"id": p, "name": n, "outside": True} for p, n in outside.items() if p not in on_faces]
     doc = documents.get(c, image_id)
+    place = map_places.photo_place(c, image_id, img)
+    place_name = map_places.written_name(c, image_id, place)
     names = dict(c.execute("SELECT id, name FROM person"))
     other_side = back_scans.other_side(c, image_id) if img["media"] == "photo" and not img["error"] else None
     # worked out against everyone; shown only for someone the viewer sees (names holds only them)
@@ -398,7 +400,8 @@ def image_page(request: Request, image_id: int, ctx: str = "", v=Depends(viewer)
                 download=download, words=_words(w, v, image_id),
                 # the face each person in it is shown by (People, Family, the tree), so this one can be made it
                 portraits={pid: life.portrait(c, pid) for pid in {f["person_id"] for f in faces if f["person_id"]}},
-                place=map_places.photo_place(c, image_id, img), xmp=sidecars.packet(c, image_id) is not None,
+                place=place, place_words=wording.of(c, "place", place_name) if place_name else None,
+                xmp=sidecars.packet(c, image_id) is not None,
                 live=catalog.live_clip(c, image_id) if not is_video else None,
                 favorite=favorites.has(w, v, image_id), in_albums=albums.containing(c, image_id),
                 sharing=share_panel(w, v, "image", image_id) if getattr(request.state, "account", None) and (

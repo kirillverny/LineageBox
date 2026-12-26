@@ -25,6 +25,7 @@ from pathlib import Path
 from lineagebox import access, catalog, changes, comments, dates, errors, events, i18n, places, sheets, tagging, wording
 
 FIELDS = ("file", "number", "caption", "tags", "date", "precision", "spot", "place")
+SAID = ("caption", "place")  # those that can be said in other languages too: "caption:ru"
 PRECISIONS = ("day", "month", "year", "decade", "unknown")
 _COLUMN = re.compile(r"\{([^{}]+)\}")
 
@@ -37,7 +38,7 @@ class Problem(errors.Problem):
 class Columns:
     """What the columns file says (docs/command-line.md, A table of your own). Without one, columns named as the
     fields are ("file", "caption", "caption:ru"...) are taken."""
-    templates: dict[str, list[str]]       # field, or "caption:ru" -> its templates (several for tags and files)
+    templates: dict[str, list[str]]       # field, or "caption:ru", "place:ru" -> its templates (tags, files: several)
     precision: dict[str, str]             # the table's word for how exactly a date is known -> one of PRECISIONS
     dates: list[tuple[re.Pattern, str]] = field(default_factory=list)  # found in a date -> what the date box takes
     sheet: str = ""
@@ -47,7 +48,8 @@ class Columns:
     @classmethod
     def read(cls, path: Path | None) -> "Columns":
         if path is None:
-            return cls({f: ["{%s}" % f] for f in (*FIELDS, *(f"caption:{lang}" for lang in i18n.installed()))},
+            return cls({f: ["{%s}" % f] for f in (*FIELDS, *(f"{f}:{lang}" for f in SAID
+                                                                    for lang in i18n.installed()))},
                        {p: p for p in PRECISIONS}, any=True)
         try:
             said = tomllib.loads(path.read_text(encoding="utf-8-sig"))
@@ -56,9 +58,9 @@ class Columns:
         columns = said.get("columns", {})
         for name in columns:
             base, _, lang = name.partition(":")
-            if base not in FIELDS or (lang and base != "caption"):
+            if base not in FIELDS or (lang and base not in SAID):
                 raise Problem(f"{path.name}: there is no field {name!r}. There are: {', '.join(FIELDS)}, and "
-                              "caption:ru for a caption in another language.")
+                              "caption:ru and place:ru for a caption and a place in another language.")
             if lang and lang not in i18n.installed():
                 raise Problem(f"{path.name}: {name!r} is in a language this LineageBox doesn't have. It has: "
                               f"{', '.join(i18n.installed())}.")
@@ -121,14 +123,17 @@ class Row:
     tags: list[str] = field(default_factory=list)
     date: str | None = None                # as tagging.set_date takes it; "" for a date that is not known
     place: tuple[float, float, str] | None = None
+    place_name: str = ""                   # what said_place is of: the table's name for the place
+    said_place: dict[str, str] = field(default_factory=dict)  # {"name:ru": ...}
     kept: list[str] = field(default_factory=list)        # what someone wrote here already, that the table has otherwise
     problems: list[str] = field(default_factory=list)
 
     @property
     def changes(self) -> list[str]:
         """What of the photo changes, in a word each."""
-        return [name for name, there in (("caption", self.caption is not None), ("other languages", self.said),
-                                         ("tags", self.tags), ("date", self.date is not None), ("place", self.place))
+        return [name for name, there in (("caption", self.caption is not None),
+                                         ("other languages", self.said or self.said_place), ("tags", self.tags),
+                                         ("date", self.date is not None), ("place", self.place))
                 if there]
 
 
@@ -169,7 +174,7 @@ def look(con: sqlite3.Connection, table: Path, columns: Columns, replace: bool =
     """What each row of the table would do. Writes nothing."""
     names, read = sheets.read(table, columns.sheet, columns.header)
     columns.check(names, table.name)
-    photos, out, taken = _Photos(con), [], {}
+    photos, out, taken, named = _Photos(con), [], {}, {}
     for number, cells in read:
         files, id_text = columns.all("file", cells), columns.one("number", cells)
         row = Row(number, id_text or "; ".join(files))
@@ -187,7 +192,8 @@ def look(con: sqlite3.Connection, table: Path, columns: Columns, replace: bool =
         _words(con, row, columns, cells, replace)
         _tags(con, row, columns, cells)
         _date(con, row, columns, cells, replace)
-        _place(con, row, columns, cells, replace)
+        if _place(con, row, columns, cells, replace):
+            _place_said(con, row, columns, cells, replace, named)
     return out
 
 
@@ -290,21 +296,48 @@ def _known(con: sqlite3.Connection, text: str, precision: str | None, columns: C
     return {"month": day[:7], "year": day[:4], "decade": f"{day[:3]}0s"}.get(precision, day)
 
 
-def _place(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict, replace: bool) -> None:
+def _place(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict, replace: bool) -> bool:
+    """Returns whether the photo is, or will be, where the table has it."""
     text = columns.one("spot", cells)
     if not text:
-        return
+        return False
     if (spot := places.spot_in(text)) is None:
         row.problems.append(f"place: {text!r} isn't a latitude and a longitude")
-        return
+        return False
     wanted = (*places.check_spot(*spot), places.place_name(columns.one("place", cells)))
     now = con.execute("SELECT lat, lon, name FROM image_place WHERE image_id = ?", (row.image_id,)).fetchone()
     if now is not None and tuple(now) == wanted:
-        return
+        return True
     if now is not None and not replace:
         row.kept.append("place")
-    else:
-        row.place = wanted
+        return False
+    row.place = wanted
+    return True
+
+
+def _place_said(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict, replace: bool, named: dict) -> None:
+    """What the place is called in other languages. It is said once for all the photos there (wording.KINDS), so the
+    first row of a place says it, and a later one that says otherwise is told of. named: {(place, language): (row,
+    name)} so far."""
+    name = places.place_name(columns.one("place", cells))
+    said = {lang: text for lang in i18n.installed() if (text := places.place_name(columns.one(f"place:{lang}", cells)))}
+    if not said:
+        return
+    if not name:
+        row.problems.append("place: only in other languages, so there is nothing to put them beside")
+        return
+    have = wording.of(con, "place", name)["name"]
+    for lang, text in said.items():
+        first, there = named.setdefault((name, lang), (row.number, text))
+        if there != text:
+            row.problems.append(f"place:{lang}: {name!r} is {there!r} in row {first}")
+        elif first != row.number or have.get(lang) == text:
+            continue
+        elif have.get(lang) and not replace:
+            row.kept.append(f"place:{lang}")
+        else:
+            row.place_name = name
+            row.said_place[f"name:{lang}"] = text
 
 
 # ---- saved ----------------------------------------------------------------------------------------------------------
@@ -316,12 +349,13 @@ def save(con: sqlite3.Connection, rows: list[Row], called: str) -> int | None:
     if not rows:
         return None
     ids = json.dumps([r.image_id for r in rows])
+    named = json.dumps([r.place_name for r in rows if r.said_place])
     among = "IN (SELECT value FROM json_each(?))"
 
     def touched(new):
         return [("comment", f"image_id {among} AND kind = 'caption'", (ids,)),
-                ("wording", f"comment_id IN (SELECT id FROM main.comment WHERE image_id {among} AND kind = 'caption')",
-                 (ids,)),
+                ("wording", f"""comment_id IN (SELECT id FROM main.comment WHERE image_id {among} AND kind = 'caption')
+                                OR place_name {among}""", (ids, named)),
                 ("tag", "id > ?", (new["tag"],)), ("image_tag", f"image_id {among}", (ids,)),
                 ("image", f"id {among}", (ids,)), ("image_place", f"image_id {among}", (ids,))]
 
@@ -338,6 +372,8 @@ def save(con: sqlite3.Connection, rows: list[Row], called: str) -> int | None:
                     wording.save(con, "caption", caption_id, r.said, None)
                 if r.place:
                     places.place_photo(con, r.image_id, *r.place[:2], None, r.place[2])
+                if r.said_place:
+                    wording.save(con, "place", r.place_name, r.said_place, None)
                 for t in r.tags:
                     tags[t].append(r.image_id)
                 if r.date is not None:
@@ -363,8 +399,10 @@ def report(path: Path, rows: list[Row]) -> None:
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         out = csv.writer(f)
         out.writerow(["row", "photo in the table", "file here", "caption", "caption in", "tags", "date", "place",
-                      "kept as it is here", "can't be used"])
+                      "place in", "kept as it is here", "can't be used"])
         for r in rows:
             out.writerow([r.number, r.called, r.path, r.caption or "", " ".join(k.partition(":")[2] for k in r.said),
                           "; ".join(r.tags), "not known" if r.date == "" else r.date or "",
-                          " ".join(str(p) for p in r.place or ()), "; ".join(r.kept), "; ".join(r.problems)])
+                          " ".join(str(p) for p in r.place or ()),
+                          " ".join(k.partition(":")[2] for k in r.said_place), "; ".join(r.kept),
+                          "; ".join(r.problems)])

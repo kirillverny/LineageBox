@@ -261,6 +261,7 @@ def existing_person_id(con: sqlite3.Connection, name: str, pid: int | None = Non
             return pid
     found = [r[0] for r in con.execute("""SELECT id FROM person WHERE lower(name) = lower(:name)
                                           UNION SELECT person_id FROM wording WHERE person_id IS NOT NULL
+                                                                              AND field = 'name'
                                                                               AND lower(text) = lower(:name)
                                           ORDER BY 1""", {"name": name})
              if among is None or r[0] in among]
@@ -400,6 +401,8 @@ def merge(con: sqlite3.Connection, pid: int, into: int) -> int:
     moved = [r[0] for r in con.execute("SELECT id FROM face WHERE person_id = ?", (pid,))]
     added = _linked_to(con, pid)  # photos pid was added to by hand, and pid's papers: found by the name kept, after
     con.execute("UPDATE face SET person_id = ? WHERE person_id = ?", (into, pid))
+    if con.execute("SELECT biography FROM person WHERE id = ?", (into,)).fetchone()[0]:
+        wording.drop(con, "person", pid, "biography")  # a story that isn't kept, in other languages
     con.execute("""UPDATE person SET sex = coalesce(sex, (SELECT sex FROM person WHERE id = :old)),
                                      notes = coalesce(notes, (SELECT notes FROM person WHERE id = :old)),
                                      biography = coalesce(biography, (SELECT biography FROM person WHERE id = :old)),

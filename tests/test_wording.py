@@ -112,6 +112,78 @@ def test_an_album_and_a_document_in_other_languages(home, fam, con):
     assert "<h1>To Nell</h1>" in home.get(f"/historical/{paper}").text
 
 
+def test_an_albums_own_caption_for_a_photo(home, fam, con):
+    photo, rex = fam["photo"], fam["photos"]["rex.jpg"]
+    album = post(home, "/api/albums", {"name": "Summer", "image_ids": [photo, rex]})["go"]
+    api = f"/api{album.replace('album', 'albums')}"
+    post(home, f"{api}/photos/{photo}/wording", {"caption:ru": "?"}, 404)  # the album says nothing of it yet
+    post(home, f"{api}/caption", {"image_id": photo, "text": "Cora, just off the train"})
+    post(home, f"{api}/photos/{photo}/wording", {"caption:ru": "Кора прямо с поезда"})
+    post(home, f"{api}/wording", {"name:ru": "Лето"})  # the album's own words are apart from it
+    page = home.get(album, headers=RU).text
+    assert "<h1>Лето</h1>" in page and 'alt="Кора прямо с поезда"' in page
+    assert 'name="text" value="Cora, just off the train"' in page  # the box of the caption itself
+    assert page.count(f'data-api="{api}/photos/') == 1  # and a box for other languages where there is a caption
+    assert 'alt="Cora, just off the train"' in home.get(album).text
+    assert "Кора прямо" not in home.get(f"/image/{photo}", headers=RU).text  # the album's alone
+    # taken off, or its photo taken out of the album, it goes in every language; undone, it is back
+    for url, body in ((f"{api}/caption", {"image_id": photo, "text": ""}), (f"{api}/remove", {"image_ids": [photo]})):
+        gone = post(home, url, body)
+        assert "Кора прямо" not in home.get(album, headers=RU).text
+        assert con.execute("SELECT count(*) FROM wording WHERE image_id IS NOT NULL").fetchone()[0] == 0
+        post(home, f"/api/changes/{gone['undo']}/undo", {})
+        assert 'alt="Кора прямо с поезда"' in home.get(album, headers=RU).text
+
+
+def test_a_place_said_once_is_for_every_photo_there(home, fam, con):
+    photo, rex, jim = (fam["photos"][n] for n in ("cora_bart.jpg", "rex.jpg", "jim.jpg"))
+    post(home, f"/api/images/{photo}/place/wording", {"name:ru": "?"}, 404)  # nowhere yet
+    post(home, "/api/selection/place", {"image_ids": [photo, rex], "lat": 44.5, "lon": 11.25, "name": "The cabin"})
+    post(home, f"/api/images/{jim}/place", {"lat": 10.5, "lon": 11.25})
+    post(home, f"/api/images/{jim}/place/wording", {"name:ru": "?"}, 404)  # a spot nobody named
+    said = post(home, f"/api/images/{photo}/place/wording", {"name:ru": "Дача", "name:ja": "別荘"})
+    for i in (photo, rex):
+        assert '<p class="where-line">Дача</p>' in home.get(f"/image/{i}", headers=RU).text
+        assert '<p class="where-line">The cabin</p>' in home.get(f"/image/{i}").text
+    names = lambda **h: {p["name"] for p in home.get("/api/map", headers=h).json()["places"]}  # noqa: E731
+    assert "別荘" in names(**JA) and "The cabin" not in names(**JA) and "The cabin" in names()
+    # moving the pin sends the name back: as it was written, whatever language the map is in
+    target = home.get("/api/places/target", params={"kind": "image", "id": photo}, headers=RU).json()
+    assert target["called"] == target["label"] == "The cabin"
+    # a folder put there by that name is called so too
+    folder = con.execute("SELECT folder_id FROM file WHERE image_id = ?", (jim,)).fetchone()[0]
+    post(home, f"/api/images/{jim}/place", {"clear": True})
+    post(home, f"/api/folders/{folder}/place", {"lat": 44.5, "lon": 11.25, "name": "The cabin"})
+    assert '<p class="where-line">Дача</p>' in home.get(f"/image/{jim}", headers=RU).text
+    post(home, f"/api/changes/{said['undo']}/undo", {})
+    assert '<p class="where-line">The cabin</p>' in home.get(f"/image/{photo}", headers=RU).text
+
+
+def test_a_life_story_in_other_languages(home, fam, con):
+    cora, zoe = fam["cora"], fam["people"]["Zoe"]
+    url = f"/api/people/{cora}/story"
+    post(home, f"{url}/wording", {"biography:ru": "?"}, 404)  # there is none yet
+    post(home, url, {"biography": "Born by the sea.\n\nShe sang."})
+    post(home, f"{url}/wording", {"biography:ru": "Родилась у моря.\r\n\r\nПела."})
+    page = home.get(f"/person/{cora}", headers=RU).text
+    assert '<div class="story-text">Родилась у моря.\n\nПела.</div>' in page
+    assert ">Born by the sea.\n\nShe sang.</textarea>" in page  # the box of the story itself
+    assert '<div class="story-text">Born by the sea.' in home.get(f"/person/{cora}").text
+    # it is no name of hers, wherever names are looked for
+    assert people.existing_person_id(con, "Пела") is None and fam["photo"] not in found(home, "Пела")
+    assert "Пела" not in home.get("/api/people/names").text
+    # merged into someone with a story of their own, theirs stays, with nothing of hers beside it
+    post(home, f"/api/people/{zoe}/story", {"biography": "Zoe's"})
+    post(home, f"/api/people/{cora}/merge", {"into": zoe})
+    assert wording.of(con, "person", zoe)["biography"] == {"": "Zoe's"}
+    post(home, f"/api/changes/{con.execute('SELECT max(id) FROM change_log').fetchone()[0]}/undo", {})
+    assert wording.of(con, "person", cora)["biography"]["ru"] == "Родилась у моря.\n\nПела."
+    gone = post(home, url, {"biography": ""})  # taken away, it goes in every language
+    assert "Пела" not in home.get(f"/person/{cora}", headers=RU).text
+    post(home, f"/api/changes/{gone['undo']}/undo", {})
+    assert "Пела" in home.get(f"/person/{cora}", headers=RU).text
+
+
 def test_a_tag_keeps_its_name_and_address(home, fam, con):
     photo = fam["photo"]
     post(home, f"/api/tags/{fam['tag']}/wording", {"name:ru": "Озеро"})
@@ -203,6 +275,17 @@ def test_members_say_only_what_they_see(languages, fam, cfg, con):
     post(cora, f"/api/tags/{fam['tag']}/wording", {"name:ru": "x"}, 404)  # as renaming one: an admin's
     album = post(admin, "/api/albums", {"name": "Sam's"})["go"].rsplit("/", 1)[1]
     post(cora, f"/api/albums/{album}/wording", {"name:ru": "x"}, 404)
+    # a place's name, and an album's caption, only with a photo of theirs she sees
+    post(admin, f"/api/images/{secret}/place", {"lat": 44.5, "lon": 11.25, "name": "Zed's"})
+    post(admin, f"/api/images/{secret}/place/wording", {"name:ru": "Зедсекрет"})
+    post(admin, f"/api/albums/{album}/caption", {"image_id": secret, "text": "Zed"}, 400)  # not in it
+    post(admin, "/api/albums/add", {"album": "Sam's", "image_ids": [secret, fam["photo"]]})
+    post(admin, f"/api/albums/{album}/caption", {"image_id": secret, "text": "Zed"})
+    post(admin, f"/api/albums/{album}/photos/{secret}/wording", {"caption:ru": "Зедсекрет"})
+    post(cora, f"/api/images/{secret}/place/wording", {"name:ru": "x"}, 404)
+    post(cora, f"/api/albums/{album}/photos/{fam['photo']}/wording", {"caption:ru": "x"}, 404)
+    for url in ("/api/map", "/map", "/albums"):
+        assert "Зедсекрет" not in cora.get(url, headers=RU).text, url
     # what she sees she may say, and has it in her language
     post(cora, f"/api/people/{p['Bart']}/wording", {"name:ru": "Барт"})
     assert "Барт" in cora.get(f"/image/{fam['photo']}", headers=RU).text

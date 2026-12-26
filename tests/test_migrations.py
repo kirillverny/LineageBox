@@ -645,6 +645,41 @@ def test_ids_of_people_removed_before_are_not_given_again(cfg, tmp_path):
         c.close()
 
 
+def test_words_in_other_languages_are_kept_when_places_have_them_too(cfg, tmp_path):
+    """063 builds the table again: its rows and rules as they were, its ids going on from the last one given, and an
+    album's caption for a photo goes when the photo leaves the album."""
+    old, c = older(cfg, tmp_path, 62)
+    try:
+        photo = _photo(c, "a" * 64)
+        ruth = c.execute("INSERT INTO person(name) VALUES ('Ruth Baker')").lastrowid
+        album = c.execute("INSERT INTO album(name, created_at, changed_at) VALUES ('Zoo', 'x', 'x')").lastrowid
+        c.execute("INSERT INTO album_photo(album_id, image_id, position, added_at) VALUES (?, ?, 0, 'x')", (album, photo))
+        said = "INSERT INTO wording(lang, field, text, at, {}) VALUES ('ru', ?, ?, 'x', ?)".format
+        c.execute(said("person_id"), ("name", "Рут", ruth))
+        c.execute(said("album_id"), ("name", "Зоопарк", album))
+        last = c.execute(said("album_id"), ("about", "?", album)).lastrowid  # given, and not in use any more
+        c.execute("DELETE FROM wording WHERE id = ?", (last,))
+        rows = [tuple(r) for r in c.execute("SELECT * FROM wording")]
+        c.commit()
+        db.migrate(c, old, upto=63)
+        assert [tuple(r)[:len(rows[0])] for r in c.execute("SELECT * FROM wording")] == rows
+        assert c.execute("PRAGMA foreign_key_check").fetchall() == []
+        c.execute("PRAGMA foreign_keys = ON")
+        caption = c.execute("""INSERT INTO wording(lang, field, text, at, album_id, image_id)
+                               VALUES ('ru', 'caption', 'Слон', 'x', ?, ?)""", (album, photo)).lastrowid
+        assert caption == last + 1
+        c.execute("INSERT INTO wording(lang, field, text, at, place_name) VALUES ('ru', 'name', 'Дача', 'x', 'Cabin')")
+        for columns, values in (("place_name, person_id", ("Cabin", ruth)), ("image_id", (photo,)),
+                                ("place_name", ("Cabin",)), ("person_id", (ruth,))):  # two things, half of one, twice
+            with pytest.raises(sqlite3.IntegrityError):
+                c.execute(f"""INSERT INTO wording(lang, field, text, at, {columns})
+                              VALUES ('ru', 'name', '?', 'x', {', '.join('?' * len(values))})""", values)
+        c.execute("DELETE FROM album_photo")
+        assert [r[0] for r in c.execute("SELECT text FROM wording ORDER BY id")] == ["Рут", "Зоопарк", "Дача"]
+    finally:
+        c.close()
+
+
 def test_documents_with_no_page_get_theirs(cfg, tmp_path):
     """Scans a family tree's import made documents had no page: each gets it, before the pages put with it since."""
     old, c = older(cfg, tmp_path, 51)

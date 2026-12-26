@@ -235,10 +235,13 @@
       <label class="field-label" for="biography">{{ _("Change the story") if person.biography else _("Their story") }}</label>
       <textarea id="biography" name="biography" rows="{{ 8 if person.biography else 4 }}" maxlength="20000"
         placeholder="{{ _('Where they grew up, what they did, what they were like, the stories the family tells…') }}"
-        data-key="l" data-key-label="{{ _('Write their life story') }}">{{ person.biography or "" }}</textarea>
+        data-key="l" data-key-label="{{ _('Write their life story') }}">{{ wordings.biography[""] }}</textarea>
       <button type="submit">{% trans %}Save the story{% endtrans %}</button> <button type="button" class="quiet" data-close>{% trans %}Cancel{% endtrans %}</button>
       <span class="hint inline">{% trans name=person.name %}Anyone in the family who can see {{ name }} can write it. Family tree programs get it as a note.{% endtrans %}</span>
     </form>
+    {%- if person.biography %}
+    {{ m.in_other_languages("/api/people/%d/story/wording"|format(person.id), wordings, [("biography", none, 20000)]) }}
+    {%- endif %}
   </details>
   {%- if person.notes or viewer.admin %}
   <details class="notes-part" id="notes"{% if person.notes %} open{% endif %}>

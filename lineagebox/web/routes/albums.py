@@ -263,6 +263,7 @@ def album_page(request: Request, album_id: int, select: bool = False, facts: str
                     select=select, from_whom=from_whom, ctx=f"album:{album_id}", seconds=SECONDS, cover=cover,
                     stops=journeys.how_many(c, [album_id])[album_id], least=journeys.LEAST, facts=shown,
                     facts_on=facts == "1", wordings=wording.of(c, "album", album_id) if mine else None,
+                    caption_words=wording.of_album_captions(c, album_id) if mine else {},
                     categories=albums.known_categories(c) if mine else [],
                     sharing=share_panel(w, v, "album", album_id) if mine and signed_in else None,
                     video=video_part("album", album_id, slideshow.latest(w, v.account_id, "album", album_id)))
@@ -422,8 +423,12 @@ def album_journey_end(album_id: int, body: EndBody, v=Depends(viewer), c=Depends
 @router.post("/api/albums/{album_id}/caption", dependencies=[Depends(from_app)])
 def album_caption(album_id: int, body: CaptionBody, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
     """The album's words for one of its photos ("" takes them off: the photo's own caption shows instead)."""
-    _own_album(c, v, album_id)
+    a = _own_album(c, v, album_id)
     _seen(c, v, [body.image_id])
+    if not body.text.strip() and len(wording.of(w, "album caption", (album_id, body.image_id))["caption"]) > 1:
+        with _track(w, v, f"Took a caption off in the album “{a['name']}”", [album_id]) as kept:
+            albums.set_caption(w, album_id, body.image_id, "")  # with what it is in other languages
+        return {"message": gettext("Caption taken off."), "undo": kept.id}
     text = albums.set_caption(w, album_id, body.image_id, body.text)
     w.commit()
     return {"message": gettext("Caption saved.") if text else gettext("Caption taken off.")}

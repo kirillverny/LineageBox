@@ -76,18 +76,23 @@ them in other languages too.
 
 ### Names and captions in other languages
 
-Once the site speaks more than one language, a person, a caption, an album, a document and a tag each have
-**In other languages…**: a box for each language the site has. A person's is under ✎ Edit, a caption's below it, an
-album's under its name, a document's under What it is, and a tag's under Rename, merge or remove this tag (admins).
+Once the site speaks more than one language, a person, a life story, a caption, an album, a place, a document and a tag
+each have **In other languages…**: a box for each language the site has. A person's is under ✎ Edit, a life story's and
+a caption's below it, an album's under its name, its own caption for a photo under that photo, a place's under the
+photo's **Details** once the place has a name (typed on the map, or from a
+[table](command-line.md#a-table-of-your-own)), a document's under What it is, and a tag's under Rename, merge or remove
+this tag (admins).
 
 - Whoever uses the site in a language sees the words written in it, everywhere they are shown. Where a box is empty they
   see them as they were first written, so nothing has to be filled in.
-- Search finds a photo by any of them, whatever language you use the site in, and a name typed in any of them is the
-  same person, not a new one.
+- A place is said once for every photo and folder put on the map by that name.
+- Search finds a photo by the names, captions, tags and titles in any of them, whatever language you use the site in,
+  and a name typed in any of them is the same person, not a new one.
 - Whoever may change the words may write them in another language, and each change has an Undo. Changing the words
-  themselves leaves the other languages as they are; taking a caption off takes them with it.
+  themselves leaves the other languages as they are; taking a caption or a life story off takes them with it.
 - Files for other programs (GEDCOM, sidecars, names written into photos, the export) have the words as first written.
-- Comments, life stories, recorded stories, places and an album's own captions for its photos have one language.
+- Comments, notes and recorded stories have one language. So do the places that LineageBox names by itself: the nearest
+  town to a photo's GPS, and those a folder's name gives.
 
 ### Printing
 

@@ -663,7 +663,8 @@ def name_choices(c) -> list[dict]:
     kin, also = kin_labels(c), dict(c.execute("""
         SELECT person_id, group_concat(name, ' · ') FROM (
           SELECT person_id, name FROM person_name
-          UNION SELECT w.person_id, w.text FROM wording w JOIN person p ON p.id = w.person_id WHERE w.text != p.name
+          UNION SELECT w.person_id, w.text FROM wording w JOIN person p ON p.id = w.person_id
+                WHERE w.field = 'name' AND w.text != p.name
           UNION SELECT p.id, o.name FROM person p JOIN main.person o ON o.id = p.id WHERE o.name != p.name)
         GROUP BY person_id"""))
     out = []

@@ -350,7 +350,7 @@ body.immersive .viewer { height: 100dvh; grid-template-columns: minmax(0, 1fr); 
 .words-form textarea { width: 100%; min-height: 3.2em; font: inherit; padding: 6px 8px; border-radius: 8px;
                        border: 1px solid var(--edge); background: var(--bg); color: var(--text); resize: vertical; }
 .wordings label { display: grid; gap: 3px; width: 100%; max-width: 32rem; color: var(--muted); font-size: .88rem; }
-.wordings label input { font: inherit; }
+.wordings label input { font: inherit; width: 100%; min-width: 0; box-sizing: border-box; }
 .comments { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
 .comments li { padding: 8px 10px; border-radius: 8px; background: var(--bg); }
 .comment-add summary { color: var(--accent); cursor: pointer; margin: 6px 0; }

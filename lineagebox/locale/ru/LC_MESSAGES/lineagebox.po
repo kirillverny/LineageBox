@@ -7401,6 +7401,18 @@ msgstr "Сохранено. Поиск начнёт находить по эти
 msgid "The photo has no caption any more: reload the page."
 msgstr "У этого фото больше нет подписи: обновите страницу."
 
+#: lineagebox/web/routes/wording.py
+msgid "Nobody has written their life story yet: reload the page."
+msgstr "Истории жизни этого человека пока нет: обновите страницу."
+
+#: lineagebox/web/routes/wording.py
+msgid "The album has no caption for this photo any more: reload the page."
+msgstr "У этого фото больше нет подписи в альбоме: обновите страницу."
+
+#: lineagebox/web/routes/wording.py
+msgid "The place has no name any more: reload the page."
+msgstr "У этого места больше нет названия: обновите страницу."
+
 #: lineagebox/web/routes/wording.py:67
 msgid "There is no such tag any more: it was merged into another."
 msgstr "Такой метки больше нет: её объединили с другой."
