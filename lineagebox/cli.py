@@ -295,6 +295,37 @@ def cmd_export(con, cfg, args):
           f"captions, {counts['comments']:,} comments and {counts['documents']:,} documents (docs/export.md)")
 
 
+def cmd_table(con, cfg, args):
+    """Words, tags, dates and places from a table the family keeps (word_table.py): what would change, or the change."""
+    from lineagebox import errors, word_table
+
+    try:
+        columns = word_table.Columns.read(Path(args.columns) if args.columns else None)
+        rows = word_table.look(con, Path(args.file), columns, args.replace)
+    except errors.Problem as e:
+        sys.exit(f"LineageBox: {e}")
+    if args.report:
+        word_table.report(Path(args.report), rows)
+    found = [r for r in rows if r.image_id]
+    print(f"{len(rows)} rows, {len(found)} of them photos here; {sum(bool(r.changes) for r in rows)} photos to change")
+    for what in ("caption", "other languages", "tags", "date", "place"):
+        print(f"  {what}: {sum(what in r.changes for r in rows)}")
+    for title, listed in (("kept as someone gave it here (--replace takes the table's)", [(r, r.kept) for r in rows]),
+                          ("that can't be used", [(r, r.problems) for r in rows])):
+        if listed := [(r, what) for r, what in listed if what]:
+            print(f"{len(listed)} rows with something {title}:")
+            for r, what in listed[:20]:
+                print(f"  row {r.number}, {r.called}: {'; '.join(what)}")
+            if len(listed) > 20:
+                print(f"  and {len(listed) - 20} more" + ("" if args.report else " (--report FILE.csv lists them all)"))
+    if not args.save:
+        print("nothing was changed: --save does it")
+    elif change := word_table.save(con, rows, Path(args.file).name):
+        print(f"saved, as one change (number {change}): Cleanup → Recent changes can undo it")
+    else:
+        print("nothing to change")
+
+
 def cmd_accounts(con, cfg, args):
     """Family accounts from the command line: the first admin, and getting in when the web page can't be used."""
     from lineagebox import accounts, music, passkeys
@@ -428,6 +459,13 @@ def main(argv=None):
     p = sub.add_parser("export", help="the family tree (GEDCOM) and every photo's dates, tags, names on faces, "
                                       "captions and comments, as one zip (docs/export.md)")
     p.add_argument("file", help="the zip to write, or a folder to write lineagebox-export-<date>.zip in")
+    p = sub.add_parser("table", help="captions, tags, dates and places from a table of your own, Excel or CSV "
+                                     "(docs/command-line.md): says what would change; --save changes it")
+    p.add_argument("file", help="the table: .xlsx or .csv")
+    p.add_argument("--columns", help="a TOML file that says which column is which")
+    p.add_argument("--replace", action="store_true", help="also replace captions, dates and places given here")
+    p.add_argument("--report", help="write what each row does to this CSV file")
+    p.add_argument("--save", action="store_true", help="make the changes")
     p = sub.add_parser("demo", help="a public demo (docs/demo.md): save keeps the catalog, the data folder and the "
                                     "watched folders as they are now; reset, with web and worker stopped, puts them "
                                     "back, deleting everything made since")
@@ -494,7 +532,7 @@ def main(argv=None):
                 "transcribe": cmd_transcribe, "copies": cmd_copies, "index": cmd_index,
                 "status": cmd_status, "worker": cmd_worker, "serve": cmd_serve,
                 "https": cmd_https, "accounts": cmd_accounts, "check-files": cmd_check_files, "backup": cmd_backup,
-                "export": cmd_export, "demo": cmd_demo}
+                "export": cmd_export, "demo": cmd_demo, "table": cmd_table}
     try:
         with awake:
             commands[args.command](con, cfg, args)

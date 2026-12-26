@@ -21,6 +21,9 @@ versions can't open the updated one.
   **In other languages…** beside each takes its words in the others. Everyone sees the words in the language they use
   the site in, else as they were first written, and search and the name boxes find them in any
   ([names and captions in other languages](docs/user-guide.md#names-and-captions-in-other-languages)).
+- **Captions, tags, dates and places from a table of your own.** `lineagebox table` reads the list a family keeps of its
+  scans, in Excel or CSV, finds each row's photo and says what would change; `--save` changes it, with an Undo
+  ([a table of your own](docs/command-line.md#a-table-of-your-own)).
 
 ## 1.17.0 (2026-12-24)
 
