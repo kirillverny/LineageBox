@@ -7298,6 +7298,30 @@ msgstr "달마다 가장 좋은 사진 %(n)s장"
 msgid "%(n)s spread over the time"
 msgstr "기간 전체에서 고르게 %(n)s장"
 
+#: lineagebox/towns.py:250
+#, python-brace-format
+msgctxt "a town, its region and its country, as Springfield, Illinois, United States"
+msgid "{town}, {region}, {country}"
+msgstr "{country} {region} {town}"
+
+#: lineagebox/towns.py:253
+#, python-brace-format
+msgctxt "a town and its region or country, as Springfield, Illinois"
+msgid "{town}, {around}"
+msgstr "{around} {town}"
+
+#: lineagebox/towns.py:287
+#, python-brace-format
+msgctxt "where a photo was taken, as near Springfield, Illinois"
+msgid "near {place}"
+msgstr "{place} 근처"
+
+#: lineagebox/towns.py:289
+#, python-brace-format
+msgctxt "where a photo was taken, as 60 km from Springfield, Illinois"
+msgid "{km} km from {place}"
+msgstr "{place}에서 {km}km"
+
 #: lineagebox/updater.py:518
 msgid "never started"
 msgstr "시작되지 않음"

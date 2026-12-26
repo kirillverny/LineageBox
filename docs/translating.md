@@ -16,10 +16,10 @@ This page is for translators. How to write new text so that it can be translated
   decimal mark, and the units of sizes (MB, GB) are messages of their own, so a translation sets them too.
 - **What the Python code says**: what a change did, or why it can't be made, life events, dates such as *about 1950* and *summer 1987*,
   and the family's words such as *niece* or *former sister-in-law* (`lineagebox/kin_words.py`).
-
 - **Sentences the catalog keeps**: Recent changes, the activity list, what is wrong with a service, why a match was
   made. They are kept in English and said in the reader's language as a page shows them (`lineagebox/kept.py` lists
   them). `%(photos)s` and `%(faces)s` in them are already *3 photos*, *a face* in your language, and `%(date)s` a date.
+- **Towns, regions and countries** that name where a photo was taken: [names of towns](#names-of-towns).
 
 Not yet: what a file system, a web server or another program answers when something fails, `lineagebox`'s command line,
 and these documents. Those stay in English in a translated LineageBox for now. The AI describes and tags photos in
@@ -39,6 +39,7 @@ lineagebox/locale/
   de/LC_MESSAGES/
     lineagebox.po, lineagebox.mo        the pages, the help and the formats
     lineagebox-js.po, lineagebox-js.mo  the scripts' messages
+  de/towns.tsv.gz                   what towns, regions and countries are called
 ```
 
 The `.po` files are what you translate; the `.mo` files are compiled from them, and are what LineageBox reads. Both
@@ -85,6 +86,22 @@ it to run. Any `.po` editor works for the translating itself, such as [Poedit](h
    installed, the round button at the top has **Language**, which each account keeps for itself (without family
    accounts, each browser); until someone picks one there, each visitor gets the first language their browser asks for that LineageBox has, else `[web] language`
    ([configuration](configuration.md#web-and-network)), else English. A message left untranslated shows in English.
+
+## Names of towns
+
+Photos with GPS are named after the nearest town, from a list that comes with LineageBox. What its towns, regions and
+countries are called in your language is not in the `.po` files: `lineagebox/locale/town_names.py` takes it from
+GeoNames and Unicode CLDR. Download `cities5000.zip`, `admin1CodesASCII.txt` and `alternateNamesV2.zip` (200 MB) from
+[GeoNames](https://download.geonames.org/export/dump/) into a folder, and run
+
+```sh
+python lineagebox/locale/town_names.py that-folder de
+```
+
+It writes `de/towns.tsv.gz`, which is committed with your `.po` and `.mo` files, and says how many names it found. A
+place it has no name for shows as in English, and so does every place without this file. For a language not written in
+Latin letters, add its letters to `LETTERS` in the script first, so that names in Latin letters are passed over. The
+order of a town, its region and its country, and *near* and *60 km from*, are messages in `lineagebox.po`.
 
 ## Updating a translation
 

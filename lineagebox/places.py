@@ -459,12 +459,12 @@ class HandPlaces:
         for r in con.execute("SELECT image_id, lat, lon, name FROM image_place"):
             self.photos[r[0]] = (r[1], r[2])
             if r[3]:
-                self.called[r[0]] = r[3]
+                self.called[r[0]] = towns.called(r[3], r[1], r[2])
         self.folders, self.folder_called = {}, {}
         for r in con.execute("SELECT folder_id, lat, lon, name FROM folder_place"):
             self.folders[r[0]] = (r[1], r[2])
             if r[3]:
-                self.folder_called[r[0]] = r[3]
+                self.folder_called[r[0]] = towns.called(r[3], r[1], r[2])
         self._tree = None
         self._named = None
         self._near: dict[tuple[int, bool], tuple | None] = {}
@@ -596,7 +596,8 @@ def place_photo(con: sqlite3.Connection, image_id: int, lat, lon, account_id: in
     con.execute("""INSERT INTO image_place(image_id, lat, lon, account_id, at, name) VALUES (?, ?, ?, ?, ?, ?)
                    ON CONFLICT(image_id) DO UPDATE SET lat = excluded.lat, lon = excluded.lon,
                    account_id = excluded.account_id, at = excluded.at, name = excluded.name""",
-                (image_id, lat, lon, account_id, datetime.now().isoformat(timespec="seconds"), place_name(name)))
+                (image_id, lat, lon, account_id, datetime.now().isoformat(timespec="seconds"),
+                 towns.kept(place_name(name), lat, lon)))
 
 
 def place_folder(con: sqlite3.Connection, folder_id: int, lat, lon, account_id: int | None = None,
@@ -607,7 +608,8 @@ def place_folder(con: sqlite3.Connection, folder_id: int, lat, lon, account_id: 
     con.execute("""INSERT INTO folder_place(folder_id, lat, lon, account_id, at, name) VALUES (?, ?, ?, ?, ?, ?)
                    ON CONFLICT(folder_id) DO UPDATE SET lat = excluded.lat, lon = excluded.lon,
                    account_id = excluded.account_id, at = excluded.at, name = excluded.name""",
-                (folder_id, lat, lon, account_id, datetime.now().isoformat(timespec="seconds"), place_name(name)))
+                (folder_id, lat, lon, account_id, datetime.now().isoformat(timespec="seconds"),
+                 towns.kept(place_name(name), lat, lon)))
 
 
 def unplace_photo(con: sqlite3.Connection, image_id: int) -> None:

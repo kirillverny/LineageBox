@@ -9,24 +9,36 @@ list of towns over 1,000 is two and a half times the size. A photo is named afte
 near it: a village a kilometer away says more than a city twenty kilometers off.
 
 It is read the first time a name is wanted (a fifth of a second), and kept in memory: about 10 MB.
+
+What towns, regions and countries are called in another language is GeoNames' too, in a file beside that language's
+catalogs (locale/<language>/towns.tsv.gz, made by locale/town_names.py; docs/translating.md), read the first time
+someone who uses LineageBox in it is shown a place. A name it doesn't have shows as the list has it. What is kept in
+the catalog, and what the code compares, is always the list's own name (Town.short); said(), called() and label()
+are what people read.
 """
+import contextlib
 import gzip
 import math
 import threading
 import unicodedata
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
+from lineagebox import i18n
+
 DATA = Path(__file__).resolve().parent / "data" / "towns.tsv.gz"
 NEAR_KM = 10      # closer than this, a photo was taken in the town: "Springfield"
 AROUND_KM = 50    # closer than this, near it: "near Springfield"; farther, how far: "60 km from Springfield"
 EARTH_KM = 6371.0
+NAMES = "towns.tsv.gz"  # in a language's folder (i18n.LOCALE): what the list's places are called in it
 CELL = 1.0        # degrees: towns are kept by the square of the map they are in, to look at a few squares only
 _lock = threading.Lock()
 _loaded: "_Towns | None" = None
 _missing = False  # the list couldn't be read
+_named: "dict[Path, _Names]" = {}  # by the file they were read from
 
 
 @dataclass(frozen=True)
@@ -37,6 +49,8 @@ class Town:
     region: str     # "Illinois"; "" when GeoNames gives none
     country: str    # "United States"
     people: int     # in thousands
+    row: int        # which town of the list it is, from 0: how a language's names say which they are of
+    area: str       # its country and region as GeoNames codes them, "US.IL"
 
     @property
     def full(self) -> str:
@@ -52,11 +66,13 @@ class Town:
 class _Towns:
     def __init__(self, path: Path):
         countries, regions, rows = {}, {}, []
-        with gzip.open(path, "rt", encoding="utf-8") as f:
+        self.check = 0  # of the whole list: a language's names say which list they count the towns of
+        with gzip.open(path, "rb") as f:
             for line in f:
-                if line.startswith("#"):
+                self.check = zlib.crc32(line, self.check)
+                if line.startswith(b"#"):
                     continue
-                part = line.rstrip("\n").split("\t")
+                part = line.decode("utf-8").rstrip("\n").split("\t")
                 if part[0] == "C" and len(part) == 3:
                     countries[part[1]] = part[2]
                 elif part[0] == "R" and len(part) == 3:
@@ -64,7 +80,7 @@ class _Towns:
                 elif len(part) == 6:
                     rows.append(part)
         self.towns = [Town(r[0], float(r[1]), float(r[2]), regions.get(f"{r[3]}.{r[4]}", ""),
-                           countries.get(r[3], r[3]), int(r[5] or 0)) for r in rows]
+                           countries.get(r[3], r[3]), int(r[5] or 0), i, f"{r[3]}.{r[4]}") for i, r in enumerate(rows)]
         # what may follow a town's name after a comma: its region and country, by name or code ("IL", "US")
         self.within = [(t.region.casefold(), r[4].casefold(), t.country.casefold(), r[3].casefold())
                        for t, r in zip(self.towns, rows)]
@@ -76,6 +92,7 @@ class _Towns:
             cells.setdefault(_cell(t.lat, t.lon), []).append(i)
         self.cells = {k: np.array(v) for k, v in cells.items()}
         self.names = [t.name.casefold() for t in self.towns]
+        self._listed: dict[tuple, Town | None] = {}
 
     def nearest(self, lat: float, lon: float) -> tuple[Town, float] | None:
         """The nearest town and how far it is (km): the squares around the point, wider until one has a town."""
@@ -93,25 +110,84 @@ class _Towns:
                     return self.towns[int(idx[best])], float(km[best])
         return None
 
+    def around(self, lat: float, lon: float) -> list[Town]:
+        """The towns in the square of a spot and the eight beside it."""
+        ci, cj = _cell(lat, lon)
+        return [self.towns[n] for i in (ci, ci - 1, ci + 1) for j in (cj, cj - 1, cj + 1)
+                for n in self.cells.get((i, ((j + 180) % 360) - 180), ())]
+
+    def listed(self, words: str, lat: float, lon: float) -> Town | None:
+        """The town around a spot that the list calls this ("Springfield, Illinois": Town.short), remembered, as many
+        photos are put at one."""
+        key = (words, *_cell(lat, lon))
+        if key not in self._listed:
+            self._listed[key] = next((t for t in self.around(lat, lon) if words.startswith(t.name)
+                                      and words == t.short), None)
+        return self._listed[key]
+
     def named(self, text: str, limit: int) -> tuple[list[Town], bool]:
         """Towns named as typed, the most people first: the start of a name ("Spring"), with its region and country
         after commas, by name or code ("Springfield, IL", "Springfield, Illinois, USA"), or the town of an address
-        ("12 Elm St, Springfield, IL 62704": the first part that is a town's whole name, with what follows it). The
-        second value is True for the town of an address, which is found from a part after the first."""
-        parts = [p for p in (" ".join(x.split()).casefold() for x in text.split(",")) if p]
+        ("12 Elm St, Springfield, IL 62704": the first part that is a town's whole name, with what follows it), as the
+        list names them or as the viewer's language does. The second value is True for the town of an address, which
+        is found from a part after the first."""
+        parts = [p for p in (_typed(" ".join(x.split())) for x in text.split(",")) if p]
+        said = _names().typed  # what the towns are called in the viewer's language, by row
         for at, name in enumerate(parts):
             within = [w for w in map(_region_words, parts[at + 1:]) if w]
-            hits = [i for i, n in enumerate(self.names) if (n.startswith(name) if at == 0 else n == name)
+            hits = [i for i, n in enumerate(self.names)
+                    if (n.startswith(name) or said.get(i, "").startswith(name) if at == 0
+                        else name in (n, said.get(i)))
                     and all(self._in(i, w) for w in within)]
             if hits:
-                hits.sort(key=lambda i: (self.names[i] != name, -self.towns[i].people))
+                hits.sort(key=lambda i: (name not in (self.names[i], said.get(i)), -self.towns[i].people))
                 return [self.towns[i] for i in hits[:limit]], at > 0
         return [], False
 
     def _in(self, i: int, words: str) -> bool:
         region, region_code, country, country_code = self.within[i]
         return (region.startswith(words) or country.startswith(words) or words in (region_code, country_code)
-                or COUNTRY_NAMES.get(words) == country_code)
+                or COUNTRY_NAMES.get(words) == country_code
+                or any(_typed(said).startswith(words) for said in _names().of(self.towns[i])[1:]))
+
+
+class _Names:
+    """What the list's places are called in one language: nothing for English, nor from a file that is missing, cut
+    short or made for another list of towns (its first line says which), as its rows would name the wrong ones."""
+
+    def __init__(self, path: Path | None, check: int):
+        self.countries, self.regions, self.towns = {}, {}, {}
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") if path else contextlib.nullcontext(()) as f:
+                rows = [line.rstrip("\n").split("\t") for line in f if not line.startswith("#")]
+            if rows and rows[0] == ["L", str(check)]:
+                self.countries = {r[1]: r[2] for r in rows if r[0] == "C"}
+                self.regions = {r[1]: r[2] for r in rows if r[0] == "R"}
+                self.towns = {int(r[0]): r[1] for r in rows if len(r) == 2 and r[0] != "L"}
+        except (OSError, EOFError, ValueError, IndexError):
+            pass
+        self.typed = {row: _typed(name) for row, name in self.towns.items()}
+
+    def of(self, town: Town) -> tuple[str, str, str]:
+        """A town's name, region and country, each as the list has it where the language has no word for it."""
+        return (self.towns.get(town.row, town.name), self.regions.get(town.area, town.region),
+                self.countries.get(town.area.partition(".")[0], town.country))
+
+
+def _names() -> _Names:
+    """What places are called in the viewer's language."""
+    lang, towns = i18n.language(), _towns()
+    path = None if lang == i18n.ENGLISH or towns is None else i18n.LOCALE / lang / NAMES
+    if path not in _named:
+        with _lock:
+            if path not in _named:
+                _named[path] = _Names(path, towns.check if towns else 0)
+    return _named[path]
+
+
+def _typed(name: str) -> str:
+    """A name as names are compared with what someone typed: capitals or none, and in Russian е for ё, as most type."""
+    return name.casefold().replace("ё", "е")
 
 
 COUNTRY_NAMES = {"usa": "us", "u.s.": "us", "u.s.a.": "us", "america": "us", "united states of america": "us",
@@ -161,20 +237,57 @@ def nearest(lat: float | None, lon: float | None) -> tuple[Town, float] | None:
     return towns.nearest(lat, lon) if towns else None
 
 
+def said(town: Town, short: bool = False) -> str:
+    """A town with its region and country (short: Town.short) in the viewer's language, in the order it says them."""
+    if i18n.language() == i18n.ENGLISH:
+        return town.short if short else town.full
+    name, region, country = _names().of(town)
+    if town.region in ("", town.name) or region == name:  # as in Town.full: Berlin is in no region but itself
+        region = ""
+    if country == name or town.country == town.name or (short and town.region):
+        country = ""
+    if region and country and region != country:
+        return i18n.pgettext("a town, its region and its country, as Springfield, Illinois, United States",
+                             "{town}, {region}, {country}").format(town=name, region=region, country=country)
+    if around := region or country:
+        return i18n.pgettext("a town and its region or country, as Springfield, Illinois", "{town}, {around}").format(
+            town=name, around=around)
+    return name
+
+
+def called(words: str, lat: float, lon: float) -> str:
+    """What a place put on the map by name is called, in the viewer's language: a town picked from the list is kept
+    under the list's own name for it (kept()), and any other name is the family's, shown as they wrote it."""
+    if not words or i18n.language() == i18n.ENGLISH or (towns := _towns()) is None:
+        return words
+    town = towns.listed(words, lat, lon)
+    return words if town is None else said(town, short=True)
+
+
+def kept(words: str, lat: float, lon: float) -> str:
+    """The name to keep for a place put on the map by name: the list's own for a town picked from it in the viewer's
+    language, so that everyone reads it in theirs (called()); any other name as it is."""
+    if not words or i18n.language() == i18n.ENGLISH or (towns := _towns()) is None:
+        return words
+    return next((t.short for t in towns.around(lat, lon) if said(t, short=True) == words), words)
+
+
 def label(lat: float | None, lon: float | None, short: bool = False) -> str | None:
     """Where a GPS position is, in words: "Springfield, Illinois, United States", "near Springfield, ..." or
     "60 km from Springfield, ..."; None when it can't be said. short: without the country, where the town's region
-    is known ("Springfield, Illinois"), for a label under a photo."""
+    is known ("Springfield, Illinois"), for a label under a photo. In the viewer's language."""
     found = nearest(lat, lon)
     if found is None:
         return None
     town, km = found
-    words = town.short if short else town.full
+    words = said(town, short)
     if km < NEAR_KM:
         return words
     if km < AROUND_KM:
-        return f"near {words}"
-    return f"{km:,.0f} km from {words}"
+        return i18n.pgettext("where a photo was taken, as near Springfield, Illinois", "near {place}").format(
+            place=words)
+    return i18n.pgettext("where a photo was taken, as 60 km from Springfield, Illinois",
+                         "{km} km from {place}").format(km=i18n.number(km, 0), place=words)
 
 
 def regions_of(name: str, country: str = "United States") -> dict[str, int]:
@@ -205,10 +318,11 @@ def biggest(name: str) -> Town | None:
 
 def search(text: str, limit: int = 8) -> list[dict]:
     """Towns to jump to on the map while placing a photo by hand (Town.named): in_address is True for the town of an
-    address, a start to put the pin near rather than what was asked for. called: what photos put there are called
-    (places.py keeps it)."""
+    address, a start to put the pin near rather than what was asked for. name: as the viewer's language says it;
+    called: what photos put there are called (places.py keeps it: kept())."""
     towns = _towns()
     if towns is None:
         return []
     found, in_address = towns.named(text, limit)
-    return [{"name": t.full, "called": t.short, "lat": t.lat, "lon": t.lon, "in_address": in_address} for t in found]
+    return [{"name": said(t), "called": said(t, short=True), "lat": t.lat, "lon": t.lon, "in_address": in_address}
+            for t in found]

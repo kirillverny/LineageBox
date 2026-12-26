@@ -222,7 +222,7 @@ def _albums(con: sqlite3.Connection) -> list[dict]:
                   for r in con.execute("""SELECT i.sha256, p.caption FROM album_photo p JOIN image i ON i.id = p.image_id
                                           WHERE p.album_id = ? ORDER BY p.position, p.added_at""", (a["id"],))]
         # where its journey started and ended, when its maker put that on the map (journeys.py)
-        ends = {f"journey_{side}": _clean({"lat": end["lat"], "lon": end["lon"], "name": end["name"]})
+        ends = {f"journey_{side}": _clean({"lat": end["lat"], "lon": end["lon"], "name": a[f"{side}_name"]})
                 for side, end in journeys.ends(a).items() if end}
         out.append(_clean({"name": a["name"], "about": a["about"], "category": a["category"],
                            "made_by": _clean({"email": a["email"], "person": a["by_person"]}) or None,

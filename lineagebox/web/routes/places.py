@@ -147,11 +147,12 @@ def place_target(kind: str = Query(pattern="^(image|folder|album|start|end)$"), 
     if folder is None:
         raise HTTPException(404, "No such folder")
     spot = c.execute("SELECT lat, lon, name FROM folder_place WHERE folder_id = ?", (id,)).fetchone()
+    called = towns.called(spot["name"], spot["lat"], spot["lon"]) if spot else None
     return {"kind": kind, "id": id, "sha": None, "back": f"/folder/{id}", "lat": spot["lat"] if spot else None, "lon": spot["lon"] if spot else None,
             "how": "folder" if spot else None,
-            "label": (spot["name"] or places.HandPlaces(c).label(spot["lat"], spot["lon"])) if spot else None,
+            "label": (called or places.HandPlaces(c).label(spot["lat"], spot["lon"])) if spot else None,
             "title": gettext("the folder %(name)s") % {"name": folder["name"] or folder["path"]},
-            "by_hand": spot is not None, "called": (spot["name"] or None) if spot else None}
+            "by_hand": spot is not None, "called": called or None}
 
 
 LINK = re.compile(r"https?://|maps\.app\.goo\.gl|goo\.gl/maps", re.I)

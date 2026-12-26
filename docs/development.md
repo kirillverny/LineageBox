@@ -329,7 +329,7 @@ lineagebox/                 the package (see architecture.md for the modules)
   data/                 data that comes with LineageBox: towns.tsv.gz, GeoNames' towns (towns.py; package data in
                         pyproject.toml, and in the image with the package)
   locale/               translations, a folder for each language, and what pybabel reads
-                        (pages.cfg, scripts.cfg): translating.md
+                        (pages.cfg, scripts.cfg): translating.md; town_names.py makes each language's towns.tsv.gz
   web/                  app.py, site.py, deps.py, common.py, help.py, routes/, templates/,
                         static/ (app.js, app.css, vendored Leaflet)
 whisper_service/        the speech-to-text service: FastAPI in front of whisper.cpp, with its own Dockerfile

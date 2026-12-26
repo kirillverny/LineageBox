@@ -22,7 +22,7 @@ import json
 import re
 import sqlite3
 
-from lineagebox import clock, errors, places, wording
+from lineagebox import clock, errors, places, towns, wording
 from lineagebox.catalog import VISIBLE
 from lineagebox.i18n import gettext, number
 
@@ -317,6 +317,7 @@ def set_end(con: sqlite3.Connection, album_id: int, side: str, lat=None, lon=Non
         name = ""
     else:
         lat, lon = places.check_spot(lat, lon)
+        name = towns.kept(_words(name, PLACE_NAME), lat, lon)
     con.execute(f"UPDATE main.album SET {side}_lat = ?, {side}_lon = ?, {side}_name = ? WHERE id = ?",
                 (lat, lon, _words(name, PLACE_NAME), album_id))
     _touched(con, album_id)

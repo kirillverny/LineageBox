@@ -47,7 +47,7 @@ include = ["lineagebox*"]
 [tool.setuptools.package-data]
 lineagebox = ["migrations/*.sql", "migrations/*.py", "web/templates/*.html", "web/static/*", "web/static/vendor/*/*",
               "web/static/icons/*", "web/static/audio/slideshow/*",   # the phone app's icons, the slideshows' music
-              "data/*", "locale/*/LC_MESSAGES/*.mo",   # data: the town list (towns.py); locale: translations
+              "data/*", "locale/*/LC_MESSAGES/*.mo", "locale/*/towns.tsv.gz",   # the town list (towns.py), translations
               "setup/nas.toml", "setup/static/*",      # the setup wizard's machines and page
               "telemetry_service/*.html", "telemetry_service/*.css"]  # the usage report service's public page
 

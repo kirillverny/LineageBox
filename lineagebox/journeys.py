@@ -124,8 +124,8 @@ def ends(album) -> dict:
     out = {}
     for side in SIDES:
         lat, lon = album[f"{side}_lat"], album[f"{side}_lon"]
-        out[side] = None if lat is None or lon is None else {"lat": lat, "lon": lon,
-                                                             "name": album[f"{side}_name"] or ""}
+        out[side] = None if lat is None or lon is None else {
+            "lat": lat, "lon": lon, "name": towns.called(album[f"{side}_name"] or "", lat, lon)}
     return out
 
 

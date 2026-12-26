@@ -24,6 +24,8 @@ license can't be combined with the AGPL on its own terms. This permission allows
 |---|---|---|
 | [Leaflet](https://leafletjs.com) 1.9.4, the map | `lineagebox/web/static/vendor/leaflet-1.9.4/` | BSD-2-Clause. © 2010-2023 Volodymyr Agafonkin, © 2010-2011 CloudMade. The text is in `LICENSE` next to it. |
 | [GeoNames](https://www.geonames.org/) towns and cities, for naming photos with GPS after the nearest town | `lineagebox/data/towns.tsv.gz` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © GeoNames. Changed: `cities5000.txt` (populated places of over 5,000 people, downloaded 2026-11-07) trimmed to each town's name, position (rounded to 3 decimals), country and region (names from `countryInfo.txt` and `admin1CodesASCII.txt`) and population in thousands. The Map page credits it. |
+| [GeoNames](https://www.geonames.org/) names of those towns and their regions in Japanese, Korean and Russian | `lineagebox/locale/*/towns.tsv.gz` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © GeoNames. Changed: `alternateNamesV2.txt` (downloaded 2026-12-26) cut to one name for each place of the town list, a few of them tidied (`lineagebox/locale/town_names.py`). |
+| Names of countries in Japanese, Korean and Russian, from [Unicode CLDR](https://cldr.unicode.org) | `lineagebox/locale/*/towns.tsv.gz` | [Unicode-3.0](https://www.unicode.org/license.txt), © 1991-2026 Unicode, Inc. Changed: what a name says in brackets left out, short names for three. |
 | The music behind slideshows: four instrumental tracks | `lineagebox/web/static/audio/slideshow/` | Generated with AI for LineageBox, free for any use, commercial or not. |
 
 Translators' tool, not in the repository or the images: [Babel](https://babel.pocoo.org)'s `pybabel` (BSD-3-Clause),
