@@ -1,6 +1,8 @@
 """What a family wrote about its photos in a table of its own (an Excel list of the scans, a CSV from another archive),
 brought in: `lineagebox table`. One row is one photo; a caption, its words in other languages, tags, a date and a place
-come in as if someone had typed them on the photo's page.
+come in as if someone had typed them on the photo's page. A row whose photo is a historical paper (historical.py) says
+what the paper is instead, as its page's "What it is" does: its kind and title, the caption as its summary, and the date
+as when it was written.
 
 Which column is which is said in a small TOML file (Columns), since every family's table has its own. Each entry is a
 template: "{Description}" is that column, and "{Description}\\n{Who}" two of them, one under the other. A line whose
@@ -22,10 +24,11 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from lineagebox import access, catalog, changes, comments, dates, errors, events, i18n, places, sheets, tagging, wording
+from lineagebox import (access, catalog, changes, comments, dates, documents, errors, events, historical, i18n, places,
+                        sheets, tagging, wording)
 
-FIELDS = ("file", "number", "caption", "tags", "date", "precision", "spot", "place")
-SAID = ("caption", "place")  # those that can be said in other languages too: "caption:ru"
+FIELDS = ("file", "number", "kind", "title", "caption", "tags", "date", "precision", "spot", "place")
+SAID = ("title", "caption", "place")  # those that can be said in other languages too: "caption:ru"
 PRECISIONS = ("day", "month", "year", "decade", "unknown")
 _COLUMN = re.compile(r"\{([^{}]+)\}")
 
@@ -60,7 +63,7 @@ class Columns:
             base, _, lang = name.partition(":")
             if base not in FIELDS or (lang and base not in SAID):
                 raise Problem(f"{path.name}: there is no field {name!r}. There are: {', '.join(FIELDS)}, and "
-                              "caption:ru and place:ru for a caption and a place in another language.")
+                              "title:ru, caption:ru and place:ru for them in another language.")
             if lang and lang not in i18n.installed():
                 raise Problem(f"{path.name}: {name!r} is in a language this LineageBox doesn't have. It has: "
                               f"{', '.join(i18n.installed())}.")
@@ -118,6 +121,9 @@ class Row:
     called: str                            # what it calls its photo: a file name or a number
     image_id: int | None = None
     path: str = ""
+    paper: bool = False                    # a historical paper: caption is its summary, date when it was written
+    kind: str | None = None
+    title: str | None = None
     caption: str | None = None
     said: dict[str, str] = field(default_factory=dict)   # {"text:ru": ...}, as wording.save takes them
     tags: list[str] = field(default_factory=list)
@@ -131,7 +137,8 @@ class Row:
     @property
     def changes(self) -> list[str]:
         """What of the photo changes, in a word each."""
-        return [name for name, there in (("caption", self.caption is not None),
+        return [name for name, there in (("kind", self.kind), ("title", self.title),
+                                         ("caption", self.caption is not None),
                                          ("other languages", self.said or self.said_place), ("tags", self.tags),
                                          ("date", self.date is not None), ("place", self.place))
                 if there]
@@ -189,9 +196,17 @@ def look(con: sqlite3.Connection, table: Path, columns: Columns, replace: bool =
             continue
         taken[image_id] = number
         row.image_id, row.path = image_id, photos.paths[image_id]
-        _words(con, row, columns, cells, replace)
+        paper = historical.get(con, image_id)
+        if paper is None and (columns.one("kind", cells) or columns.one("title", cells)):
+            row.problems.append("not a document here: say on its page that it is one")
+            continue
+        if paper is not None:
+            _paper(con, row, paper, columns, cells, replace)
+        else:
+            _words(con, row, columns, cells, replace)
         _tags(con, row, columns, cells)
-        _date(con, row, columns, cells, replace)
+        if paper is None:
+            _date(con, row, columns, cells, replace)
         if _place(con, row, columns, cells, replace):
             _place_said(con, row, columns, cells, replace, named)
     return out
@@ -216,13 +231,65 @@ def _words(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict, rep
             return  # the other languages say the table's caption, not the one that stays
         row.caption = caption
     have = wording.of(con, "caption", now["id"])["text"] if now is not None else {}
+    _said(row, "caption", "text", said, have, replace)
+
+
+def _said(row: Row, name: str, kept_as: str, said: dict[str, str], have: dict[str, str], replace: bool) -> None:
+    """The table's words for a field in other languages, beside those it has."""
     for lang, text in said.items():
         if not text or have.get(lang) == text:
             continue
         if have.get(lang) and not replace:
-            row.kept.append(f"caption:{lang}")
+            row.kept.append(f"{name}:{lang}")
         else:
-            row.said[f"text:{lang}"] = text
+            row.said[f"{kept_as}:{lang}"] = text
+
+
+def _paper(con: sqlite3.Connection, row: Row, paper: sqlite3.Row, columns: Columns, cells: dict, replace: bool) -> None:
+    """What the row says a paper is. What the AI or the file said of it gives way; what a person said stays."""
+    row.paper = True
+    theirs = paper["source"] == "user" and not replace
+    kind = _kind(columns.one("kind", cells))
+    if kind and kind != paper["kind"]:
+        if theirs:
+            row.kept.append("kind")
+        else:
+            row.kind = kind
+    have = wording.of(con, "paper", row.image_id)
+    for name, kept_as, most in (("title", "title", historical.TITLE_LIMIT),
+                                ("caption", "summary", historical.SUMMARY_LIMIT)):
+        text, *others = (" ".join(columns.one(key, cells).split())
+                         for key in (name, *(f"{name}:{lang}" for lang in i18n.installed())))
+        if max(map(len, (text, *others))) > most:
+            row.problems.append(f"{name}: a document's is at most {most} characters")
+            continue
+        if not text:
+            if any(others):
+                row.problems.append(f"{name}: only in other languages, so there is nothing to put them beside")
+            continue
+        if text != paper[kept_as]:
+            if theirs and paper[kept_as]:
+                row.kept.append(name)
+                continue
+            setattr(row, name, text)
+        _said(row, name, kept_as, dict(zip(i18n.installed(), others)), have[kept_as], replace)
+    if (found := _dated(con, row, columns, cells)) is None:
+        return
+    span, text = found
+    if (span.text if span else None) == paper["written"] or text == (paper["written"] or ""):
+        return
+    if theirs and paper["written"]:
+        row.kept.append("date")
+    else:
+        row.date = text
+
+
+def _kind(text: str) -> str:
+    """A kind of document as it is kept (documents.KINDS), said in any of the site's languages; else a word of one's
+    own."""
+    text = " ".join(text.split())[:60]
+    return next((k for k in documents.KINDS for lang in i18n.installed()
+                 if text.casefold() == i18n.translations(lang).gettext(k).casefold()), text)
 
 
 def _from_file(con: sqlite3.Connection, image_id: int) -> bool:
@@ -243,24 +310,38 @@ def _tags(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict) -> N
     row.kept += [f"tag taken off: {t}" for t in sorted(given) if here.get(t) == "not"]
 
 
-def _date(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict, replace: bool) -> None:
+def _dated(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict) -> tuple[dates.Span | None, str] | None:
+    """The date the row says, and in what words: the table's own where the date box reads them so, else the box's. No
+    date and "" for one that is not known; None when the row says nothing of it, or nothing that can be read."""
     said, exactly = columns.all("date", cells), columns.one("precision", cells)
     precision = columns.precision.get(exactly.casefold()) or columns.precision.get(_plain(exactly).casefold())
     if exactly and precision is None:
         row.problems.append(f"date: the columns file doesn't say what {exactly!r} means for how exactly it is known")
-        return
-    if not said and precision != "unknown":
-        return
-    span, why = None, ""
-    for text in said if precision != "unknown" else ():  # the first that can be read
+        return None
+    if precision == "unknown":
+        return None, ""
+    read = lambda text: dates.photo_date(text, dates.south(con), events.day_first(con))  # noqa: E731
+    why = ""
+    for text in said:  # the first that can be read
         try:
-            span = dates.photo_date(_known(con, text, precision, columns), dates.south(con), events.day_first(con))
-            break
+            span = read(_known(con, text, precision, columns))
         except (events.Problem, dates.Problem) as e:
             why = why or f"date: {e}"
-    if span is None and precision != "unknown":
+            continue
+        try:
+            as_said = read(text) == span
+        except (events.Problem, dates.Problem):
+            as_said = False
+        return span, text if as_said else span.text
+    if why:
         row.problems.append(why)
+    return None
+
+
+def _date(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict, replace: bool) -> None:
+    if (found := _dated(con, row, columns, cells)) is None:
         return
+    span, _ = found
     now = con.execute("SELECT taken_at, taken_at_source, date_text FROM image WHERE id = ?", (row.image_id,)).fetchone()
     by_hand = now["taken_at_source"] == "user"
     if span is None:
@@ -355,7 +436,8 @@ def save(con: sqlite3.Connection, rows: list[Row], called: str) -> int | None:
     def touched(new):
         return [("comment", f"image_id {among} AND kind = 'caption'", (ids,)),
                 ("wording", f"""comment_id IN (SELECT id FROM main.comment WHERE image_id {among} AND kind = 'caption')
-                                OR place_name {among}""", (ids, named)),
+                                OR place_name {among} OR paper_id {among}""", (ids, named, ids)),
+                ("document", f"image_id {among}", (ids,)),
                 ("tag", "id > ?", (new["tag"],)), ("image_tag", f"image_id {among}", (ids,)),
                 ("image", f"id {among}", (ids,)), ("image_place", f"image_id {among}", (ids,))]
 
@@ -364,9 +446,11 @@ def save(con: sqlite3.Connection, rows: list[Row], called: str) -> int | None:
     try:
         with changes.tracking(con, access.EVERYONE, "words", summary, touched) as kept:
             for r in rows:
-                if r.caption is not None:
+                if r.paper:
+                    _save_paper(con, r)
+                elif r.caption is not None:
                     comments.set_caption(con, r.image_id, r.caption, None)
-                if r.said:
+                if r.said and not r.paper:
                     caption_id = con.execute("SELECT id FROM comment WHERE image_id = ? AND kind = 'caption'",
                                              (r.image_id,)).fetchone()[0]
                     wording.save(con, "caption", caption_id, r.said, None)
@@ -376,7 +460,7 @@ def save(con: sqlite3.Connection, rows: list[Row], called: str) -> int | None:
                     wording.save(con, "place", r.place_name, r.said_place, None)
                 for t in r.tags:
                     tags[t].append(r.image_id)
-                if r.date is not None:
+                if r.date is not None and not r.paper:
                     dated[r.date].append(r.image_id)
             for name, image_ids in tags.items():
                 tagging.add(con, image_ids, name)
@@ -394,14 +478,25 @@ def save(con: sqlite3.Connection, rows: list[Row], called: str) -> int | None:
     return kept.id
 
 
+def _save_paper(con: sqlite3.Connection, r: Row) -> None:
+    if any(x is not None for x in (r.kind, r.title, r.caption, r.date)):
+        now = historical.get(con, r.image_id)
+        historical.set_details(con, r.image_id, historical.Details(
+            r.kind or now["kind"], r.title or now["title"], (now["written"] or "") if r.date is None else r.date,
+            now["sender"] or "", now["recipient"] or "", r.caption))
+    if r.said:
+        wording.save(con, "paper", r.image_id, r.said, None)
+
+
 def report(path: Path, rows: list[Row]) -> None:
     """What each row does, as a CSV file that a spreadsheet opens."""
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         out = csv.writer(f)
-        out.writerow(["row", "photo in the table", "file here", "caption", "caption in", "tags", "date", "place",
-                      "place in", "kept as it is here", "can't be used"])
+        out.writerow(["row", "photo in the table", "file here", "kind", "title", "caption", "caption in", "tags",
+                      "date", "place", "place in", "kept as it is here", "can't be used"])
         for r in rows:
-            out.writerow([r.number, r.called, r.path, r.caption or "", " ".join(k.partition(":")[2] for k in r.said),
+            out.writerow([r.number, r.called, r.path, r.kind or "", r.title or "", r.caption or "",
+                          " ".join(k.partition(":")[2] for k in r.said if not k.startswith("title:")),
                           "; ".join(r.tags), "not known" if r.date == "" else r.date or "",
                           " ".join(str(p) for p in r.place or ()),
                           " ".join(k.partition(":")[2] for k in r.said_place), "; ".join(r.kept),

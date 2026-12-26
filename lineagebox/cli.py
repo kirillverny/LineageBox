@@ -308,7 +308,7 @@ def cmd_table(con, cfg, args):
         word_table.report(Path(args.report), rows)
     found = [r for r in rows if r.image_id]
     print(f"{len(rows)} rows, {len(found)} of them photos here; {sum(bool(r.changes) for r in rows)} photos to change")
-    for what in ("caption", "other languages", "tags", "date", "place"):
+    for what in ("kind", "title", "caption", "other languages", "tags", "date", "place"):
         print(f"  {what}: {sum(what in r.changes for r in rows)}")
     for title, listed in (("kept as someone gave it here (--replace takes the table's)", [(r, r.kept) for r in rows]),
                           ("that can't be used", [(r, r.problems) for r in rows])):
