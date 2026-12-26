@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from lineagebox import (access, catalog, comments, copies, documents, events, family, family_reader, life, memories,
                         people, search, sharing, tagging, tours, writeback)
+from lineagebox import back_scans  # the scan of a photo's back attached by hand, its other side
 from lineagebox import photo_backs  # what the back of a print scanned front and back says, on its page
 from lineagebox import places as map_places, sidecars  # places: a list's name in search_page
 from lineagebox import chapters, speech, stories  # long videos' chapters, transcripts, recorded stories
@@ -352,6 +353,7 @@ def image_page(request: Request, image_id: int, ctx: str = "", v=Depends(viewer)
         linked += [{"id": p, "name": n, "outside": True} for p, n in outside.items() if p not in on_faces]
     doc = documents.get(c, image_id)
     names = dict(c.execute("SELECT id, name FROM person"))
+    other_side = back_scans.other_side(c, image_id) if img["media"] == "photo" and not img["error"] else None
     # worked out against everyone; shown only for someone the viewer sees (names holds only them)
     suggested = {f: (pid, names[pid]) for f, (pid, *_) in people.suggest_for_photo(w, image_id).items()
                  if pid in names}
@@ -374,6 +376,9 @@ def image_page(request: Request, image_id: int, ctx: str = "", v=Depends(viewer)
                 doc=doc, doc_kinds=documents.KINDS, citations=documents.citations(c, image_id) if doc else [],
                 cite_targets=documents.targets(c) if doc else [], suggested=suggested,
                 print_back=photo_backs.back_of(c, image_id, v.limited),  # what is written on the back of the print
+                other_side=other_side,  # what it shows turned over, and whether the scan of it is theirs to change
+                may_change_back=bool(other_side and other_side["scan"]) and back_scans.may_change(
+                    other_side["scan"], v.account_id, v.admin), back_kinds=",".join(back_scans.KINDS),
                 turn_problem=writeback.why_not(img, turn=True), write_problem=writeback.why_not(img),
                 mine=v.admin or any(not f["missing"] for f in files), turnable=turnable,
                 # a member suggests removing what isn't theirs to remove (routes/removal.py)

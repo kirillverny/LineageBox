@@ -1912,6 +1912,16 @@ document.querySelectorAll("[data-viewer]").forEach((viewer) => {
     else row.querySelector('[data-toggle][aria-expanded="false"]')?.click();  // named: Fix, to say who it is instead
   });
 
+  // the photo turned over to its back, and to its front again (the button is there when it has one: back_scans.py)
+  const otherSide = viewer.querySelector("[data-other-side]");
+  viewer.querySelector("[data-turn-over]")?.addEventListener("click", () => {
+    const over = zoomBox.classList.toggle("turned-over");
+    photo.setAttribute("aria-hidden", over);
+    otherSide.setAttribute("aria-hidden", !over);
+    showFaces(facesOn && !over);  // they are on its front
+    if (facesButton) facesButton.disabled = over;
+  });
+
   // a Live Photo: its clip plays over the still, where the still is, and is gone when it ends (data-live-clip, its
   // address: data-live is a part of the page fetched again as it changes)
   viewer.querySelector("[data-live-clip]")?.addEventListener("click", (e) => {
@@ -2223,6 +2233,29 @@ document.getElementById("music-upload")?.addEventListener("click", async () => {
     if (!r.ok) { note.textContent = result.detail || t("That didn't work ({status}).", { status: r.status }); return; }
   }
   location.reload();
+});
+
+// The scan of a photo's back (image.html): the file picked goes as a request's body of its own, and the page is loaded
+// again with the photo's other side.
+document.addEventListener("change", async (e) => {
+  const input = e.target.closest?.("input[data-back-pick]");
+  const file = input?.files[0];
+  if (!file) return;
+  const note = input.closest("p").querySelector("[data-back-note]");
+  input.disabled = true;
+  note.textContent = t("Sending it…");
+  try {
+    const r = await request(`${input.dataset.backPick}&name=${encodeURIComponent(file.name)}`,
+      { method: "POST", body: file, headers: { "Content-Type": "application/octet-stream" } });
+    const answer = await r.json();
+    later(answer.message, { undo: answer.undo });
+    location.reload();
+  } catch (err) {
+    input.disabled = false;
+    input.value = "";
+    note.textContent = "";
+    failed(err);
+  }
 });
 
 // Family page: a GEDCOM file to bring in goes as the request's body; the matches are then shown for checking.

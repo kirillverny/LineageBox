@@ -65,6 +65,9 @@ KEYS.update(photo_back=("front_id",), back_reading=("image_id",))
 COLUMNS.update(photo_back="front_id, dated, to_write", back_reading="image_id, date_text, checked, checked_at")
 UPDATE_ONLY |= {"photo_back", "back_reading"}
 ORDER += ["photo_back", "back_reading"]
+# The scan of a photo's back attached by hand (back_scans.py; one taken away is only hidden, as a story is)
+KEYS["back_scan"] = ("id",)
+ORDER.append("back_scan")
 # Historical papers (historical.py): their pages, as people group them and correct their words, and whether a photo is
 # one. What the worker reads of a page (the AI's copy, which model, when) is its own, as a face's group is: see
 # _unchanged.
@@ -86,7 +89,7 @@ KEYS["removal_suggestion"] = ("image_id", "account_id")
 ORDER.append("removal_suggestion")
 # the tables whose rows are numbered as they come: one a change added has a number above the largest before it
 NUMBERED = ("person", "tag", "event", "person_name", "citation", "share", "comment", "source", "source_citation",
-            "tree_media", "story", "album", "camera_clock")
+            "tree_media", "story", "album", "camera_clock", "back_scan")
 # rows that needn't keep what they point at from going: the faces recognized as someone (see _unrecognize; one a person
 # named does keep it, by the catalog's own rules), who they are not, what an album passes on (worked out again), and the
 # photos of a tag (it stays while one has it: _tag_in_use)

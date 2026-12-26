@@ -23,6 +23,7 @@ The export is read from the catalog at one moment, while LineageBox carries on.
 | `README.txt` | Which file is what, when it was made and by which version. |
 | `xmp/` | An XMP sidecar for each photo file the family gave names, a caption, tags, a date or a place, at the file's path (`xmp/local/Photos/2012/IMG_1234.JPG.xmp` for `local/Photos/2012/IMG_1234.JPG`), as LineageBox writes them beside the photos when that is on ([user guide](user-guide.md#other-photo-programs)). Copied beside the photos, digiKam, darktable, Lightroom (raw files) and ExifTool read them. |
 | `stories/` | The stories the family recorded, as they were recorded (WebM, M4A, MP3, WAV...), each at the `file` its record names (`stories/ab/ab12....webm`). Stored, not compressed again. |
+| `backs/` | The scans of photos' backs attached by hand, as they were sent, each at the `file` its photo's `back` names (`backs/ab/ab12....jpg`). Stored, not compressed again. |
 
 ## photos.json
 
@@ -71,6 +72,7 @@ them. Each record holds only the fields it has a value for.
 | `caption` | The photo's caption: `text`, `at` (when it was written), `edited_at` (when it was last changed) and `by` (below). |
 | `comments` | What the family wrote under it, oldest first, each like `caption`. |
 | `stories` | Stories recorded about it, oldest first: `file` (in the zip's `stories/`), `mime`, `seconds` (its length, when known), `title`, `at`, `by` (as a comment's), `words` (what is said in it) and `words_by_hand` (`true` when someone wrote or corrected them; otherwise Whisper wrote them down). |
+| `back` | The scan of its back someone attached: `file` (in the zip's `backs/`), `at` and `by` (as a comment's). |
 | `transcript_corrections` | Lines of a video's or recording's transcript that someone put right: `at` (the second the line starts at) and `text` (`""`: nobody said it). The rest of the transcript is Whisper's, and isn't exported. |
 | `document` | When the photo is a record (a certificate, an obituary, a letter): its `kind` and `title`, and `records`, what it is a record of: each `{"person": id}`, or `{"event": {...}}`, one of their life events, with its GEDCOM `tag` (`BIRT`, `MARR`, `DEAT`...), and those of `type`, `date` (as GEDCOM writes it: `"3 MAR 1950"`, `"ABT 1950"`), `place` that it has, and `person` (an id) or `couple` (two ids). Those it has of `by_hand` (`true` when someone said or corrected what it is; otherwise the AI or the file did), `written` (the date it was written, as it says it), `sender`, `recipient` and `summary` (when the family wrote one); and `people`, `not_people` and `pages` (below). |
 | `favorite_of` | Who gave it a heart (♡): each account's `email` and `person`, or `{"home": true}` for one given without family accounts. |

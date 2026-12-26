@@ -31,7 +31,7 @@ from datetime import datetime, timedelta
 from lineagebox import (accounts, backup, check, cleanup, dedup, faces, orientation, people, places, quality, search,
                         settings, slideshow, speech, storage, updates, video)
 from lineagebox import clock, db, imports, sidecars
-from lineagebox import chapters, music, stories
+from lineagebox import back_scans, chapters, music, stories
 from lineagebox import changes, outbox
 from lineagebox import scan_dates  # the dates written on scanned documents, read by the AI
 from lineagebox import headcount  # the AI's careful count of the people in a photo, for the lists of faces missed
@@ -247,6 +247,7 @@ def run_once(con: sqlite3.Connection, cfg: Config, stop: Stopper | None = None) 
         # and recorded stories taken away a month ago, and sound files no story refers to, deleted (stories.py)
         if n := stage("tidy stories", lambda: stories.purge(con, cfg)):
             log(con, f"stories: deleted {n} recordings taken away or no longer used")
+        stage("tidy backs", lambda: back_scans.purge(con, cfg))  # the same for scans of photos' backs (back_scans.py)
         stage("tidy music", lambda: music.sweep(con, cfg))  # slideshow music nobody has any more (music.py)
     if cfg.update_check:  # GitHub's newest release, once a day, for the Status page (updates.py)
         stage("check for updates", lambda: updates.check(con, cfg))

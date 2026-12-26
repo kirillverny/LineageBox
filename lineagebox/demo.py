@@ -50,7 +50,7 @@ CLOSED = frozenset({
     "/auth/invite/finish", "/passkeys", "/api/passkeys/start", "/api/passkeys/finish",
     "/api/passkeys/{passkey_id}/rename", "/api/passkeys/{passkey_id}/remove",
     "/api/accounts/{account_id}/invite", "/api/accounts/{account_id}/invite/cancel",
-    "/api/shares", "/api/stories", "/settings/codes", "/api/ai/models",
+    "/api/shares", "/api/stories", "/api/back-scans", "/settings/codes", "/api/ai/models",
     "/mcp", "/connected-apps", "/api/music",
 })
 # ... and every address under these: the API and the apps let in to it (routes/api.py, routes/connect.py), another

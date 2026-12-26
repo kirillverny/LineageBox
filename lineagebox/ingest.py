@@ -41,8 +41,8 @@ from typing import Callable
 from PIL import Image
 from tqdm import tqdm
 
-from lineagebox import (camera_clock, clock, dates, live, media, papers, quality, renamed_folders, retry, settings,
-                        video, writeback)
+from lineagebox import (back_scans, camera_clock, clock, dates, live, media, papers, quality, renamed_folders, retry,
+                        settings, video, writeback)
 from lineagebox.catalog import ON_SHARE, UNREAD, under
 from lineagebox.config import Config
 
@@ -202,6 +202,7 @@ def _ingest(con: sqlite3.Connection, cfg: Config, reading: _Reading, limit: int 
             stats.renamed = renamed_folders.carry_over(con)
         stats.rebuilt = _rebuild(con, cfg, stop)
         stats.live = live.pair(con)
+        back_scans.pair(con, cfg)
         return stats
     # Content hashes already in the catalog or being decoded by a worker. Claiming under the lock means each
     # unique image is decoded once even when copies of it are in flight on several threads at the same time.
@@ -260,6 +261,7 @@ def _ingest(con: sqlite3.Connection, cfg: Config, reading: _Reading, limit: int 
     if not stats.interrupted:
         stats.rebuilt = _rebuild(con, cfg, stop)
     stats.live = live.pair(con)  # before the next stages, which leave a paired clip out
+    back_scans.pair(con, cfg)  # and the backs of prints named as such
     stats.replaced = [path for path, image_id in stats.replaced
                       if _has_work(con, image_id) and not _other_file(con, image_id)]
     return stats
@@ -812,6 +814,7 @@ def _has_work(con: sqlite3.Connection, image_id: int) -> bool:
           OR EXISTS (SELECT 1 FROM image_tag WHERE image_id = :i AND source = 'user')
           OR EXISTS (SELECT 1 FROM image_place WHERE image_id = :i)
           OR EXISTS (SELECT 1 FROM comment WHERE image_id = :i) OR EXISTS (SELECT 1 FROM story WHERE image_id = :i)
+          OR EXISTS (SELECT 1 FROM back_scan WHERE image_id = :i AND removed_at IS NULL)
           OR EXISTS (SELECT 1 FROM album_photo WHERE image_id = :i)
           OR EXISTS (SELECT 1 FROM tour_photo WHERE image_id = :i)
           OR EXISTS (SELECT 1 FROM favourite WHERE image_id = :i))""", {"i": image_id}).fetchone() is not None

@@ -48,6 +48,9 @@
       {%- endfor %}
     </div>
     {%- endif %}
+    {%- if other_side %}{# the back of the print, shown when the photo is turned over (back_scans.py; app.js) #}
+    <img src="{{ other_side.src }}" alt="{{ _('The back of the photo') }}" class="other-side" data-other-side aria-hidden="true" draggable="false">
+    {%- endif %}
     {% endif %}
     </div>
     <div class="stage-bar">
@@ -59,6 +62,9 @@
       {%- endif %}
       {%- if boxed %}
       <button type="button" class="stage-button" data-faces-toggle aria-pressed="true" data-key="f" data-key-label="{{ _('Show or hide the faces on the photo') }}" title="{{ _('Show or hide the faces on the photo (f)') }}">{% trans %}☺<span class="wide-only"> Faces</span>{% endtrans %}</button>
+      {%- endif %}
+      {%- if other_side %}
+      <button type="button" class="stage-button" data-turn-over data-key="b" data-key-label="{{ _('Turn the photo over, to its back or its front') }}" title="{{ _('Turn the photo over, to its back or its front') }} (b)" aria-label="{{ _('Turn the photo over') }}">{% trans %}⇄<span class="wide-only"> Turn over</span>{% endtrans %}</button>
       {%- endif %}
       {#- favorites.py: the viewer's own heart on it, which tours and memories prefer (app.js, data-heart) #}
       <button type="button" class="stage-button heart" data-heart="/api/images/{{ img.id }}/favorite" aria-pressed="{{ 'true' if favorite else 'false' }}" data-key="h" data-key-label="{{ _('A favorite of yours, or no longer') }}" title="{{ _('One of your favorites: press to take the heart off') if favorite else _('A favorite of yours? Tours and memories show favorites first') }} (h)" aria-label="{{ _('Favorite') }}">{{ "♥" if favorite else "♡" }}</button>
@@ -365,6 +371,9 @@
     {% endif %}
     <div class="like-part" data-later="/image/{{ img.id }}/like"></div>{# More like this: _like_this.html #}
 
+    {% if img.back_of %}
+    <p class="note"><a href="/image/{{ img.back_of }}">{% trans %}This is the back of another photo: open its front{% endtrans %}</a></p>
+    {% endif %}
     {% if img.page_of %}
     <p class="note">{% trans %}This is a page of a document of several pages.{% endtrans %}
       <a href="/historical/{{ img.page_of }}">{% trans %}Read the whole document{% endtrans %}</a></p>
@@ -420,6 +429,25 @@
       </form>
     </details>
 
+    {#- the scan of its back (back_scans.py): attached by anyone who sees the photo, changed by whoever attached it; or
+        the photo beside it that is its back #}
+    {%- if img.media == "photo" and not img.error and not img.back_of %}
+    <details class="info-panel" id="back">
+      <summary><h2>{% trans %}The back of the print{% endtrans %}</h2> <span class="hint inline">{{ _("scanned") if other_side else _("no scan of it yet") }}</span></summary>
+      {%- if other_side %}
+      <p>{% if other_side.id %}<a href="/image/{{ other_side.id }}">{% trans %}Open it as a photo{% endtrans %}</a>{% else %}<a href="{{ other_side.src }}/original" download>{% trans %}Download the scan{% endtrans %}</a>{% endif %}</p>
+      {%- else %}
+      <p class="hint">{% trans %}A scan or a photo of the back of the print, with what is written there. The photo then turns over to show it.{% endtrans %}</p>
+      {%- endif %}
+      {%- if not other_side or may_change_back %}
+      <p><label class="button file-pick">{{ _("Pick another scan") if other_side else _("Pick the scan") }} <input type="file" accept="{{ back_kinds }},image/*" data-back-pick="/api/back-scans?image={{ img.id }}"></label>
+        {%- if other_side %}
+        <button type="button" class="quiet" data-api="/api/back-scans/{{ other_side.scan.id }}/remove" data-reload>{% trans %}Take it off{% endtrans %}</button>
+        {%- endif %}
+        <span class="hint inline" data-back-note role="status"></span></p>
+      {%- endif %}
+    </details>
+    {%- endif %}
 
     {# what is not needed every time, folded away: the photo's details, its files, and what can be done to it #}
     <details class="info-panel">

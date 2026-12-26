@@ -61,6 +61,7 @@ SCOPED = {
     "paper_seen": "account_id = {account}",
     "paper_offer": "account_id = {account}",
     "comment": "image_id IN temp.seen_image",
+    "back_scan": "image_id IN temp.seen_image",  # the scan of its back attached by hand (back_scans.py)
     "video_chapters": "image_id IN temp.seen_image",
     "image_place": "image_id IN temp.seen_image",  # placed on the map by hand (places.py)
     "folder_place": "folder_id IN temp.seen_folder",
@@ -232,12 +233,13 @@ def people_for(g: family.Graph, pid: int | None, rules=(), added=()) -> set[int]
 
 def hidden(con: sqlite3.Connection) -> tuple[str, list]:
     """SQL for the photos an admin hid from members (hidden_itself), with the later pages of a hidden paper, the clip
-    of a hidden Live Photo and the back of a hidden print (photo_backs.py; each of its fronts hidden), which are hidden
-    with it; and its arguments. One SELECT, so that it can follow EXCEPT."""
+    of a hidden Live Photo and the back of a hidden print (back_scans.py; photo_backs.py, each of its fronts hidden),
+    which are hidden with it; and its arguments. One SELECT, so that it can follow EXCEPT."""
     sql, args = hidden_itself(con)
     return (f"""SELECT id FROM (WITH gone(id) AS ({sql}) SELECT id FROM gone
                                 UNION SELECT id FROM main.image WHERE page_of IS NOT NULL AND page_of IN gone
                                 UNION SELECT id FROM main.image WHERE live_of IS NOT NULL AND live_of IN gone
+                                UNION SELECT id FROM main.image WHERE back_of IS NOT NULL AND back_of IN gone
                                 UNION SELECT back_id FROM main.photo_back GROUP BY back_id
                                       HAVING min(front_id IN gone))""", args)
 
@@ -498,10 +500,12 @@ def compute(con: sqlite3.Connection, account: dict, shared: bool = True, alone: 
     granted = others.images - images
     images |= granted
     # the clip of each Live Photo they see, which its page plays (live.py), and the later pages of each paper they
-    # see, which its page shows (historical.py); no page lists one. Not one an admin hid, or in a folder they hid
+    # see, which its page shows (historical.py), and the back of each print (back_scans.py); no page lists
+    # one. Not one an admin hid, or in a folder they hid
     not_shown, args = hidden_itself(con)
     images |= {part for part, of in con.execute(f"""
-        SELECT id, coalesce(live_of, page_of) FROM image WHERE (live_of IS NOT NULL OR page_of IS NOT NULL)
+        SELECT id, coalesce(live_of, page_of, back_of) FROM image
+        WHERE (live_of IS NOT NULL OR page_of IS NOT NULL OR back_of IS NOT NULL)
         AND id NOT IN ({not_shown})""", args) if of in images}
     shas = {r[0] for r in con.execute("SELECT sha256 FROM image WHERE id IN (SELECT value FROM json_each(?))",
                                       (json.dumps(sorted(images)),))}
