@@ -36,13 +36,14 @@
 </p>
 {% if mine %}
 <form id="album-edit" class="panel album-edit" data-api="/api/albums/{{ album.id }}" hidden>
-  <label>{% trans %}Name{% endtrans %} <input name="name" value="{{ album.name }}" required maxlength="120" class="wide"></label>
-  <label>{% trans %}A few words about it{% endtrans %} <textarea name="about" rows="2" maxlength="500" placeholder="{{ _('What it is: who, where, when') }}">{{ album.about }}</textarea></label>
+  <label>{% trans %}Name{% endtrans %} <input name="name" value="{{ wordings.name[''] }}" required maxlength="120" class="wide"></label>
+  <label>{% trans %}A few words about it{% endtrans %} <textarea name="about" rows="2" maxlength="500" placeholder="{{ _('What it is: who, where, when') }}">{{ wordings.about[''] }}</textarea></label>
   <label>{% trans %}Category{% endtrans %} <input name="category" value="{{ album.category }}" maxlength="40" list="album-categories" placeholder="{{ _('Vacations, Holidays, School…') }}"
     title="{{ _('The Albums page has a button for each category, to show only those albums. Leave it empty for none.') }}"></label>
   <datalist id="album-categories">{% for k in categories %}<option value="{{ k }}">{% endfor %}</datalist>
   <button type="submit">{% trans %}Save{% endtrans %}</button>
 </form>
+{{- m.in_other_languages("/api/albums/%d/wording"|format(album.id), wordings, [("name", _("Name"), 120), ("about", _("A few words about it"), 500)]) }}
 {% endif %}
 {% if video and slides %}
 <div class="video-part"{% if video.made and video.made.state in ("waiting", "making") %} data-live="/album/{{ album.id }}/video" data-every="5"{% endif %}>

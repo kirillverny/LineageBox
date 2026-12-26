@@ -6,7 +6,7 @@ import sqlite3
 from fastapi import Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 
-from lineagebox import access, accounts, db, demo, outbox
+from lineagebox import access, accounts, db, demo, i18n, outbox, wording
 from lineagebox.catalog import VISIBLE
 from lineagebox.config import Config
 from lineagebox.web import frames, tiles
@@ -45,10 +45,19 @@ def viewer(request: Request) -> access.Viewer:
     return v
 
 
+def said(request: Request, c) -> dict[str, str]:
+    """The tables whose words this request reads in the visitor's language (wording.columns): none for a change, for an
+    app (its token), or for what goes to other programs, which have them as they were written."""
+    if getattr(request.state, "token", None) is not None or wording.as_written(request.method, request.url.path):
+        return {}
+    return wording.columns(c, i18n.language())
+
+
 def con(request: Request, v: access.Viewer = Depends(viewer)):
     """The catalog as the viewer may see it: a member's holds only their part of the family (access.scope)."""
     with site(request).own_con() as c:
-        request.state.catalog = scoped = access.scope(c, v)  # also what the grids' alt text is read on (tiles.py)
+        scoped = access.scope(c, v, said(request, c))
+        request.state.catalog = scoped  # also what the grids' alt text is read on (tiles.py)
         yield scoped
 
 
@@ -57,6 +66,8 @@ def writer(request: Request, c=Depends(con), v: access.Viewer = Depends(viewer))
     what they see (by each route), then written on one that sees everything, so that what follows from them (the
     search index, names in videos) is worked out from everything, as for an admin."""
     w = writer_for(site(request), c, v)
+    if w is not c:
+        access.scope(w, access.EVERYONE, said(request, w)).me = v.me
     try:
         yield w
     finally:
@@ -82,6 +93,8 @@ def page(request: Request, name: str, **context) -> HTMLResponse:
     context.setdefault("viewer", getattr(request.state, "viewer", access.EVERYONE))
     context.setdefault("signed_in", getattr(request.state, "account", None))
     context.setdefault("signed_out", s.shared_cfg().accounts_enabled and context["signed_in"] is None)
+    # what a tag is called in the visitor's language, where the family said (wording.py), looked up by pages with tags
+    context.setdefault("tag_word", _tag_words(getattr(request.state, "catalog", None)))
     context.setdefault("hover_preview_ms", s.shared_cfg().hover_preview_ms)  # for app.js, on <body>
     # a demo (demo.py): the note at the top of every page says so, and when it all goes back as it was; its admins
     # see Settings and Status without the addresses of other machines, proxies and networks, and Settings can't be
@@ -115,6 +128,17 @@ def page(request: Request, name: str, **context) -> HTMLResponse:
         response.set_cookie(f"per_{paging.key}", paging.per, max_age=365 * 86400, samesite="lax",
                             secure=request.url.scheme == "https")
     return response
+
+
+def _tag_words(c):
+    """tag_word(name) in a template: the tag as the visitor's language has it, else as it is."""
+    kept: dict[str, dict] = {}
+
+    def word(name: str) -> str:
+        if "words" not in kept:
+            kept["words"] = wording.tag_words(c, i18n.language()) if c is not None else {}
+        return kept["words"].get(name, name)
+    return word
 
 
 def _news_key(v: access.Viewer) -> tuple:

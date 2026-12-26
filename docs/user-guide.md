@@ -69,7 +69,23 @@ same way:
 
 **Language**, below Colors, is there only once a translation has been added ([translating](translating.md)):
 **Automatic** shows the site in the first language your browser asks for that LineageBox has, and picking one keeps it
-in this browser. Names, captions and what the family wrote stay as they were written.
+in this browser. Names, captions and what the family wrote stay as they were written, except where someone wrote them
+in other languages too.
+
+### Names and captions in other languages
+
+Once the site speaks more than one language, a person, a caption, an album, a document and a tag each have
+**In other languages…**: a box for each language the site has. A person's is under ✎ Edit, a caption's below it, an
+album's under its name, a document's under What it is, and a tag's under Rename, merge or remove this tag (admins).
+
+- Whoever uses the site in a language sees the words written in it, everywhere they are shown. Where a box is empty they
+  see them as they were first written, so nothing has to be filled in.
+- Search finds a photo by any of them, whatever language you use the site in, and a name typed in any of them is the
+  same person, not a new one.
+- Whoever may change the words may write them in another language, and each change has an Undo. Changing the words
+  themselves leaves the other languages as they are; taking a caption off takes them with it.
+- Files for other programs (GEDCOM, sidecars, names written into photos, the export) have the words as first written.
+- Comments, life stories, recorded stories, places and an album's own captions for its photos have one language.
 
 ### Printing
 

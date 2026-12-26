@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from urllib.parse import parse_qs, urlencode
 
-from lineagebox import catalog, dates, events, family, retry
+from lineagebox import catalog, dates, events, family, retry, wording
 from lineagebox.faces import usable_faces_sql
 from lineagebox.folders import NO_CONTEXT_KINDS, Context, FolderIndex
 
@@ -81,21 +81,25 @@ def index_image(con: sqlite3.Connection, image_id: int, folders: FolderIndex) ->
     tags += [r[0] for r in con.execute(f"""SELECT DISTINCT t.name FROM image_tag it JOIN tag t ON t.id = it.tag_id
                                            WHERE it.source = 'user' AND it.image_id IN ({_GROUP}) ORDER BY t.name""",
                                        {"i": image_id})]
+    tags += wording.of_tags(con, [catalog.tag_name(t) for t in tags if t])  # and as other languages say them
     speech = con.execute("SELECT text FROM transcript WHERE image_id = ?", (image_id,)).fetchone()
     # (+: found by their photo, never by going through every named face there is, which SQLite took for less work)
-    people = [r[0] for r in con.execute(f"""SELECT p.name FROM face f JOIN person p ON p.id = f.person_id
+    called = wording.with_others("person", "name", "p")
+    people = [r[0] for r in con.execute(f"""SELECT {called} FROM face f JOIN person p ON p.id = f.person_id
                                             WHERE f.image_id IN ({_GROUP}) AND +f.assigned_by IN ('user', 'auto')
-                                            UNION SELECT p.name FROM image_person l JOIN person p ON p.id = l.person_id
+                                            UNION SELECT {called} FROM image_person l JOIN person p ON p.id = l.person_id
                                             WHERE l.image_id IN ({_GROUP})""", {"i": image_id})]
     # the caption first, then the comments as they were written, of every copy in the group
-    comments = [r[0] for r in con.execute(f"""SELECT text FROM comment WHERE image_id IN ({_GROUP})
+    comments = [r[0] for r in con.execute(f"""SELECT {wording.with_others("caption", "text", "comment")}
+                                             FROM comment WHERE image_id IN ({_GROUP})
                                              ORDER BY kind = 'caption' DESC, at, id""", {"i": image_id})]
     # then the stories recorded about it (stories.py): their titles, and what is said in them
     comments += [r[0] for r in con.execute(f"""SELECT trim(coalesce(title, '') || ' ' || coalesce(words, heard, ''))
                                               FROM story WHERE image_id IN ({_GROUP}) AND removed_at IS NULL
                                               ORDER BY at, id""", {"i": image_id}) if r[0]]
     # a document's kind and title, and its text as the AI copied it out (or as typed) to read it into the tree
-    document = [f"{r[0]} {r[1]}" for r in con.execute(f"SELECT kind, title FROM document WHERE image_id IN ({_GROUP})",
+    titles = wording.with_others("paper", "title", "document")
+    document = [f"{r[0]} {r[1]}" for r in con.execute(f"SELECT kind, {titles} FROM document WHERE image_id IN ({_GROUP})",
                                                       {"i": image_id})]
     document += [r[0] for r in con.execute(f"""SELECT CASE WHEN state = 'ready' THEN title || ' ' ELSE '' END || text
                                               FROM family_reading WHERE image_id IN ({_GROUP}) ORDER BY id""",

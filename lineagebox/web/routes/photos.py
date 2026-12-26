@@ -4,7 +4,7 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from lineagebox import catalog, changes, cleanup, orientation, sharing, tagging, writeback
+from lineagebox import catalog, changes, cleanup, i18n, orientation, sharing, tagging, wording, writeback
 from lineagebox.web.common import (ADMIN, MEMBER, DateBody, ImageIds, NameBody, Selection, TagBody, TurnBody, added_by,
                                    dates_spec, from_app, image_or_404, images_or_404, moved_answer, name_choices,
                                    own_files, own_folder, photo_people_spec, photos_text, seen_people, tags_spec,
@@ -57,14 +57,18 @@ TAG_NAMES_FOR = 60  # seconds the names offered while typing a tag or a person's
 
 @router.get("/api/tags/names")
 def tag_names(v=Depends(viewer), c=Depends(con), s: Site = Depends(site)):
-    return s.keep(v, ("tag names",), TAG_NAMES_FOR, lambda: tagging.names(c))
+    def work():
+        words = wording.tag_words(c, i18n.language())  # as pages show them; tag_meant finds the tag again
+        return [words.get(n, n) for n in tagging.names(c)]
+    return s.keep(v, ("tag names",), TAG_NAMES_FOR, work)
 
 
 @router.post("/api/images/{image_id}/tags", dependencies=[Depends(from_app)])
 def add_tag(image_id: int, body: TagBody, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
     image_or_404(c, image_id)
-    with changes.tracking(w, v, "tags", f"Tagged a photo “{body.tag}”", tags_spec([image_id], body.tag)):
-        tagging.add(w, [image_id], body.tag)
+    tag = wording.tag_meant(w, body.tag)
+    with changes.tracking(w, v, "tags", f"Tagged a photo “{tag}”", tags_spec([image_id], tag)):
+        tagging.add(w, [image_id], tag)
     return {}
 
 
@@ -101,9 +105,10 @@ def remove_photo_person(image_id: int, person_id: int, v=Depends(viewer), c=Depe
 @router.post("/api/selection/tag", dependencies=[Depends(from_app)])
 def tag_selection(body: Selection, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
     images_or_404(c, v, body.image_ids)
-    with changes.tracking(w, v, "tags", f"Tagged {photos_text(len(body.image_ids))} “{body.add_tag}”",
-                          tags_spec(body.image_ids, body.add_tag)) as kept:
-        n = tagging.add(w, body.image_ids, body.add_tag)
+    tag = wording.tag_meant(w, body.add_tag)
+    with changes.tracking(w, v, "tags", f"Tagged {photos_text(len(body.image_ids))} “{tag}”",
+                          tags_spec(body.image_ids, tag)) as kept:
+        n = tagging.add(w, body.image_ids, tag)
     return {"message": f"Tagged {photos_text(n)} “{catalog.tag_name(body.add_tag)}”.", "undo": kept.id}
 
 

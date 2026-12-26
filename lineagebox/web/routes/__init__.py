@@ -21,6 +21,7 @@ from lineagebox.web.routes import api, connect  # the API and MCP endpoint for a
 from lineagebox.web.routes import music  # the music behind slideshows
 from lineagebox.web.routes import removal  # photos family members suggested for removal, for an admin to look at
 from lineagebox.web.routes import telemetry  # Settings → Usage reports: what LineageBox tells its project, if anything
+from lineagebox.web.routes import wording  # names, captions, tags, albums and documents in other languages
 
 MODULES = (browse, details, places, gedcom, reading, family, tours, faces, naming, cleanup,
            photos, comments, folders, status, settings, files, uploads, sharing, home, signin, passkeys, accounts,
@@ -35,4 +36,5 @@ MODULES += (photo_backs,)
 MODULES += (back_scans,)
 MODULES += (removal,)
 MODULES += (telemetry,)
+MODULES += (wording,)
 MODULES = (api, connect) + MODULES  # first: no other route may take an /api/v1/ address

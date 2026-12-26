@@ -221,9 +221,10 @@ class Site:
     def keep(self, v: access.Viewer, name: tuple, seconds: float, work, through_changes: bool = False, mark=None):
         """kept.get, under a key of the viewer's: an admin's answers are every admin's, a member's their own. What
         depends on who they are in the tree (what people are to them, their line of the family) differs between admins
-        too: v.me goes in its name."""
-        return self.kept.get(("all" if v.admin else ("member", v.account_id), *name), seconds, work, through_changes,
-                             mark)
+        too: v.me goes in its name. Kept for each language, as names and captions may be written in several
+        (wording.py)."""
+        return self.kept.get(("all" if v.admin else ("member", v.account_id), i18n.language(), *name),
+                             seconds, work, through_changes, mark)
 
     def note_if_slow(self, request: Request, seconds: float, status: int) -> None:
         """A request that took over SLOW_PAGE seconds, for the Status page and the container's log. Pictures, videos,

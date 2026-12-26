@@ -448,7 +448,8 @@ def family_spec(v: access.Viewer, *person_ids):
          (new["source"], *(ids,) * 4)),
         ("tree_media", f"""person_id {among} OR source_id IN (SELECT source_id FROM main.source_citation
                                                              WHERE {cites})""", (ids,) * 5),
-        ("story", f"event_id IN ({events})", (ids,) * 3)]
+        ("story", f"event_id IN ({events})", (ids,) * 3),
+        ("wording", f"person_id {among}", (ids,))]  # their name in other languages
 
 
 @contextmanager
@@ -492,7 +493,7 @@ def document_spec(image_id: int):
     the photos that are its later pages, what it is a record of, and who is in it."""
     return lambda new: [("document", "image_id = ?", (image_id,)), ("citation", "image_id = ?", (image_id,)),
                         ("paper_page", "paper_id = ?", (image_id,)), ("paper_check", "image_id = ?", (image_id,)),
-                        ("paper_person", "paper_id = ?", (image_id,)),
+                        ("paper_person", "paper_id = ?", (image_id,)), ("wording", "paper_id = ?", (image_id,)),
                         ("image", "id = ? OR page_of = ?", (image_id, image_id))]
 
 
@@ -506,6 +507,7 @@ def paper_spec(paper_id: int, image_ids=()):
                         ("image", f"id IN ({every}) OR page_of = ?", (ids, paper_id)),
                         ("paper_check", f"image_id IN ({every})", (ids,)),
                         ("citation", f"image_id IN ({every})", (ids,)),
+                        ("wording", f"paper_id IN ({every})", (ids,)),  # its title in other languages
                         ("paper_person", f"paper_id IN ({every})", (ids,))]  # who is on its pages, which move
 
 
@@ -651,8 +653,13 @@ def name_choices(c) -> list[dict]:
     for pid, tag, when, sort in c.execute("""SELECT person_id, tag, date, sort_date FROM event WHERE sort_date NOT NULL
                                              AND person_id IS NOT NULL AND tag IN ('BIRT', 'DEAT')"""):
         years.setdefault(pid, {})[tag] = events.year_words(when, sort)
-    kin, also = kin_labels(c), dict(c.execute(
-        "SELECT person_id, group_concat(name, ' · ') FROM person_name GROUP BY person_id"))
+    # their other names, and their name in other languages (wording.py) where it isn't the one shown
+    kin, also = kin_labels(c), dict(c.execute("""
+        SELECT person_id, group_concat(name, ' · ') FROM (
+          SELECT person_id, name FROM person_name
+          UNION SELECT w.person_id, w.text FROM wording w JOIN person p ON p.id = w.person_id WHERE w.text != p.name
+          UNION SELECT p.id, o.name FROM person p JOIN main.person o ON o.id = p.id WHERE o.name != p.name)
+        GROUP BY person_id"""))
     out = []
     for pid, name in c.execute("SELECT id, name FROM person ORDER BY name COLLATE NOCASE"):
         y = years.get(pid, {})

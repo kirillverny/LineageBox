@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% import "_pieces.html" as pc %}
-{% block title %}{{ tag }}{% endblock %}
+{% block title %}{{ tag_word(tag) }}{% endblock %}
 {% block main %}
-<nav class="crumbs"><a href="/tags">{% trans %}Tags{% endtrans %}</a><span class="sep">/</span><h1>{{ tag }}</h1></nav>
-<p class="meta">{% trans count=images|length, images=images|length|number, tag2=tag|urlencode %}{{ images }} photo tagged “{{ tag }}”, oldest first
+<nav class="crumbs"><a href="/tags">{% trans %}Tags{% endtrans %}</a><span class="sep">/</span><h1>{{ tag_word(tag) }}</h1></nav>
+<p class="meta">{% trans count=images|length, images=images|length|number, tag=tag_word(tag), tag2=tag|urlencode %}{{ images }} photo tagged “{{ tag }}”, oldest first
 · <a href="/search?q={{ tag2 }}">search for “{{ tag }}”</a> to include descriptions and folder names{% pluralize %}{{ images }} photos tagged “{{ tag }}”, oldest first
 · <a href="/search?q={{ tag2 }}">search for “{{ tag }}”</a> to include descriptions and folder names{% endtrans %}
 · {% if select %}<a href="/tag/{{ tag|urlencode }}" data-key="s">{% trans %}Done selecting{% endtrans %}</a>{% else %}<a href="/tag/{{ tag|urlencode }}?select=1" data-key="s" title="{{ _('Tick photos to tag them, add someone to them, take this tag off or move them to Removed') }}">{% trans %}Select photos{% endtrans %}</a>{% endif %}</p>
 {% if related %}
 <p class="tags related"><span class="hint inline">{% trans %}Often with:{% endtrans %}</span>
-  {%- for t in related %} <a class="tag" href="/tag/{{ t.name|urlencode }}" title="{{ _('%(photos)s photos with both', photos=t.photos) }}">{{ t.name }}</a>{% endfor %}</p>
+  {%- for t in related %} <a class="tag" href="/tag/{{ t.name|urlencode }}" title="{{ _('%(photos)s photos with both', photos=t.photos) }}">{{ tag_word(t.name) }}</a>{% endfor %}</p>
 {% endif %}
 {% if viewer.admin %}
 {#- Tags across the library (routes/tags.py): kept on Recent changes, and each says Undo just after #}
@@ -24,6 +24,7 @@
   </form>
   <p class="hint">{% trans %}Renames it on every photo. Type another tag's name to merge the two: the photos of both are then
   under that one. Either way, when the AI says “{{ tag }}” again, it means the tag as it is now.{% endtrans %}</p>
+  {{- m.in_other_languages("/api/tags/%d/wording"|format(tag_id), wordings, [("name", none, 40)]) }}
   <p><button type="button" class="danger" data-api="/api/tags/remove-everywhere" data-body='{{ {"tag": tag}|tojson }}'
      data-confirm="{{ _("Take “%(tag)s” off all %(images)s photos? The AI won't give it to any photo again. You can undo it from Cleanup → Recent changes.", tag=tag, images=images|length|number) }}">{% trans %}Remove from every photo{% endtrans %}</button>
   <span class="hint inline">{% trans %}For good, as taking it off one photo: describing them again doesn't bring it back.{% endtrans %}</span></p>
