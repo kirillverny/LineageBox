@@ -6,7 +6,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from lineagebox import accounts, comments, i18n, people, search, settings, wording
+from lineagebox import accounts, comments, i18n, kin_words, people, search, settings, wording
 from lineagebox.web import app as webapp
 from tests import family_fixture as fx
 from tests.conftest import LAN
@@ -24,9 +24,16 @@ def languages(tmp_path, monkeypatch):
         write_mo(tmp_path / "locale" / lang / "LC_MESSAGES" / "lineagebox.mo",
                  {"the name of this language, in this language\x04English": name})
     monkeypatch.setattr(i18n, "LOCALE", tmp_path / "locale")
-    i18n.forget()
+    forget_languages()
     yield
+    forget_languages()
+
+
+def forget_languages():
+    """The relationships' words too (kin_words.py), which the next test would else find untranslated."""
     i18n.forget()
+    kin_words._words.cache_clear()
+    kin_words._one_of.cache_clear()
 
 
 @pytest.fixture
