@@ -62,6 +62,53 @@ failures are recorded per photo without stopping the run.
 | `demo reset` | Puts a demo back as `demo save` kept it, deleting every account, change and upload made since. Only with `[demo] enabled` on, and with the web app and the worker stopped. |
 | `backup --check <file>` | Reads a copy of the catalog whole and says what it holds: its catalog version, and how many photos, people and named faces. It needs no config or catalog, so it works before a copy is [put back](install.md#backups). |
 | `export <file>` | Writes the family tree and what the family said about every photo as one zip, for other programs ([the export format](export.md)). Given a folder, it writes `lineagebox-export-<date>.zip` in it. |
+| `table <file> [--columns <file>] [--replace] [--report <file>] [--save]` | Captions, tags, dates and places from a [table of your own](#a-table-of-your-own), Excel or CSV. Says what would change; `--save` changes it. |
+
+## A table of your own
+
+If your family already keeps a list of its photos (scans numbered in an Excel workbook, a CSV from another archive),
+`table` gives each photo what its row says, as if someone had typed it on the photo's page. It looks first and changes
+nothing: it counts what each row would do, lists the rows whose photo isn't here, and `--report changes.csv` writes the
+whole list down. Then `--save` does it, as one change that **Cleanup → Recent changes** can undo.
+
+A table whose columns are named `file`, `caption`, `caption:ru`, `tags`, `date`, `spot` and `place` needs nothing more.
+For any other, say which column is which in a small file, here `columns.toml`:
+
+```toml
+sheet = "Scans"       # the workbook's sheet (its first, if left out); header = 1 is the row that names the columns
+
+[columns]
+file = "{File name}"                       # finds the photo, in whatever folder it is...
+number = "{No.}"                           # ...or by a name that is only its number: FA-005 is FA-0005.jpg too
+caption = "{Description}\nBy: {Photographer}"  # a line whose columns are empty is left out
+"caption:ru" = "{Описание}"                # the caption in another language the site has
+tags = ["{Topic}", "dated to the {Known to}"]   # several in one cell go between semicolons
+date = ["{Date}", "{Date in the file}"]    # the first of them that can be read
+precision = "{Known to}"                   # how much of a whole day is known
+spot = "{Latitude}, {Longitude}"
+place = "{Place}"                          # what the spot is called
+
+[precision]                                # the table's words for it
+day = "day"
+month = "month"
+year = ["year", "about a year"]
+decade = "decade"
+unknown = "not known"                      # no date at all, whatever day the file has
+
+[dates]                                    # dates in other words: a pattern, and the date as the date box takes it
+'около (\d{4})' = 'about \1'
+'(\d{3}0)-е' = '\1s'
+```
+
+- The table goes before what is in the photo's file: its caption, date and GPS give way, and its keywords stay beside
+  the table's tags.
+- What someone already wrote on a photo here (a caption, a date set by hand, a place put on the map) stays, and the
+  rows that say otherwise are listed; `--replace` takes the table's instead. That goes for what an earlier `table`
+  saved too. A tag someone took off stays off.
+- What is in brackets isn't part of a tag: "city (by the shop's sign)" is the tag "city".
+- A place needs its coordinates: a name alone isn't looked up.
+- The table is read where the command runs. In Docker, put it and `columns.toml` in the data folder:
+  `docker compose exec worker python -m lineagebox table /data/list.xlsx --columns /data/columns.toml`.
 
 ## Running stages by hand, from source
 
