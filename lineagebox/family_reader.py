@@ -40,7 +40,7 @@ from pathlib import Path
 import httpx
 from PIL import Image, ImageOps
 
-from lineagebox import clock, documents, errors, events, family, gedcom_import, historical
+from lineagebox import clock, documents, errors, events, family, gedcom_import, historical, i18n
 from lineagebox.config import Config
 from lineagebox.people import person_from_box
 
@@ -533,8 +533,8 @@ def extract(cfg: Config, text: str, _depth: int = 0) -> dict:
     if not text:
         raise Problem("There is nothing to read: paste the text, or add photos of it.")
     if len(text) > MOST_TEXT:
-        raise Problem(f"That is too long to read at once ({len(text):,} characters; up to {MOST_TEXT:,}). Read it in "
-                      f"parts, one notice at a time.")
+        raise Problem("That is too long to read at once (%(n)s characters; up to %(most)s). Read it in parts, one "
+                      "notice at a time.", n=i18n.number(len(text)), most=i18n.number(MOST_TEXT))
     halves = _halves(text) if _depth < 2 and len(_NAME.findall(text)) > NAMES_AT_ONCE else None
     try:
         if halves:  # plainly too many for one answer: asking would only waste the time an answer takes
@@ -632,10 +632,10 @@ def _ask(client, system: str, user: str, schema: dict, images: list[bytes], max_
             if temperature:
                 raise Problem("The AI's answer didn't make sense, twice. Try again, or with less text.") from None
         except OllamaError as e:
-            raise Problem(f"The AI couldn't read it: {e}") from None
+            raise Problem("The AI couldn't read it: %(why)s", why=e) from None
         except httpx.HTTPError as e:
-            raise Problem(f"The AI isn't answering ({type(e).__name__}). Is the computer it runs on switched on?"
-                          ) from None
+            raise Problem("The AI isn't answering (%(error)s). Is the computer it runs on switched on?",
+                          error=type(e).__name__) from None
 
 
 def clean_text(text: str) -> str:
@@ -2587,7 +2587,7 @@ def _apply_one(con, c: Change, who: dict, report: dict) -> None:
     if c.kind == "person":
         name = d["name"]
         if con.execute("SELECT 1 FROM person WHERE lower(name) = lower(?)", (name,)).fetchone():
-            raise Problem(f"someone called {name} was added meanwhile; reload the page")
+            raise Problem("someone called %(name)s was added meanwhile; reload the page", name=name)
         new = con.execute("""INSERT INTO person(name, uid, given_name, surname, name_type, names_checked, sex)
                              VALUES (?, ?, ?, ?, ?, 1, ?)""",
                           (name, str(uuid.uuid4()), d["given"] or None, d["surname"] or None, d["type"],

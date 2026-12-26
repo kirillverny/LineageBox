@@ -354,7 +354,7 @@ def blurry_page(request: Request, pg: int = Query(1, alias="page", ge=1), per: s
     below = s.live(c).blurry_below
     own = listed(c, v)
     images = p.fill(lambda offset, size: cleanup.blurry(c, below, offset, size, own))
-    return page(request, "cleanup_list.html", title="Blank and blurry", images=images, total=p.total, paging=p,
+    return page(request, "cleanup_list.html", title=gettext("Blank and blurry"), images=images, total=p.total, paging=p,
                 reason="blank or blurry", kind="blurry",
                 unmeasured=0 if v.limited else cleanup.summary(c, below, {"unmeasured"})["unmeasured"])
 

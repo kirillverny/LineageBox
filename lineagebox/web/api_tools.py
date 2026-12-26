@@ -22,7 +22,7 @@ from starlette.concurrency import run_in_threadpool
 
 from lineagebox import (__version__, accounts, backup, catalog, changes, clock, documents, errors, events, family,
                         family_check, gedcom_checks, gedcom_import, historical, moments, paper_cards, paper_search, people,
-                        progress, scan, search, settings, uploads)
+                        progress, scan, search, settings, uploads, wording)
 from lineagebox.catalog import VISIBLE
 from lineagebox.ingest import STAGE_INGEST
 from lineagebox.web.common import (added_by, document_spec, family_spec, images_or_404, merge_spec,

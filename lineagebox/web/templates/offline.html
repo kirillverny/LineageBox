@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ language()|replace('_', '-') }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can't be reached · LineageBox</title>
+<title>{% trans %}Can't be reached{% endtrans %} · LineageBox</title>
 <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
 <style>
   body { margin: 0; padding: 48px 16px; background: #f6f6f3; color: #1d1d1b; text-align: center;
@@ -16,9 +16,9 @@
 </head>
 <body>
 <img src="/static/icons/icon.svg" alt="">
-<h1>LineageBox can't be reached just now</h1>
-<p>This phone isn't on the internet, or the computer LineageBox runs on is off or restarting.</p>
-<p>Your photos are safe there. Try again in a moment.</p>
-<a href="/home">Try again</a>
+<h1>{% trans %}LineageBox can't be reached just now{% endtrans %}</h1>
+<p>{% trans %}This phone isn't on the internet, or the computer LineageBox runs on is off or restarting.{% endtrans %}</p>
+<p>{% trans %}Your photos are safe there. Try again in a moment.{% endtrans %}</p>
+<a href="/home">{% trans %}Try again{% endtrans %}</a>
 </body>
 </html>

@@ -82,7 +82,7 @@ Nothing here can be changed.{% endtrans %}</p>
     <h3 id="passkeys">{% trans %}Passkeys{% endtrans %}</h3>
     {%- if passkey_problem %}
     <p class="state off">{% trans %}Passkeys can't be set up yet.{% endtrans %}</p>
-    <p class="note">{{ passkey_problem }}</p>
+    <p class="note">{{ passkey_problem|kept }}</p>
     {%- else %}
     <p class="state on">{% trans %}Ready, for {{ passkey_domain }}.{% endtrans %}</p>
     {%- endif %}

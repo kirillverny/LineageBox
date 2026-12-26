@@ -16,8 +16,8 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
-from lineagebox import (access, albums, catalog, changes, cleanup, events, family, https, kin_words, paper_cards,
-                        passkeys, people, sharing, tours)
+from lineagebox import (access, albums, catalog, changes, cleanup, events, family, https, kept, kin_words,
+                        paper_cards, passkeys, people, sharing, tours)
 from lineagebox import face_years
 from lineagebox.config import Config
 from lineagebox.i18n import N_, gettext, ngettext, number
@@ -137,10 +137,11 @@ _NOT_PAGES = ("/api/", "/t/", "/t2/", "/p/", "/frame/", "/face/", "/play/", "/or
 def public_path(path: str) -> bool:
     """What anyone may reach before signing in: the sign-in page and Google's way back, the stylesheet and script,
     and the health check; and what a phone installing the site asks for on its own, without its cookie (the web
-    manifest and the service worker, routes/phone.py); and a demo's photo for link previews (demo.py); and what an
-    app asks before anyone has let it in (routes/connect.py: how to sign it in, registering, its code for tokens)."""
-    return (path in ("/signin", "/healthz", "/manifest.webmanifest", "/sw.js", "/demo-preview.jpg", "/oauth/register",
-                     "/oauth/token")
+    manifest, the service worker and its offline page, routes/phone.py); and a demo's photo for link
+    previews (demo.py); and what an app asks before anyone has let it in (routes/connect.py: how to sign it in,
+    registering, its code for tokens)."""
+    return (path in ("/signin", "/healthz", "/manifest.webmanifest", "/sw.js", "/offline", "/demo-preview.jpg",
+                     "/oauth/register", "/oauth/token")
             or path.startswith(("/auth/", "/static/", "/.well-known/oauth-")))
 
 
@@ -1009,11 +1010,18 @@ class AddressBody(BaseModel):
     name: str = Field("", max_length=40, pattern="^[a-z-]*$")
 
 
+def _said_error(error: str) -> str:
+    """A file that stayed and why ("Photos/a.jpg: kept, it is the only copy"), in the viewer's language."""
+    path, colon, why = error.partition(": ")
+    return path + colon + kept.say(why)
+
+
 def moved_answer(result: cleanup.Moved, v: access.Viewer | None = None, files: bool = False, back: bool = False) -> dict:
     """What moving files to the Removed folder did, or (back) moving them out of it, and what is said of it at the
     foot of the page: it isn't on Recent changes, so it says where they are and who can put them back. files: said of
     files, not photos (a copy of a photo that stays)."""
-    out = {"moved": result.moved, "errors": result.errors[:50], "more_errors": max(0, len(result.errors) - 50)}
+    out = {"moved": result.moved, "errors": [_said_error(e) for e in result.errors[:50]],
+           "more_errors": max(0, len(result.errors) - 50)}
     if not result.moved:
         return out
     one = result.moved == 1

@@ -25,7 +25,7 @@
   <div class="years-stage" data-years-stage>
     <img class="years-face on" src="/face/{{ first.id }}/eyes" alt="{{ _('%(name)s in %(year)s', name=person.name, year=years[0].year) }}" width="400" height="500">
   </div>
-  <p class="years-when" aria-live="polite"><b data-years-year>{{ years[0].year }}</b>{% if first.age %} <small data-years-age>{{ _("age %(age)s", age=first.age) }}</small>{% else %} <small data-years-age></small>{% endif %}</p>
+  <p class="years-when" aria-live="polite"><b data-years-year>{{ years[0].year }}</b>{% if first.age %} <small data-years-age>{{ _("age %(age)s", age=first.age|age) }}</small>{% else %} <small data-years-age></small>{% endif %}</p>
   <div class="years-controls">
     <button type="button" data-years-step="-1" title="{{ _('The year before (←)') }}" aria-label="{{ _('The year before') }}">‹</button>
     <button type="button" class="primary" data-years-play data-key="p" data-key-label="{{ _('Play or pause') }}" data-play-label="{{ _('▶ Play') }}" data-pause-label="{{ _('❚❚ Pause') }}">{% trans %}▶ Play{% endtrans %}</button>
@@ -45,7 +45,7 @@
   <ol class="years-strip">
     {%- for y in years %}
     {%- set fs = namespace(faces=[]) %}
-    {%- for f in y.faces %}{% set fs.faces = fs.faces + [{"id": f.id, "image": f.image_id, "when": f.date_text|photo_date or f.taken_at|date(false), "age": _("age %(age)s", age=f.age) if f.age else ""}] %}{% endfor %}
+    {%- for f in y.faces %}{% set fs.faces = fs.faces + [{"id": f.id, "image": f.image_id, "when": f.date_text|photo_date or f.taken_at|date(false), "age": _("age %(age)s", age=f.age|age) if f.age else ""}] %}{% endfor %}
     <li><button type="button" data-years-go="{{ loop.index0 }}" data-year="{{ y.year }}" data-alt="{{ _('%(name)s in %(year)s', name=person.name, year=y.year) }}" data-faces='{{ fs.faces|tojson }}'{% if loop.first %} aria-current="true"{% endif %}>
       <img src="/face/{{ y.faces[0].id }}" alt="" loading="lazy" width="56" height="56"><span>{{ y.year }}</span></button></li>
     {%- endfor %}

@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from cryptography.x509.oid import NameOID
 
 from lineagebox import __version__, errors
+from lineagebox.i18n import N_, gettext
 
 STAGING = "https://acme-staging-v02.api.letsencrypt.org/directory"
 WAIT = 90           # seconds Let's Encrypt is given to check, then to sign
@@ -78,8 +79,8 @@ class Client:
                 self.directory = r.json()
                 break
             except (httpx.HTTPError, ValueError) as e:
-                raise Problem(f"Let's Encrypt could not be reached ({type(e).__name__}). Try again in a few "
-                              "minutes.") from None
+                raise Problem("Let's Encrypt could not be reached (%(error)s). Try again in a few minutes.",
+                              error=type(e).__name__) from None
 
     # ---- signing ---------------------------------------------------------------------------------------------------
 
@@ -110,7 +111,7 @@ class Client:
                 try:
                     r = self.http.head(self.directory["newNonce"])
                 except httpx.HTTPError as e:
-                    raise Problem(f"Let's Encrypt could not be reached ({type(e).__name__}).") from None
+                    raise Problem("Let's Encrypt could not be reached (%(error)s).", error=type(e).__name__) from None
                 if busy(r) and attempt < BUSY_TRIES - 1:
                     wait(r, attempt)
                     continue
@@ -120,7 +121,7 @@ class Client:
                                    headers={"Content-Type": "application/jose+json", **({"Accept": accept} if accept
                                                                                         else {})})
             except httpx.HTTPError as e:
-                raise Problem(f"Let's Encrypt could not be reached ({type(e).__name__}).") from None
+                raise Problem("Let's Encrypt could not be reached (%(error)s).", error=type(e).__name__) from None
             self.nonce = r.headers.get("replay-nonce", "")
             if r.status_code < 400:
                 return r
@@ -134,7 +135,7 @@ class Client:
                 wait(r, attempt)
                 continue
             detail = problem.get("detail") or f"answer {r.status_code}"
-            raise Problem(f"Let's Encrypt refused: {detail}")
+            raise Problem("Let's Encrypt refused: %(why)s", why=detail)
         raise Problem("Let's Encrypt kept refusing this server's requests.")
 
     # ---- the steps -------------------------------------------------------------------------------------------------
@@ -148,7 +149,7 @@ class Client:
                 raise Problem("Let's Encrypt made no account.")
         return self.kid
 
-    def _poll(self, url: str, done=("valid",), what: str = "the check") -> dict:
+    def _poll(self, url: str, done=("valid",), what: str = N_("the check")) -> dict:
         until = time.monotonic() + WAIT
         while True:
             r = self.post(url)
@@ -157,11 +158,12 @@ class Client:
                 return body
             if body.get("status") == "invalid":
                 reasons = [c.get("error", {}).get("detail", "") for c in body.get("challenges", []) if c.get("error")]
-                raise Problem(f"Let's Encrypt turned down {what}: " + ("; ".join(r for r in reasons if r)
-                                                                         or body.get("error", {}).get("detail", "")
-                                                                         or "no reason given"))
+                raise Problem("Let's Encrypt turned down %(what)s: %(why)s", what=gettext(what),
+                              why="; ".join(r for r in reasons if r) or body.get("error", {}).get("detail", "")
+                              or gettext("no reason given"))
             if time.monotonic() > until:
-                raise Problem(f"Let's Encrypt took too long with {what}. Try again in a few minutes.")
+                raise Problem("Let's Encrypt took too long with %(what)s. Try again in a few minutes.",
+                              what=gettext(what))
             time.sleep(min(10.0, max(1.0, float(r.headers.get("retry-after", "2") or 2))))
 
     def certificate(self, host: str, publish, unpublish) -> tuple[str, str]:
@@ -181,7 +183,7 @@ class Client:
             try:
                 time.sleep(self.settle)  # for every one of the DNS host's servers to have it
                 self.post(challenge["url"], {})
-                self._poll(authz_url, what=f"the DNS check of {host}")
+                self._poll(authz_url, what=gettext("the DNS check of %(host)s") % {"host": host})
             finally:
                 unpublish()
         key_pem = new_key_pem()
@@ -191,7 +193,7 @@ class Client:
                .add_extension(x509.SubjectAlternativeName([x509.DNSName(host)]), critical=False)
                .sign(key, hashes.SHA256()))
         self.post(order["finalize"], {"csr": b64(csr.public_bytes(serialization.Encoding.DER))})
-        order = self._poll(order_url, what="the certificate")
+        order = self._poll(order_url, what=N_("the certificate"))
         chain = self.post(order["certificate"], accept="application/pem-certificate-chain").text
         if "BEGIN CERTIFICATE" not in chain:
             raise Problem("Let's Encrypt's certificate could not be read.")

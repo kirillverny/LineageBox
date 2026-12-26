@@ -15,7 +15,7 @@ right as it is (a parent nobody knows), and it isn't listed again{% endtrans %}{
   {%- for i in issues[kind] %}
     {%- set row = "issue-" ~ kind ~ "-" ~ loop.index %}
     <li id="{{ row }}">
-      <span class="what">{{ i.text }}</span>
+      <span class="what">{{ i.text|kept }}</span>
       <span class="hint inline">{% for p in i.people %}<a href="/person/{{ p }}">{{ g.name(p) }}</a>{{ " · " if not loop.last }}{% endfor %}</span>
       {%- if i.href %} <a href="{{ i.href }}">{% trans %}see the photos{% endtrans %}</a>{% endif %}
       <span class="fixes">
@@ -32,7 +32,7 @@ right as it is (a parent nobody knows), and it isn't listed again{% endtrans %}{
       {%- elif kind == "no_parents" %}
         <form class="name-form compact" data-api="/api/people/{{ i.people[0] }}/link" data-reload>
           <input type="hidden" name="word" value="parent">
-          <input name="name" data-names autocomplete="off" required maxlength="80" placeholder="{{ _('a parent: name') }}" aria-label="{{ _('A parent of %(text)s', text=i.text) }}">
+          <input name="name" data-names autocomplete="off" required maxlength="80" placeholder="{{ _('a parent: name') }}" aria-label="{{ _('A parent of %(text)s', text=i.text|kept) }}">
         </form>
       {%- elif kind == "two_partners" %}
         {%- for q in i.people[1:] %}

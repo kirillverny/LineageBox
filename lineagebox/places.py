@@ -44,7 +44,7 @@ from datetime import datetime
 
 import httpx
 
-from lineagebox import __version__, activity, errors, events, retry, settings, towns
+from lineagebox import __version__, activity, errors, events, kept, retry, settings, towns
 from lineagebox.catalog import NOT_PAPER, ORIGIN, VISIBLE
 from lineagebox.config import Config
 
@@ -260,8 +260,8 @@ def find_address(con: sqlite3.Connection, cfg: Config, text: str, http: httpx.Cl
             # OpenStreetMap hasn't every house number, but nearly every street
             found, street = _places(bare, cfg, http), True
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
-        why = _why(con, e)
-        raise Problem(f"{why}. Type the coordinates, or click the map, instead.") from None
+        why = kept.say(_why(con, e))
+        raise Problem("%(why)s. Type the coordinates, or click the map, instead.", why=why) from None
     answer = {"places": found, "street": street and bool(found)}
     while len(_addresses) >= ADDRESSES_KEPT:
         _addresses.pop(next(iter(_addresses)))
@@ -331,9 +331,9 @@ def fix(con: sqlite3.Connection, cfg: Config, name: str, query: str = "") -> boo
         try:
             hit = look_up(query.strip(), cfg)
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
-            raise Problem(f"{_why(con, e)}.") from None
+            raise Problem("%(why)s.", why=kept.say(_why(con, e))) from None
         if hit is None:
-            raise Problem(f"OpenStreetMap doesn't know {query.strip()!r}.")
+            raise Problem("OpenStreetMap doesn't know “%(name)s”.", name=query.strip())
     _store(con, name, hit, "user")
     return hit is not None
 

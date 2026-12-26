@@ -11,7 +11,7 @@
   <thead><tr><th>{% trans %}File{% endtrans %}</th><th>{% trans %}Format{% endtrans %}</th><th>{% trans %}What went wrong{% endtrans %}</th></tr></thead>
   <tbody>
   {%- for b in broken %}
-  <tr><td><code>{{ network_path(b.path) }}</code></td><td>{{ b.format|upper }}</td><td>{{ b.error }}</td></tr>
+  <tr><td><code>{{ network_path(b.path) }}</code></td><td>{{ b.format|upper }}</td><td>{{ b.error|kept }}</td></tr>
   {%- endfor %}
   </tbody>
 </table>

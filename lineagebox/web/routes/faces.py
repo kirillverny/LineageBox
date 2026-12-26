@@ -181,7 +181,7 @@ def look_again(image_id: int, v=Depends(viewer), c=Depends(con), w=Depends(write
     except faces.Unavailable as e:
         raise HTTPException(503, str(e)) from None
     except (OSError, httpx.HTTPError) as e:  # the models are missing and could not be downloaded
-        raise HTTPException(503, f"Face recognition isn't available: {e}") from None
+        raise HTTPException(503, gettext("Face recognition isn't available: %(why)s") % {"why": e}) from None
     if not new and not back:
         return {"message": gettext("No other faces found.")}
     recognized = people.identify(w, new + back)  # against everyone, as the worker would

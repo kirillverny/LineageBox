@@ -14,6 +14,7 @@ from datetime import datetime, time, timedelta
 from pathlib import Path
 
 from lineagebox import accounts, clock, config, demo, errors, https, mounts, scan
+from lineagebox.i18n import N_, gettext
 from lineagebox.config import Config
 
 EDITABLE = ("folders", "ignore_dirs", "ingest_threads", "worker_interval_minutes", "describe_schedule", "describe_from",
@@ -72,13 +73,14 @@ def save(con: sqlite3.Connection, cfg: Config, changes: dict) -> Config:
     clean = {}
     for key, value in changes.items():
         if key not in EDITABLE:
-            raise Invalid(f"{key} cannot be changed here")
+            raise Invalid("%(key)s cannot be changed here", key=key)
         try:
             clean[key] = _CHECKS[key](value, now)
         except Invalid:
             raise
         except (TypeError, ValueError, AttributeError) as e:  # sent as the wrong kind of thing, not by these pages
-            raise Invalid(f"{key} can't be {value!r} ({type(e).__name__}).") from None
+            raise Invalid("%(key)s can't be “%(value)s” (%(error)s).", key=key, value=value,
+                          error=type(e).__name__) from None
     if (clean.get("describe_schedule", now.describe_schedule) == "hours"
             and not clean.get("describe_days", now.describe_days)):
         raise Invalid("Pick at least one day for describing.")
@@ -103,7 +105,7 @@ def watch(con: sqlite3.Connection, cfg: Config, folder: str) -> Config:
     folder = folder_path(now, folder)
     for other in now.folders:
         if folder == other or folder.startswith(other + "/"):
-            raise Invalid(f"{folder} is already watched, as part of {other}.")
+            raise Invalid("%(folder)s is already watched, as part of %(other)s.", folder=folder, other=other)
     # a folder that holds watched folders replaces them
     kept = [f for f in now.folders if not f.startswith(folder + "/")]
     return save(con, cfg, {"folders": [*kept, folder]})
@@ -112,7 +114,7 @@ def watch(con: sqlite3.Connection, cfg: Config, folder: str) -> Config:
 def unwatch(con: sqlite3.Connection, cfg: Config, folder: str) -> Config:
     now = current(con, cfg)
     if folder not in now.folders:
-        raise Invalid(f"{folder} is not watched.")
+        raise Invalid("%(folder)s is not watched.", folder=folder)
     if len(now.folders) == 1:
         raise Invalid("At least one folder has to be watched.")
     return save(con, cfg, {"folders": [f for f in now.folders if f != folder]})
@@ -123,7 +125,7 @@ def emptied(con: sqlite3.Connection, cfg: Config, folder: str) -> None:
     (scan.looks_offline): on a pass that starts at once, the scan takes what is gone from it off the pages."""
     empty = get(con, scan.EMPTY_KEY, {})
     if folder not in current(con, cfg).folders or folder not in empty:
-        raise Invalid(f"{folder} isn't a watched folder that looks empty any more: reload the page.")
+        raise Invalid("%(folder)s isn't a watched folder that looks empty any more: reload the page.", folder=folder)
     put(con, scan.EMPTY_KEY, empty | {folder: True}, commit=False)
     put(con, "run_requested", clock.now())
 
@@ -142,18 +144,18 @@ def folder_path(cfg: Config, text: str) -> str:
     if not parts:
         raise Invalid("Pick a folder to watch, not all of them at once.")
     if ":" in parts[0]:  # a drive (C:) or an address the paths above didn't match: outside the share
-        raise Invalid(f"{text} is not where LineageBox can reach. Pick one of the photo folders it shows.")
+        raise Invalid("%(text)s is not where LineageBox can reach. Pick one of the photo folders it shows.", text=text)
     if any(p in (".", "..") for p in parts):
         raise Invalid("Folder names cannot be . or ..")
     if any(p.lower().endswith("-removed") for p in parts):
         raise Invalid("Folders ending in -Removed hold what cleanup removed; they cannot be watched.")
     if not (cfg.share_root / Path(*parts)).is_dir():
-        raise Invalid(f"There is no folder {'/'.join(parts)}.")
+        raise Invalid("There is no folder %(folder)s.", folder='/'.join(parts))
     candidate = (cfg.share_root / Path(*parts)).resolve()
     for own in (Path(cfg.data_dir).resolve(), Path(cfg.models_dir).resolve()):
         if candidate == own or own in candidate.parents or candidate in own.parents:
-            raise Invalid(f"{'/'.join(parts)} holds LineageBox's own catalog (or is in it): its previews and video "
-                          f"frames would be read as photos. Pick another folder.")
+            raise Invalid("%(folder)s holds LineageBox's own catalog (or is in it): its previews and video frames "
+                          "would be read as photos. Pick another folder.", folder='/'.join(parts))
     return "/".join(parts)
 
 
@@ -313,7 +315,7 @@ def _folders(value, cfg: Config) -> tuple[str, ...]:
     for a in folders:
         for b in folders:
             if a != b and b.startswith(a + "/"):
-                raise Invalid(f"{b} is inside {a}, which is already watched.")
+                raise Invalid("%(b)s is inside %(a)s, which is already watched.", b=b, a=a)
     return tuple(dict.fromkeys(folders))
 
 
@@ -331,9 +333,9 @@ def _whole(low: int, high: int, what: str):
         try:
             n = int(value)
         except (TypeError, ValueError):
-            raise Invalid(f"{what} must be a whole number.") from None
+            raise Invalid("%(what)s must be a whole number.", what=gettext(what)) from None
         if not low <= n <= high:
-            raise Invalid(f"{what} must be from {low} to {high}.")
+            raise Invalid("%(what)s must be from %(low)s to %(high)s.", what=gettext(what), low=low, high=high)
         return n
     return check
 
@@ -396,15 +398,16 @@ def _days(value, cfg: Config) -> tuple[int, ...]:
 def _url(value, cfg: Config) -> str:
     value = str(value).strip().rstrip("/")
     if problem := config.url_problem(value):
-        raise Invalid(f"That Ollama address {problem}. It looks like http://192.168.1.10:11434")
+        raise Invalid("That Ollama address %(problem)s. It looks like http://192.168.1.10:11434",
+                      problem=gettext(problem))
     return value
 
 
 def _whisper_url(value, cfg: Config) -> str:
     value = str(value).strip().rstrip("/")
     if value and (problem := config.url_problem(value)):
-        raise Invalid(f"That Whisper address {problem}. It looks like http://192.168.1.10:9300 (or leave it empty for "
-                      "no transcripts)")
+        raise Invalid("That Whisper address %(problem)s. It looks like http://192.168.1.10:9300 (or leave it empty "
+                      "for no transcripts)", problem=gettext(problem))
     return value
 
 
@@ -430,7 +433,7 @@ def _network_paths(value, cfg: Config) -> tuple[tuple[str, str], ...]:
         if len(where) > 300 or "\n" in where:
             raise Invalid("A network path is one line, like \\\\nas\\photos or smb://nas/photos.")
         if folder and not (cfg.share_root / folder).is_dir():
-            raise Invalid(f"There is no folder {folder} in {cfg.share_root.as_posix()}.")
+            raise Invalid("There is no folder %(folder)s in %(root)s.", folder=folder, root=cfg.share_root.as_posix())
         out[folder] = where
     return tuple(sorted(out.items()))
 
@@ -465,14 +468,14 @@ def host_names(value, cfg: Config | None = None) -> tuple[str, ...]:
             raise Invalid("List the names themselves: * would answer to any name, and so let other websites read "
                           "your photos through your browser.")
         if not _HOST.match(name):
-            raise Invalid(f"{name} is not a host name like photos.example.com, or *.example.com for every name "
-                          "under it.")
+            raise Invalid("%(name)s is not a host name like photos.example.com, or *.example.com for every name under "
+                          "it.", name=name)
         if name.startswith("*.") and cfg is not None and name[2:] == shared_domain(cfg):
-            raise Invalid(f"{name} is every family's free address, not only yours: other people's servers would be "
-                          f"let in to read your photos through your browser. List your own address itself.")
+            raise Invalid("%(name)s is every family's free address, not only yours: other people's servers would be "
+                          "let in to read your photos through your browser. List your own address itself.", name=name)
         if name.startswith("*.") and name.count(".") < 2:
-            raise Invalid(f"{name} is every name under a whole top-level domain, which would let other websites "
-                          "read your photos through your browser. Give your own domain, like *.example.com.")
+            raise Invalid("%(name)s is every name under a whole top-level domain, which would let other websites read "
+                          "your photos through your browser. Give your own domain, like *.example.com.", name=name)
         out.append(name)
     return tuple(dict.fromkeys(out))
 
@@ -488,10 +491,11 @@ def _proxies(value, cfg: Config) -> tuple[str, ...]:
         try:
             net = ipaddress.ip_network(item, strict=False)
         except ValueError:
-            raise Invalid(f"{item} is not an address or network, like 172.18.0.2 or 172.18.0.0/16.") from None
+            raise Invalid("%(item)s is not an address or network, like 172.18.0.2 or 172.18.0.0/16.",
+                          item=item) from None
         if net.prefixlen < (8 if net.version == 4 else 16):
-            raise Invalid(f"{item} is far wider than any proxy's network: anyone in it could claim to be at home. "
-                          "Give the proxy's own address or its Docker network, like 172.18.0.0/16.")
+            raise Invalid("%(item)s is far wider than any proxy's network: anyone in it could claim to be at home. "
+                          "Give the proxy's own address or its Docker network, like 172.18.0.0/16.", item=item)
         # as a network uvicorn can read: it takes "172.18.0.1/16" (host bits set) for a name and never matches it
         out.append(str(net.network_address) if net.num_addresses == 1 else str(net))
     return tuple(dict.fromkeys(out))
@@ -515,7 +519,7 @@ def _tls(cert: str, key: str) -> None:
     except https.Problem as e:
         raise Invalid(str(e)) from None
     if found.expired:
-        raise Invalid(f"This certificate expired on {found.expires:%Y-%m-%d}. Use a renewed one.")
+        raise Invalid("This certificate expired on %(date)s. Use a renewed one.", date=f"{found.expires:%Y-%m-%d}")
 
 
 def _switch(value, cfg: Config) -> bool:
@@ -574,13 +578,14 @@ def _uploads_read(cfg: Config, moved: bool) -> None:
     the uploads folder itself is being changed (otherwise the watched folders or the folders to skip are)."""
     into = cfg.uploads_into
     if into and not any(into == f or into.startswith(f + "/") for f in cfg.folders):
-        raise Invalid("Uploads go into one of the watched folders." if moved else
-                      f"Members' uploads go into {into}: pick another folder for them under Family accounts → "
-                      f"Uploads first.")
+        if moved:
+            raise Invalid("Uploads go into one of the watched folders.")
+        raise Invalid("Members' uploads go into %(folder)s: pick another folder for them under Family accounts → "
+                      "Uploads first.", folder=into)
     name = cfg.uploads_folder
     if name and (name.lower().endswith("-removed") or scan.is_ignored(name, cfg.ignore_dirs)):
-        raise Invalid(f"Folders called {name} are skipped when looking for photos, so uploads there would never be "
-                      f"shown: pick another name for the uploads folder, or take it off the folders to skip.")
+        raise Invalid("Folders called %(name)s are skipped when looking for photos, so uploads there would never be "
+                      "shown: pick another name for the uploads folder, or take it off the folders to skip.", name=name)
 
 
 def _backup_folder(value, cfg: Config) -> str:
@@ -605,10 +610,10 @@ def _backup_folder(value, cfg: Config) -> str:
     if any(where == p or p in where.parents for p in photos):
         raise Invalid("Pick a folder outside the photo folders: LineageBox only reads those.")
     if not where.is_dir():
-        raise Invalid(f"There is no folder {value} here. In Docker, mount it into the web and worker containers first "
-                      "(docs/install.md, Updating and backups).")
+        raise Invalid("There is no folder %(value)s here. In Docker, mount it into the web and worker containers "
+                      "first (docs/install.md, Updating and backups).", value=value)
     if not os.access(where, os.W_OK | os.X_OK):
-        raise Invalid(f"LineageBox can't write in {value}: give the user it runs as (PUID) that folder.")
+        raise Invalid("LineageBox can't write in %(value)s: give the user it runs as (PUID) that folder.", value=value)
     return str(where)
 
 
@@ -647,10 +652,11 @@ def _ranged(field: str, what: str):
 
 
 _CHECKS = {
-    "folders": _folders, "ignore_dirs": _names, "ingest_threads": _ranged("ingest_threads", "Photos read at a time"),
-    "worker_interval_minutes": _ranged("worker_interval_minutes", "The check interval"),
+    "folders": _folders, "ignore_dirs": _names,
+    "ingest_threads": _ranged("ingest_threads", N_("Photos read at a time")),
+    "worker_interval_minutes": _ranged("worker_interval_minutes", N_("The check interval")),
     "describe_schedule": _schedule, "describe_from": _clock_text, "describe_until": _clock_text, "describe_days": _days,
-    "ollama_url": _url, "ollama_model": _model, "llm_workers": _ranged("llm_workers", "Parallel requests"),
+    "ollama_url": _url, "ollama_model": _model, "llm_workers": _ranged("llm_workers", N_("Parallel requests")),
     "blurry_below": _blurry, "turn_suggest": _turn_level, "whisper_url": _whisper_url, "library_about": _about,
     "southern_hemisphere": _switch, "day_first": _switch,
     "describe_enabled": _switch, "transcribe_enabled": _switch, "faces_enabled": _switch,
@@ -659,21 +665,21 @@ _CHECKS = {
     "network_paths": _network_paths, "allowed_hosts": host_names, "trusted_proxies": _proxies,
     "tls_cert": _file, "tls_key": _file,
     "accounts_enabled": _switch, "google_client_id": _client_id, "google_client_secret": _secret,
-    "public_url": _public_url, "session_days": _ranged("session_days", "Days signed in"),
+    "public_url": _public_url, "session_days": _ranged("session_days", N_("Days signed in")),
     "uploads_folder": _folder_name, "uploads_into": _uploads_into,
-    "upload_max_gb": _ranged("upload_max_gb", "The largest upload"),
-    "hover_preview_ms": _ranged("hover_preview_ms", "The time to point at a photo"),
+    "upload_max_gb": _ranged("upload_max_gb", N_("The largest upload")),
+    "hover_preview_ms": _ranged("hover_preview_ms", N_("The time to point at a photo")),
     "partners_share": _switch,
     "backup_enabled": _switch, "backup_folder": _backup_folder,
-    "backup_keep_daily": _ranged("backup_keep_daily", "Days of daily copies"),
-    "backup_keep_weekly": _ranged("backup_keep_weekly", "Weeks of weekly copies"),
+    "backup_keep_daily": _ranged("backup_keep_daily", N_("Days of daily copies")),
+    "backup_keep_weekly": _ranged("backup_keep_weekly", N_("Weeks of weekly copies")),
 }
 _CHECKS["ollama_embed_model"] = _embed_model
 _CHECKS["ollama_read_model"] = _read_model
 _CHECKS["introduce_every"] = _introduce_every
 _CHECKS.update(sidecars_enabled=_switch, import_enabled=_switch)
 _CHECKS["whisper_language"] = _whisper_language
-_CHECKS.update(memories_keep=_ranged("memories_keep", "How long memories are kept"), memories_unit=_memories_unit)
+_CHECKS.update(memories_keep=_ranged("memories_keep", N_("How long memories are kept")), memories_unit=_memories_unit)
 _CHECKS["google_relay"] = _switch
 _CHECKS["photo_backs"] = _switch
 
@@ -693,7 +699,7 @@ def _telemetry_send(value, cfg: Config) -> tuple[str, ...]:
     if not isinstance(value, (list, tuple)):
         raise Invalid("The parts of the usage report come as a list.")
     if unknown := {str(v) for v in value} - set(config.TELEMETRY_SECTIONS):
-        raise Invalid(f"A usage report has no part called {', '.join(sorted(unknown))}.")
+        raise Invalid("A usage report has no part called %(names)s.", names=', '.join(sorted(unknown)))
     return tuple(s for s in config.TELEMETRY_SECTIONS if s in value)
 
 

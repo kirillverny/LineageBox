@@ -5,6 +5,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from lineagebox import catalog, changes, cleanup, dates, i18n, orientation, sharing, tagging, wording, writeback
+from lineagebox.date_words import english
 from lineagebox.i18n import gettext, ngettext, number
 from lineagebox.web.common import (ADMIN, MEMBER, DateBody, ImageIds, NameBody, Selection, TagBody, TurnBody, added_by,
                                    dates_spec, from_app, image_or_404, images_or_404, moved_answer, name_choices,
@@ -119,7 +120,7 @@ def date_selection(body: Selection, v=Depends(viewer), c=Depends(con), w=Depends
     if not body.date.strip():
         raise HTTPException(400, "Type a date first, like summer 1987.")
     images_or_404(c, v, body.image_ids)
-    with changes.tracking(w, v, "dates", f"Dated {photos_text(len(body.image_ids))} {body.date}",
+    with changes.tracking(w, v, "dates", f"Dated {photos_text(len(body.image_ids))} {english(body.date)}",
                           dates_spec(body.image_ids)) as kept:
         n, span = tagging.set_date(w, body.image_ids, body.date)
     return {"message": gettext("Dated %(photos)s %(date)s.") % {"photos": said_photos(n),
@@ -131,7 +132,7 @@ def date_selection(body: Selection, v=Depends(viewer), c=Depends(con), w=Depends
 def date_image(image_id: int, body: DateBody, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
     if catalog.image(c, image_id) is None:
         raise HTTPException(404, "No such photo")
-    with changes.tracking(w, v, "dates", f"Dated a photo {body.date or 'automatically'}",
+    with changes.tracking(w, v, "dates", f"Dated a photo {english(body.date) or 'automatically'}",
                           dates_spec([image_id])) as kept:
         n, span = tagging.set_date(w, [image_id], body.date)
     if not n:
@@ -267,7 +268,7 @@ def turn_images(body: ImageIds, v=Depends(viewer), c=Depends(con), w=Depends(wri
             orientation.turn(w, s.cfg, image_id, found[image_id][0])
             done += 1
         except writeback.Problem as e:
-            errors.append(f"photo {image_id}: {e}")
+            errors.append(gettext("photo %(id)s: %(why)s") % {"id": image_id, "why": e})
     return {"moved": done, "errors": errors[:50], "more_errors": max(0, len(errors) - 50)}
 
 

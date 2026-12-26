@@ -18,7 +18,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 
-from lineagebox import access, dates, errors, family, search, wording
+from lineagebox import access, dates, errors, family, kept as kept_text, search, wording
 from lineagebox.folders import FolderIndex, reflow
 
 KEYS = {"face": ("id",), "image": ("id",), "image_tag": ("image_id", "tag_id"), "tag": ("id",),
@@ -228,11 +228,13 @@ def undo(con: sqlite3.Connection, change_id: int) -> str:
         now, then = _rows(con, table, keys), after.get(table, {})
         since[table] = now
         if not all(_unchanged(table, _as_kept(now.get(k), then.get(k)), then.get(k)) for k in keys):
-            raise Conflict(f"“{row['summary']}” was changed again since, so it was left as it is.")
+            raise Conflict("“%(summary)s” was changed again since, so it was left as it is.",
+                           summary=kept_text.say(row['summary']))
     if _summed_up_by_hand(con, change_id, after.get("document", {}), since.get("document", {})):
-        raise Conflict(f"“{row['summary']}” was changed again since, so it was left as it is.")
-    used = Conflict(f"“{row['summary']}” can't be undone: what it added is used elsewhere since, so it was left as it "
-                    f"is.")
+        raise Conflict("“%(summary)s” was changed again since, so it was left as it is.",
+                       summary=kept_text.say(row['summary']))
+    used = Conflict("“%(summary)s” can't be undone: what it added is used elsewhere since, so it was left as it is.",
+                    summary=kept_text.say(row['summary']))
     if _used_since(con, before, after):
         raise used
     touched_images = set()

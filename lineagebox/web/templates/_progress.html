@@ -28,11 +28,11 @@
 </span>
 {%- endmacro %}
 {% for service, problem in p.problems.items() %}
-<p class="note problem"><b>{{ service }}:</b> {{ problem.message }} <span class="hint inline">{% trans %}since{% endtrans %} {{ clock(problem.at) }} ·
+<p class="note problem"><b>{{ service|label }}:</b> {{ problem.message|kept }} <span class="hint inline">{% trans %}since{% endtrans %} {{ clock(problem.at) }} ·
   <a href="/settings#{{ {"OpenStreetMap": "map", "Search by meaning": "ollama", "Reading documents": "ollama", "Reading the photo folders": "folders", "Free address": "address"}.get(service, service|lower) }}">{% trans %}Settings{% endtrans %}</a></span></p>
 {% endfor %}
 {% for r in p.retrying %}
-<p class="note">{% trans r_count=r.count|number, what=r.what, error=r.error %}{{ r_count }} {{ what }} couldn't be done and are tried again later, a while longer
+<p class="note">{% trans r_count=r.count|number, what=r.what|label, error=r.error|kept %}{{ r_count }} {{ what }} couldn't be done and are tried again later, a while longer
   after each try. The last said: {{ error }}{% endtrans %}</p>
 {% endfor %}
 <div class="progress-grid">
@@ -44,7 +44,7 @@
     <p class="state off">{% trans %}Not responding{% endtrans %}{% if p.heartbeat %} {% trans %}since{% endtrans %} {{ clock(p.heartbeat) }}{% endif %}.</p>
     <p class="hint">{% trans %}The worker container may be stopped. Its log says why: <code>docker compose logs worker</code>.{% endtrans %}</p>
     {% elif p.stage %}
-    <p class="state busy">{{ p.stage }}<span class="hint inline">{% trans %}since{% endtrans %} {{ clock(p.stage_since) }}</span></p>
+    <p class="state busy">{{ p.stage|label }}<span class="hint inline">{% trans %}since{% endtrans %} {{ clock(p.stage_since) }}</span></p>
     {% else %}
     <p class="state idle">{% trans %}Idle{% endtrans %}{% if p.next_pass %}<span class="hint inline">{% trans %}next look for new photos at{% endtrans %} {{ clock(p.next_pass) }}</span>{% endif %}</p>
     {% endif %}
@@ -72,13 +72,13 @@
     <h2>{% trans %}Downloads{% endtrans %}</h2>
     <ul class="downloads">
       {%- for dl in p.downloads %}
-      <li><b>{{ dl.label }}</b>
+      <li><b>{{ dl.label|label }}</b>
         {%- if dl.state == "downloading" %}
-        {% if dl.percent is not none %}<div class="meter" role="progressbar" aria-label="{{ dl.label }}" aria-valuenow="{{ dl.percent|round|int }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ dl.percent }}%"></i></div>{% endif %}
+        {% if dl.percent is not none %}<div class="meter" role="progressbar" aria-label="{{ dl.label|label }}" aria-valuenow="{{ dl.percent|round|int }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ dl.percent }}%"></i></div>{% endif %}
         <span class="hint">{{ mb(dl.done) }}{% if dl.total %} {% trans %}of{% endtrans %} {{ mb(dl.total) }}{% endif %}{% trans %}, since{% endtrans %} {{ clock(dl.started_at) }}</span>
         {%- elif dl.state == "done" %} <span class="hint">{% trans %}downloaded{% endtrans %} {{ clock(dl.updated) }}</span>
         {%- elif dl.state == "stalled" %} <span class="hint off">{% trans %}stopped at{% endtrans %} {{ mb(dl.done) }}{% if dl.total %} {% trans %}of{% endtrans %} {{ mb(dl.total) }}{% endif %} ({{ clock(dl.updated) }}{% trans %}); it starts again when it is needed{% endtrans %}</span>
-        {%- else %} <span class="hint off">{% trans %}failed{% endtrans %} {{ clock(dl.updated) }}: {{ dl.error }}</span>
+        {%- else %} <span class="hint off">{% trans %}failed{% endtrans %} {{ clock(dl.updated) }}: {{ dl.error|kept }}</span>
         {%- endif %}</li>
       {%- endfor %}
       {%- if wd %}
@@ -125,7 +125,7 @@
   <h2>{% trans %}Recent activity{% endtrans %}</h2>
   {% if p.activity %}
   <ol>
-    {%- for a in p.activity %}<li><time>{{ a.at|date }}</time> {{ a.message }}</li>{% endfor %}
+    {%- for a in p.activity %}<li><time>{{ a.at|date }}</time> {{ a.message|kept }}</li>{% endfor %}
   </ol>
   {% else %}
   <p class="hint">{% trans %}Nothing yet. The worker writes here as it works.{% endtrans %}</p>

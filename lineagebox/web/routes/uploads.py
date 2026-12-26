@@ -79,8 +79,9 @@ async def upload_file(request: Request, path: str = Query(min_length=1, max_leng
             with s.own_con() as c:
                 return demo.take_upload(c, client_ip(request), now.demo_uploads)
         if not await run_in_threadpool(count):
-            raise HTTPException(403, f"That's all the uploads from here: {now.demo_uploads} in this demo, until it "
-                                     f"all goes back as it was ({now.demo_resets}).")
+            raise HTTPException(403, gettext(
+                "That's all the uploads from here: %(n)s in this demo, until it all goes back as it was (%(when)s).")
+                                % {"n": now.demo_uploads, "when": now.demo_resets})
         counted = client_ip(request)
 
     def place():

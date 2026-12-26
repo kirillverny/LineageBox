@@ -21,7 +21,7 @@ machines and networks are hidden.{% endtrans %}</p>
   <h2>{% trans %}Watched folders{% endtrans %}</h2>
   <p class="hint">{% trans worker_interval_minutes=cfg.worker_interval_minutes %}The worker looks through these folders and everything inside them for new, changed and deleted
   photos every {{ worker_interval_minutes }} minutes.{% endtrans %}</p>
-  {% if problems.folders %}<p class="note problem">{{ problems.folders.message }}</p>{% endif %}
+  {% if problems.folders %}<p class="note problem">{{ problems.folders.message|kept }}</p>{% endif %}
   <ul class="watched">
     {%- for w in cfg.folders %}
     <li>
@@ -69,7 +69,7 @@ machines and networks are hidden.{% endtrans %}</p>
     {%- endfor %}
   </ul>
   {% elif browse_unread %}
-  <p class="note problem">{{ browse_unread }}</p>
+  <p class="note problem">{{ browse_unread|kept }}</p>
   {% else %}
   <p class="hint">{% trans %}No folders in here.{% endtrans %}</p>
   {% endif %}
@@ -151,7 +151,7 @@ machines and networks are hidden.{% endtrans %}</p>
     {%- for name, problem in sources %}
     <dt>{{ name }}</dt><dd><code>{{ media_path(name) }}</code>
       {%- if on_network(name) %} <span class="hint inline">{% trans on_network=on_network(name) %}on the network: {{ on_network }}{% endtrans %}</span>{% endif %}
-      {%- if problem %} <span class="hint inline">{{ problem }}</span>{% endif %}</dd>
+      {%- if problem %} <span class="hint inline">{{ problem|kept }}</span>{% endif %}</dd>
     {%- endfor %}
     <dt>{% trans %}Catalog data{% endtrans %}</dt><dd><code>{{ data_dir }}</code></dd>
     <dt>{% trans %}Who can use this site{% endtrans %}</dt><dd>{{ cfg.allowed_networks|join(", ") }}</dd>
@@ -191,8 +191,8 @@ machines and networks are hidden.{% endtrans %}</p>
 <div class="settings" data-part>
 <section class="panel" id="ollama">
   <h2>{% trans %}AI (Ollama){% endtrans %}</h2>
-  {% if problems.ollama %}<p class="note problem">{{ problems.ollama.message }}</p>{% endif %}
-  {% if problems.reading %}<p class="note problem">{% trans %}Reading documents:{% endtrans %} {{ problems.reading.message }}</p>{% endif %}
+  {% if problems.ollama %}<p class="note problem">{{ problems.ollama.message|kept }}</p>{% endif %}
+  {% if problems.reading %}<p class="note problem">{% trans %}Reading documents:{% endtrans %} {{ problems.reading.message|kept }}</p>{% endif %}
   <form data-api="/api/settings" data-settings data-show="#ollama-saved">
     <p><label class="choice"><input type="checkbox" name="describe_enabled"{% if cfg.describe_enabled %} checked{% endif %}>
       {% trans %}Describe photos and videos, and read folder names, with AI{% endtrans %}</label>
@@ -244,7 +244,7 @@ machines and networks are hidden.{% endtrans %}</p>
 
 <section class="panel" id="whisper">
   <h2>{% trans %}Speech in videos, recordings and stories (Whisper){% endtrans %}</h2>
-  {% if problems.whisper %}<p class="note problem">{{ problems.whisper.message }}</p>{% endif %}
+  {% if problems.whisper %}<p class="note problem">{{ problems.whisper.message|kept }}</p>{% endif %}
   <form data-api="/api/settings" data-settings data-show="#whisper-saved">
     <p><label class="choice"><input type="checkbox" name="transcribe_enabled"{% if cfg.transcribe_enabled %} checked{% endif %}>
       {% trans %}Transcribe what is said in videos, sound recordings and recorded stories{% endtrans %}</label></p>
@@ -325,7 +325,7 @@ machines and networks are hidden.{% endtrans %}</p>
     (imports.py). The counts are of the catalog now. #}
 <section class="panel" id="sidecars">
   <h2>{% trans %}Names in files beside the photos{% endtrans %}</h2>
-  {% if problems.sidecars and cfg.sidecars_enabled %}<p class="note problem">{{ problems.sidecars.message }}</p>{% endif %}
+  {% if problems.sidecars and cfg.sidecars_enabled %}<p class="note problem">{{ problems.sidecars.message|kept }}</p>{% endif %}
   <form data-api="/api/settings" data-settings data-show="#sidecars-saved">
     <p><label class="choice"><input type="checkbox" name="sidecars_enabled"{% if cfg.sidecars_enabled %} checked{% endif %}>
       {% trans %}Write what the family gives each photo into a small file beside it, for other photo programs{% endtrans %}</label>
@@ -510,8 +510,8 @@ machines and networks are hidden.{% endtrans %}</p>
   {%- if way == "free" %}
   <div id="free-address">
   <h3 id="https">{% if free.url %}{% trans host=free.host %}Free address: {{ host }}{% endtrans %}{% else %}{% trans %}A free address{% endtrans %}{% endif %}</h3>
-  {% if problems.https %}<p class="note problem">{{ problems.https.message }}</p>{% endif %}
-  {% if problems.address %}<p class="note problem">{{ problems.address.message }}</p>{% endif %}
+  {% if problems.https %}<p class="note problem">{{ problems.https.message|kept }}</p>{% endif %}
+  {% if problems.address %}<p class="note problem">{{ problems.address.message|kept }}</p>{% endif %}
   {%- if free.url %}
   <p class="state on">{% trans %}This server's address:{% endtrans %} <a href="{{ free.url }}"><b>{{ free.host }}</b></a>
     {%- if free.mode == "home" %} {% trans address=free.address %}(the home network only, at {{ address }}){% endtrans %}
@@ -597,7 +597,7 @@ machines and networks are hidden.{% endtrans %}</p>
   {{ hosts_form }}
 
   <h4 id="https">{% trans %}HTTPS certificate{% endtrans %}</h4>
-  {% if problems.https %}<p class="note problem">{{ problems.https.message }}</p>{% endif %}
+  {% if problems.https %}<p class="note problem">{{ problems.https.message|kept }}</p>{% endif %}
   {% if cfg.tls_cert and cert %}
   <p class="state on">{% trans %}On: a certificate for{% endtrans %} <b>{{ cert.names|join(", ") or _("(no names)") }}</b>
     {%- if cert.issuer %} {% trans issuer=cert.issuer %}from {{ issuer }}{% endtrans %}{% endif %}{% if cert.self_signed %} {% trans %}(self-signed){% endtrans %}{% endif %}
@@ -645,7 +645,7 @@ machines and networks are hidden.{% endtrans %}</p>
   <h3 id="passkeys">{% trans %}Passkeys{% endtrans %}</h3>
   {%- if passkey_problem %}
   <p class="state off">{% trans %}Passkeys can't be set up yet.{% endtrans %}</p>
-  <p class="note">{{ passkey_problem }}</p>
+  <p class="note">{{ passkey_problem|kept }}</p>
   {%- else %}
   <p class="state on">{% trans %}Ready, for {{ passkey_domain }}{% endtrans %}{% if passkey_count %}{% trans %}: {{ passkey_count }} made{% endtrans %}{% endif %}.</p>
   {%- endif %}
@@ -680,7 +680,7 @@ machines and networks are hidden.{% endtrans %}</p>
 <div class="settings" data-part>
 <section class="panel" id="backup">
   <h2>{% trans %}Backup{% endtrans %}</h2>
-  {% if problems.backup %}<p class="note problem">{{ problems.backup.message }}</p>{% endif %}
+  {% if problems.backup %}<p class="note problem">{{ problems.backup.message|kept }}</p>{% endif %}
   {%- if backups.last %}
   <p class="state on">{% trans count=backups.kept, at=backups.last.at|date, bytes=backups.last.bytes|size %}Last good copy: {{ at }}, {{ bytes }}. {{ count }}
     copy kept in{% pluralize %}Last good copy: {{ at }}, {{ bytes }}. {{ count }}

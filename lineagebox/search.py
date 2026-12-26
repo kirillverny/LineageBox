@@ -18,6 +18,7 @@ from datetime import datetime
 from urllib.parse import parse_qs, urlencode
 
 from lineagebox import catalog, dates, events, family, retry, wording
+from lineagebox.i18n import gettext
 from lineagebox.faces import usable_faces_sql
 from lineagebox.folders import NO_CONTEXT_KINDS, Context, FolderIndex
 
@@ -637,12 +638,13 @@ def ideas(con: sqlite3.Connection, text: str, filters: Filters, names, most: int
             new = " ".join([*typed[:i], close, *typed[i + 1:]])
             asked += 1
             if n := count(con, new, filters, words):
-                out.append({"label": f"“{close}” instead of “{word}”", "q": new, "count": n})
+                label = gettext("“%(close)s” instead of “%(word)s”") % {"close": close, "word": word}
+                out.append({"label": label, "q": new, "count": n})
     if len(typed) > 1:
         for i, word in enumerate(typed[:6]):
             new = " ".join([*typed[:i], *typed[i + 1:]])
             if n := count(con, new, filters, words):
-                out.append({"label": f"Without “{word}”", "q": new, "count": n})
+                out.append({"label": gettext("Without “%(label)s”") % {"label": word}, "q": new, "count": n})
     return out[:most]
 
 

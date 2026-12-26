@@ -36,6 +36,7 @@ from functools import lru_cache
 import httpx
 
 from lineagebox import clock, documents, errors, events, family, gedcom, people, search
+from lineagebox.i18n import gettext, ngettext
 from lineagebox.catalog import VISIBLE
 from lineagebox.config import Config
 from lineagebox.folders import FolderIndex
@@ -132,7 +133,7 @@ def _unzip(data: bytes) -> bytes:
         raise Problem("That zip file is damaged or can't be opened here: save the tree again from the program it "
                       "came from, as a .ged file.") from None
     if len(ged) > MOST:
-        raise Problem(f"The family tree in that zip is over {MOST // 2**20} MB.")
+        raise Problem("The family tree in that zip is over %(n)s MB.", n=MOST // 2 ** 20)
     return ged
 
 
@@ -876,9 +877,11 @@ def apply(con: sqlite3.Connection, import_id: int) -> dict:
         _still_here(con, data, matches)
         items = gedcom_checks.check(con, data, matches)
         if stops := [i for i in items if i.stop]:
-            names = ", ".join(f"{i.their} as {i.ours}" for i in stops[:5])
-            raise Problem(f"Check {len(stops)} match{'' if len(stops) == 1 else 'es'} first: say each is the same "
-                          f"person, or choose someone else ({names}{' and others' if len(stops) > 5 else ''}).")
+            names = [gettext("%(their)s as %(ours)s") % {"their": i.their, "ours": i.ours} for i in stops]
+            raise Problem(ngettext("Check %(n)s match first: say each is the same person, or choose someone else "
+                                   "(%(names)s).",
+                                   "Check %(n)s matches first: say each is the same person, or choose someone else "
+                                   "(%(names)s).", len(stops)) % {"n": len(stops), "names": _first_five(names)})
         con.execute("BEGIN IMMEDIATE")  # the checks took a while, for a big tree: is it still as they saw it?
         now = con.execute("SELECT applied_at, matches FROM gedcom_import WHERE id = ?", (import_id,)).fetchone()
         if not now["applied_at"] and now["matches"] == row["matches"]:
@@ -898,8 +901,13 @@ def _still_here(con: sqlite3.Connection, data: dict, matches: dict) -> None:
     gone = sorted(data["people"][x]["names"][0]["full"] for x, m in matches.items()
                   if m.get("choice") and m["choice"] not in here)
     if gone:  # merged into someone else, or removed, while the import was being looked over
-        raise Problem(f"{', '.join(gone[:5])}{' and others' if len(gone) > 5 else ''}: matched to someone merged or "
-                      f"removed since. Pick again, save, then bring it in.")
+        raise Problem("%(names)s: matched to someone merged or removed since. Pick again, save, then bring it in.",
+                      names=_first_five(gone))
+
+
+def _first_five(names: list[str]) -> str:
+    said = ", ".join(names[:5])
+    return gettext("%(names)s and others") % {"names": said} if len(names) > 5 else said
 
 
 def _bring_in(con: sqlite3.Connection, import_id: int, data: dict, matches: dict, items: list) -> dict:

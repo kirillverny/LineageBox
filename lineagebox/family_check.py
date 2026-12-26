@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from itertools import combinations
 from urllib.parse import urlencode
 
-from lineagebox import events, family, settings
+from lineagebox import events, family, i18n, settings
 from lineagebox.catalog import VISIBLE
 from lineagebox.i18n import N_
 
@@ -128,7 +128,7 @@ def _loops(g: family.Graph) -> list[Issue]:
             continue
         circle = sorted((q for q in g.ancestors[p] if p in g.ancestors.get(q, {})), key=g.name)
         seen |= set(circle)
-        out.append(Issue("loop", f"loop:{min(circle)}", circle, _and([g.name(q) for q in circle])))
+        out.append(Issue("loop", f"loop:{min(circle)}", circle, i18n.joined([g.name(q) for q in circle])))
     return out
 
 
@@ -195,7 +195,7 @@ def _parents(g: family.Graph) -> list[Issue]:
             continue
         group = sorted(group, key=g.name)
         seen |= set(group)
-        out.append(Issue("no_parents", f"no_parents:{min(group)}", group, _and([g.name(c) for c in group])))
+        out.append(Issue("no_parents", f"no_parents:{min(group)}", group, i18n.joined([g.name(c) for c in group])))
     return out
 
 

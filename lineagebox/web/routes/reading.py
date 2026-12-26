@@ -12,7 +12,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from lineagebox import catalog, db, events, family_reader, people
-from lineagebox.i18n import ngettext
+from lineagebox.i18n import gettext, ngettext, number
 from lineagebox.web.common import ADMIN, from_app
 from lineagebox.web.deps import con, page, site, viewer
 from lineagebox.web.site import Site
@@ -62,7 +62,8 @@ def _photo(data_url: str) -> bytes:
     except (binascii.Error, ValueError):
         raise HTTPException(400, "One of the photos didn't come through: add it again.") from None
     if len(data) > MOST_PHOTO_BYTES:
-        raise HTTPException(413, f"One of the photos is over {MOST_PHOTO_BYTES // 2**20} MB.")
+        raise HTTPException(413, gettext("One of the photos is over %(n)s MB.")
+                            % {"n": MOST_PHOTO_BYTES // 2**20})
     return data
 
 
@@ -110,7 +111,7 @@ def start_reading(body: ReadBody, v=Depends(viewer), c=Depends(con), s: Site = D
     if not now.describe_enabled:
         raise HTTPException(400, "The AI is turned off on the Settings page (AI descriptions): it does the reading.")
     if len(body.photos) > family_reader.MOST_PHOTOS:
-        raise HTTPException(400, f"Up to {family_reader.MOST_PHOTOS} photos at a time.")
+        raise HTTPException(400, gettext("Up to %(n)s photos at a time.") % {"n": family_reader.MOST_PHOTOS})
     photos = [_photo(p) for p in body.photos if p]
     image_id = int(body.image_id) if body.image_id.isdecimal() else None
     if image_id is not None:
@@ -125,8 +126,9 @@ def start_reading(body: ReadBody, v=Depends(viewer), c=Depends(con), s: Site = D
     if not text and not photos:
         raise HTTPException(400, "Paste the text, or add photos of it.")
     if len(text) > family_reader.MOST_TEXT:
-        raise HTTPException(400, f"That is too long to read at once ({len(text):,} characters; up to "
-                                 f"{family_reader.MOST_TEXT:,}). Read it in parts, one notice at a time.")
+        raise HTTPException(400, gettext("That is too long to read at once (%(n)s characters; up to %(most)s). Read it "
+                                         "in parts, one notice at a time.")
+                            % {"n": number(len(text)), "most": number(family_reader.MOST_TEXT)})
     # as they are kept until their text is copied out; one that can't be opened is said now, not after the wait
     small = [family_reader.photo_for_model(p) for p in photos]
     reading_id = family_reader.start(c, text, body.source, image_id, v.account_id, len(photos))
@@ -238,7 +240,8 @@ def reading_again(reading_id: int, body: AgainBody, c=Depends(con), s: Site = De
     if not text and not photos:
         raise HTTPException(400, "There is no text to read.")
     if len(text) > family_reader.MOST_TEXT:
-        raise HTTPException(400, f"That is too long to read at once (up to {family_reader.MOST_TEXT:,} characters).")
+        raise HTTPException(400, gettext("That is too long to read at once (up to %(most)s characters).")
+                            % {"most": number(family_reader.MOST_TEXT)})
     with _MAKING:
         family_reader.read_again(c, reading_id, text)
     _read_beside(s, now, reading_id, photos)

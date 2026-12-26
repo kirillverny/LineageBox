@@ -111,5 +111,6 @@ def request_update(cfg: Config) -> None:
         folder(cfg).mkdir(parents=True, exist_ok=True)
         (folder(cfg) / "requested").touch()
     except OSError as e:
-        raise Problem(f"The updater can't be asked: LineageBox can't write in {folder(cfg)} ({e.strerror}). Give that "
-                      "folder to the user LineageBox runs as, or restart the updater, which does that.") from None
+        raise Problem("The updater can't be asked: LineageBox can't write in %(folder)s (%(why)s). Give that folder "
+                      "to the user LineageBox runs as, or restart the updater, which does that.", folder=folder(cfg),
+                      why=e.strerror) from None
