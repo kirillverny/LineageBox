@@ -82,25 +82,27 @@ def _name(path: str) -> str:
 
 
 def pair(con: sqlite3.Connection, cfg: Config) -> int:
-    """Point each photo whose file is named as a back (cfg.back_ending) at the photo of the same name beside it, with
-    cfg.front_ending or without an ending, in the folder they came from; and let go of those that no longer are one:
-    the front gone from beside it, or the endings changed on the Settings page. Returns how many changed."""
-    ending, front_ending = _name(cfg.back_ending), _name(cfg.front_ending)
+    """Point each photo whose file is named as a back (cfg.back_ending, or several with commas) at the photo of the
+    same name beside it, with cfg.front_ending or without an ending, in the folder they came from; and let go of those
+    that no longer are one: the front gone from beside it, or the endings changed on the Settings page. Returns how
+    many changed."""
+    endings, front_endings = ([_name(e.strip()) for e in text.split(",") if e.strip()]
+                              for text in (cfg.back_ending, cfg.front_ending))
     now = dict(con.execute("SELECT id, back_of FROM image WHERE back_of IS NOT NULL").fetchall())
     found: dict[int, int] = {}
-    if ending:
+    if endings:
         photos = {}  # (folder, name) -> the photo
         for r in con.execute(f"""SELECT f.image_id, f.path, {ORIGIN} AS folder FROM file f
                                  JOIN image i ON i.id = f.image_id
                                  WHERE NOT f.missing AND i.media = 'photo' AND i.error IS NULL
                                  AND i.page_of IS NULL ORDER BY f.path"""):
             photos.setdefault((r["folder"], _name(r["path"])), r["image_id"])
-        backs = {key: image_id for key, image_id in photos.items() if key[1].endswith(ending)}
+        backs = {key: image_id for key, image_id in photos.items() if key[1].endswith(tuple(endings))}
         taken = set(backs.values())  # a back is no front
         for (folder_id, name), image_id in backs.items():
-            stem = name.removesuffix(ending)
-            front = photos.get((folder_id, stem + front_ending)) or photos.get((folder_id, stem))
-            if front is not None and front not in taken:
+            stem = name.removesuffix(max((e for e in endings if name.endswith(e)), key=len))
+            beside = (photos.get((folder_id, stem + e)) for e in (*front_endings, ""))
+            if (front := next((i for i in beside if i is not None and i not in taken), None)) is not None:
                 found.setdefault(image_id, front)
     changes = [(found.get(i), i) for i in sorted(now.keys() | found.keys()) if found.get(i) != now.get(i)]
     if not changes:

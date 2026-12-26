@@ -78,7 +78,8 @@ class Config:
     sidecars_enabled: bool = False                    # XMP sidecars of names and captions beside the photos (sidecars.py)
     import_enabled: bool = True                       # names, tags and dates from other apps' metadata (imports.py)
     photo_backs: bool = False                         # read the backs of prints scanned front and back (photo_backs.py)
-    back_ending: str = ""                             # how the file names of prints' backs end ("_back"), and
+    back_ending: str = ""                             # how the file names of prints' backs end ("_back", or
+                                                      # several: "_back, _b"), and
     front_ending: str = ""                            # of their fronts, if they have an ending (back_scans.pair)
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3.5:4b"

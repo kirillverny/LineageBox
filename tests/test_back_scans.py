@@ -222,10 +222,27 @@ def test_backs_named_as_such_are_shown_through_their_fronts(cfg, con, library, t
     assert {of for _, of in look(dataclasses.replace(cfg, back_ending="")).values()} == {None}
 
 
+def test_several_endings_and_fronts_without_one(cfg, con, library):
+    (library / "Album").mkdir()
+    for n, name in enumerate(("P-1.jpg", "P-1_b.jpg", "Q_лицо.jpg", "Q_оборот.jpg", "R-1.jpg", "R-1_оборот.jpg")):
+        Image.new("RGB", (60, 40), (n * 40, 90, 200 - n * 30)).save(library / "Album" / name)
+    scan(con, cfg)
+
+    def backs(back_ending, front_ending):
+        ingest(con, dataclasses.replace(cfg, back_ending=back_ending, front_ending=front_ending), show_progress=False)
+        return {r[0].rpartition("/")[2]: r[1].rpartition("/")[2] for r in con.execute(
+            "SELECT b.path, f.path FROM image i JOIN file b ON b.image_id = i.id "
+            "JOIN file f ON f.image_id = i.back_of")}
+    assert backs("_b", "") == {"P-1_b.jpg": "P-1.jpg"}
+    assert backs("_b, _оборот", "_лицо") == {"P-1_b.jpg": "P-1.jpg", "Q_оборот.jpg": "Q_лицо.jpg",
+                                             "R-1_оборот.jpg": "R-1.jpg"}
+
+
 def test_the_ends_of_names_are_checked_as_they_are_saved(cfg, con):
     settings.save(con, cfg, {"back_ending": " _оборот ", "front_ending": "_лицо"})
     now = settings.current(con, cfg)
     assert (now.back_ending, now.front_ending) == ("_оборот", "_лицо")
+    assert settings.save(con, cfg, {"back_ending": "_b,, _оборот"}).back_ending == "_b, _оборот"
     for wrong in ("_back.jpg", "backs/x", "x" * 41):
         with pytest.raises(settings.Invalid):
             settings.save(con, cfg, {"back_ending": wrong})

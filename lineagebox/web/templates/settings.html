@@ -116,13 +116,13 @@ machines and networks are hidden.{% endtrans %}</p>
   </form>
   <form data-api="/api/settings" data-settings data-show="#back-names-saved">
     <p><label for="back-ending">{% trans %}Names of backs end with{% endtrans %}</label>
-      <input id="back-ending" name="back_ending" value="{{ cfg.back_ending }}" maxlength="40" placeholder="_back"></p>
+      <input id="back-ending" name="back_ending" value="{{ cfg.back_ending }}" maxlength="200" placeholder="_back"></p>
     <p><label for="front-ending">{% trans %}Names of their fronts end with{% endtrans %}</label>
-      <input id="front-ending" name="front_ending" value="{{ cfg.front_ending }}" maxlength="40" placeholder="_front">
+      <input id="front-ending" name="front_ending" value="{{ cfg.front_ending }}" maxlength="200" placeholder="_front">
       <span class="hint">{% trans %}For backs you scanned and named yourself: with _back and _front, Letter_back.jpg is the back of
-      Letter_front.jpg, or of Letter.jpg, in the same folder. The front then turns over to its back on its page, and the
-      back is no longer listed as a photo of its own. The files stay as they are. Leave it empty to list
-      every photo.{% endtrans %}</span></p>
+      Letter_front.jpg, or of Letter.jpg, in the same folder. Several endings go with commas: _back, _b. The front then
+      turns over to its back on its page, and the back is no longer listed as a photo of its own. The files stay as they
+      are, and the AI doesn't read these backs. Leave it empty to list every photo.{% endtrans %}</span></p>
     <p><button type="submit" class="primary">{% trans %}Save{% endtrans %}</button> <span class="hint inline" id="back-names-saved"></span></p>
   </form>
 </section>

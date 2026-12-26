@@ -679,10 +679,10 @@ _CHECKS["photo_backs"] = _switch
 
 
 def _ending(value, cfg: Config) -> str:
-    ending = str(value or "").strip()
-    if len(ending) > 40 or any(c in ending for c in "/\\."):
+    endings = [e.strip() for e in str(value or "").split(",") if e.strip()]
+    if any(len(e) > 40 or any(c in e for c in "/\\.") for e in endings):
         raise Invalid("The end of a file's name comes without its folder and extension, like _back.")
-    return ending
+    return ", ".join(endings)
 
 
 _CHECKS.update(back_ending=_ending, front_ending=_ending)
