@@ -12,6 +12,7 @@ from sklearn.cluster import HDBSCAN
 from sklearn.decomposition import PCA
 
 from lineagebox import clock, errors, events, face_ages, family, search, settings, tours, wording
+from lineagebox.i18n import gettext, ngettext, number
 from lineagebox.catalog import VISIBLE
 from lineagebox.faces import MIN_QUALITY, usable_faces_sql
 from lineagebox.folders import FolderIndex
@@ -472,11 +473,14 @@ def why_kept(con: sqlite3.Connection, pid: int) -> str | None:
     name = (con.execute("SELECT name FROM person WHERE id = ?", (pid,)).fetchone() or ["They"])[0]
     account = con.execute("SELECT email FROM account WHERE person_id = ?", (pid,)).fetchone()
     if account:
-        return f"{name} has an account ({account[0]}): remove it first (Settings, Accounts)."
+        return (gettext("%(name)s has an account (%(email)s): remove it first (Settings, Accounts).")
+                % {"name": name, "email": account[0]})
     told = con.execute("SELECT count(*) FROM story WHERE person_id = ? AND removed_at IS NULL", (pid,)).fetchone()[0]
     if told:  # the family's own voices: never lost with a person removed by mistake
-        return (f"{name} has {told} recorded stor{'y' if told == 1 else 'ies'}: take "
-                f"{'it' if told == 1 else 'them'} away first, or merge {name} into whoever it really is.")
+        return ngettext(
+            "%(name)s has %(n)s recorded story: take it away first, or merge %(name)s into whoever it really is.",
+            "%(name)s has %(n)s recorded stories: take them away first, or merge %(name)s into whoever it really is.",
+            told) % {"name": name, "n": number(told)}
     return None
 
 

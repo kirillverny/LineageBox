@@ -5,7 +5,7 @@
 {% block main %}
 {#- Home as it would be of one person: their memories, then their newest photos, however long ago (routes/home.py). #}
 <nav class="crumbs"><a href="/home">{% trans %}Home{% endtrans %}</a><span class="sep">/</span><h1>{{ who.name }}</h1>
-  {%- if you %}<span class="kin-badge">{% trans %}you{% endtrans %}</span>{% elif kin_word %}<span class="kin-badge">{% trans %}your {{ kin_word }}{% endtrans %}</span>{% endif %}</nav>
+  {%- if you %}<span class="kin-badge">{% trans %}you{% endtrans %}</span>{% elif kin_word %}<span class="kin-badge">{% trans kin_word=kin_word|kinship %}your {{ kin_word }}{% endtrans %}</span>{% endif %}</nav>
 <p class="meta">{% if you %}{% trans who_id=who.id %}<a href="/person/{{ who_id }}">Your page</a>: family, life
   events and every photo.{% endtrans %}{% else %}{% trans who_id=who.id, name=who.name.split()[0] %}<a href="/person/{{ who_id }}">{{ name }}'s page</a>: family, life
   events and every photo.{% endtrans %}{% endif %}</p>

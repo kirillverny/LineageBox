@@ -54,10 +54,10 @@ them (the AI reads it), the family tree (the event a certificate is for), and wh
       {%- for sg in it.suggestions %}
       {%- if sg.text %}
       <p class="scan-suggest"><button type="button"{% if ns.first %} class="primary"{% endif %} data-api="/api/images/{{ it.id }}/date" data-body='{{ {"date": sg.text}|tojson }}' data-remove="#sd{{ it.id }}">{% trans when=sg.label|photo_date %}Date it {{ when }}{% endtrans %}</button>
-        <span class="hint inline">{{ sg.why }}</span></p>
+        <span class="hint inline">{{ sg.why|kept }}</span></p>
       {%- set ns.first = false %}
       {%- else %}
-      <p class="hint"><b>{{ sg.label }}</b>: {{ sg.why }}</p>
+      <p class="hint"><b>{{ sg.label|kept }}</b>: {{ sg.why|kept }}</p>
       {%- endif %}
       {%- endfor %}
       {%- if it.read_dates is not none and not it.read_dates %}<p class="hint">{% trans %}The AI found no date written on it.{% endtrans %}</p>{% endif %}

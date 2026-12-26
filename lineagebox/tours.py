@@ -87,7 +87,8 @@ def _sent(fn):
         except Problem:
             raise
         except (TypeError, ValueError, AttributeError, KeyError) as e:
-            raise Problem(f"Part of what was sent can't be read ({type(e).__name__}: {e}).") from None
+            raise Problem("Part of what was sent can't be read (%(error)s: %(why)s).", error=type(e).__name__,
+                          why=e) from None
     return read
 
 
@@ -102,25 +103,27 @@ def clean(spec: dict) -> dict:
                 "relation": str(who.get("relation") or "").strip().lower(),
                 "together": bool(who.get("together")), "with_partners": bool(who.get("with_partners")),
                 "with_children": bool(who.get("with_children"))},
-        "when": {"mode": when.get("mode") or "any", "year": _int(when.get("year"), "The year", 1800, 2200),
+        "when": {"mode": when.get("mode") or "any", "year": _int(when.get("year"), N_("The year"), 1800, 2200),
                  "season": str(when.get("season") or "").lower(), "from": str(when.get("from") or ""),
-                 "to": str(when.get("to") or ""), "days": _int(when.get("days"), "Days around the birthday", 0, 60)},
+                 "to": str(when.get("to") or ""),
+                 "days": _int(when.get("days"), N_("Days around the birthday"), 0, 60)},
         "words": " ".join(str(spec.get("words") or "").split())[:200],
-        "pick": {"mode": pick.get("mode") or "all", "count": _int(pick.get("count"), "Photos per year or month", 1,
+        "pick": {"mode": pick.get("mode") or "all", "count": _int(pick.get("count"), N_("Photos per year or month"), 1,
                                                                     100) or 2,
-                 "max": _int(pick.get("max"), "The most photos", 1, 2000) or 300},
+                 "max": _int(pick.get("max"), N_("The most photos"), 1, 2000) or 300},
         "media": spec.get("media") or "photos",
         "order": "shuffle" if spec.get("order") == "shuffle" else "date",
-        "seconds": _int(spec.get("seconds"), "Seconds per photo", 1, 60) or 5,
+        "seconds": _int(spec.get("seconds"), N_("Seconds per photo"), 1, 60) or 5,
     }
     if out["when"]["days"] is None:
         out["when"]["days"] = 21
     if when.get("to_the_day"):  # a memory of some days (memories.py): only photos dated to the day, which no form asks
         out["when"]["to_the_day"] = True
-    for value, allowed, what in ((out["who"]["mode"], WHO, "who"), (out["when"]["mode"], WHEN, "when"),
-                                 (out["pick"]["mode"], PICK, "how many"), (out["media"], MEDIA, "photos or videos")):
+    for value, allowed, what in ((out["who"]["mode"], WHO, N_("who")), (out["when"]["mode"], WHEN, N_("when")),
+                                 (out["pick"]["mode"], PICK, N_("how many")),
+                                 (out["media"], MEDIA, N_("photos or videos"))):
         if value not in allowed:
-            raise Problem(f"Unknown choice for {what}.")
+            raise Problem("Unknown choice for %(what)s.", what=gettext(what))
     if out["when"]["season"] and out["when"]["season"] not in SEASONS:
         raise Problem("Unknown season.")
     for key in ("from", "to"):
@@ -130,7 +133,7 @@ def clean(spec: dict) -> dict:
             except ValueError:
                 raise Problem("Dates are written like 2023-12-25.") from None
     if out["when"]["mode"] in AROUND and out["who"]["mode"] != "person":
-        raise Problem(f"{WHEN[out['when']['mode']]} needs one person to be chosen.")
+        raise Problem("%(what)s needs one person to be chosen.", what=gettext(WHEN[out['when']['mode']]))
     return out
 
 
@@ -140,9 +143,9 @@ def _int(value, what: str, low: int, high: int) -> int | None:
     try:
         n = int(value)
     except (TypeError, ValueError):
-        raise Problem(f"{what} must be a whole number.") from None
+        raise Problem("%(what)s must be a whole number.", what=gettext(what)) from None
     if not low <= n <= high:
-        raise Problem(f"{what} must be from {low} to {high}.")
+        raise Problem("%(what)s must be from %(low)s to %(high)s.", what=gettext(what), low=low, high=high)
     return n
 
 
@@ -474,7 +477,7 @@ def slides(con: sqlite3.Connection, chosen: list[dict], captions: dict[int, str]
     for p in chosen:
         order = [pid for pid in sorted(p["faces"], key=lambda k: -p["faces"][k]) if pid in people]
         ages = events.ages(con, dated[p["id"]], order, births) if p["id"] in dated else {}
-        names = [f"{people[pid]} ({ages[pid]})" if pid in ages else people[pid] for pid in order]
+        names = [f"{people[pid]} ({events.say_age(ages[pid])})" if pid in ages else people[pid] for pid in order]
         video = p["media"] == "video" and p["playable"] in ("original", "copy")
         out.append({"id": p["id"], "src": f"/play/{p['id']}" if video else f"/p/{p['sha']}",
                     "poster": f"/p/{p['sha']}", "video": video, "sha": p["sha"], "duration": p.get("duration"),

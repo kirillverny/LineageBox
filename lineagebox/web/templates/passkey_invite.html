@@ -8,7 +8,7 @@
   {%- if problem %}
   <p class="note problem" role="alert">{% trans %}This link can't be used just now: passkeys aren't set up on this site. Tell
     whoever sent it.{% endtrans %}</p>
-  {%- if viewer.admin %}<p class="hint">{{ problem }}</p>{% endif %}
+  {%- if viewer.admin %}<p class="hint">{{ problem|kept }}</p>{% endif %}
   {%- elif not here %}
   <p class="note problem" role="alert">{% trans %}Open the link just as it was sent: it starts with {{ origin }}, and passkeys
     work only there.{% endtrans %}</p>

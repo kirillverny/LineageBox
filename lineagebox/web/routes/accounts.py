@@ -206,8 +206,10 @@ def save_account_settings(body: dict, c=Depends(con), s: Site = Depends(site)):
     s.shared["at"] = -1e9
     left = c.execute("SELECT count(*) FROM passkey WHERE rp_id = ?", (was,)).fetchone()[0] if was != now_named else 0
     if left:
-        return {"message": f"Saved. The {left} passkey{'s' if left > 1 else ''} made for {was} won't work on "
-                           f"{now_named or 'another address'}: each person makes a new one there."}  # not reloaded
+        return {"message": ngettext(
+            "Saved. The %(n)s passkey made for %(was)s won't work on %(now)s: each person makes a new one there.",
+            "Saved. The %(n)s passkeys made for %(was)s won't work on %(now)s: each person makes a new one there.",
+            left) % {"n": left, "was": was, "now": now_named or gettext("another address")}}  # not reloaded
     return {"message": gettext("Saved."), "reload": True}
 
 

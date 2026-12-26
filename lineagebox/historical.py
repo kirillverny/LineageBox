@@ -410,7 +410,7 @@ def set_details(con: sqlite3.Connection, paper_id: int, d: Details) -> None:
     try:
         first, last = _span_of(con, written, strict=not same)
     except dates.Problem as e:
-        raise Problem(f"The date it was written: {e}") from None
+        raise Problem("The date it was written: %(why)s", why=e) from None
     if same and first is None:
         first, last = paper["written_from"], paper["written_to"]
     con.execute("""UPDATE document SET kind = ?, title = ?, written = ?, written_from = ?, written_to = ?, sender = ?,

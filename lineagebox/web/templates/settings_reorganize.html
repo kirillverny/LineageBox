@@ -115,7 +115,7 @@
   {%- if last.problems %}
   <details>
     <summary>{% trans count=last.problems|length, n=last.problems|length|number %}{{ n }} file couldn't be moved{% pluralize %}{{ n }} files couldn't be moved{% endtrans %}</summary>
-    <ul class="hint">{% for p in last.problems %}<li>{{ p }}</li>{% endfor %}</ul>
+    <ul class="hint">{% for p in last.problems %}<li>{{ p|kept }}</li>{% endfor %}</ul>
   </details>
   {%- endif %}
   {%- endif %}

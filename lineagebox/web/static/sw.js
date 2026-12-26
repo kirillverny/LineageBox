@@ -1,5 +1,5 @@
 // LineageBox's service worker (routes/phone.py serves it at /sw.js, with this version's number in place of
-// __VERSION__): what lets a phone keep the site on its home screen, start it fast, and share photos to it.
+// __VERSION__ and the visitor's language in place of __LANGUAGE__): what lets a phone keep the site on its home screen, start it fast, and share photos to it.
 //
 // It keeps only the site's own files: the stylesheet and script of this version, the icons and an offline page. Pages,
 // photos and everything the site answers are always asked for as before, never kept here, so that what a signed-out
@@ -12,7 +12,7 @@
 const VERSION = "__VERSION__";
 const SHELL = `lineagebox-shell-${VERSION}`;
 const SHARED = "lineagebox-shared";
-const OFFLINE = "/static/offline.html";
+const OFFLINE = "/offline?language=__LANGUAGE__";  // another language is another script, so it is kept anew
 const KEEP = [`/static/app.css?v=${VERSION}`, `/static/app.js?v=${VERSION}`, OFFLINE, "/static/icons/icon.svg",
               "/static/icons/icon-192.png"];
 

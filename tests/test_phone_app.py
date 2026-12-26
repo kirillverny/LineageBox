@@ -50,7 +50,7 @@ def test_the_service_worker_keeps_only_the_sites_own_files(cfg):
     for url in ("/static/app.css?v=${VERSION}", "/static/app.js?v=${VERSION}", "OFFLINE", "/static/icons/icon.svg",
                 "/static/icons/icon-192.png"):
         assert url in kept, url  # what a phone keeps from the first visit: each is there to keep
-        assert c.get(url.replace("${VERSION}", version).replace("OFFLINE", "/static/offline.html")).status_code == 200
+        assert c.get(url.replace("${VERSION}", version).replace("OFFLINE", "/offline")).status_code == 200
     # what it keeps: /static/ only; pages from the server, every time; photos and the rest untouched
     script = (STATIC / "sw.js").read_text(encoding="utf-8")
     assert script.count("cache.put(") == 2 and 'url.pathname.startsWith("/static/")' in script
@@ -70,7 +70,7 @@ def test_installing_needs_nothing_private_before_signing_in(site, cfg, con):
     c = TestClient(webapp.create_app(cfg), client=OUTSIDE, follow_redirects=False)
     assert c.get("/manifest.webmanifest").status_code == 200 and c.get("/sw.js").status_code == 200
     assert c.get("/static/icons/icon-192.png").status_code == 200
-    assert c.get("/static/offline.html").status_code == 200
+    assert c.get("/offline").status_code == 200
     assert c.get("/upload").status_code == 303  # the rest still needs signing in
     assert c.post("/upload/shared", data={"title": "x"}).status_code == 401
 

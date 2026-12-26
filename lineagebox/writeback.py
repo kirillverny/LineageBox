@@ -166,7 +166,7 @@ def _write(con: sqlite3.Connection, cfg: Config, image_id: int, change, turn: in
         con.rollback()
         _drop_unused(con, cfg, sha)
         if isinstance(e, OSError):
-            raise Problem(f"The file could not be changed: {e.strerror or e}. Nothing was changed.") from None
+            raise Problem("The file could not be changed: %(why)s. Nothing was changed.", why=e.strerror or e) from None
         raise
     finally:
         con.execute("PRAGMA synchronous = NORMAL")
@@ -330,11 +330,11 @@ def _changed(path: Path, tags: list[str]) -> bytes:
     try:
         out = tools.run([exiftool(), "-q", "-q", *tags, "-o", "-", str(path)], timeout=300)
     except tools.Unavailable as e:
-        raise Problem(f"The file could not be changed ({e}).") from None  # "exiftool could not be run: ..."
+        raise Problem("The file could not be changed (%(why)s).", why=e) from None  # "exiftool could not be run: ..."
     except tools.TimedOut:
         raise Problem("The file could not be changed: ExifTool took more than 5 minutes.") from None
     except tools.Error as e:
-        raise Problem(f"The file could not be changed: {e}") from None
+        raise Problem("The file could not be changed: %(why)s", why=e) from None
     if not out:
         raise Problem("The file could not be changed: ExifTool wrote nothing.")
     return out
@@ -345,7 +345,7 @@ def _turned(path: Path, degrees: int) -> bytes:
     try:
         return png_turn.turned(path.read_bytes(), degrees)
     except OSError as e:
-        raise Problem(f"The file could not be read: {e.strerror or e}. Nothing was changed.") from None
+        raise Problem("The file could not be read: %(why)s. Nothing was changed.", why=e.strerror or e) from None
     except png_turn.CantTurn as e:
         raise Problem(str(e)) from None
 

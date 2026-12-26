@@ -15,7 +15,7 @@ removed. Undo puts one back, as long as nobody has changed the same thing again 
   <li id="c{{ r.id }}"{% if r.undone_at %} class="undone"{% endif %}>
     <span class="when">{{ r.at|date }}</span>
     {% if r.account_id %}<b>{{ r.who or r.email }}</b>{% if r.role == "admin" %} <span class="hint inline">{% trans %}(admin){% endtrans %}</span>{% endif %}
-    {{ r.summary[:1]|lower }}{{ r.summary[1:] }}{% else %}{{ r.summary }}{% endif %}
+    {{ (r.summary|kept)[:1]|lower }}{{ (r.summary|kept)[1:] }}{% else %}{{ r.summary|kept }}{% endif %}
     {%- if r.widened %}
     <span class="widened">— {% trans %}now{% endtrans %}
       {%- for account_id, names in r.widened.items() %} {% trans who=emails.get(account_id, _("an account")), names=names|join(", "), value=";" if not loop.last %}{{ who }} also sees {{ names }}{{ value }}{% endtrans %}{% endfor %}</span>

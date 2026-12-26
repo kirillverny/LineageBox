@@ -11,7 +11,7 @@
         <img src="/t/{{ p.cover or p.sha256 }}" alt="" loading="lazy" width="80" height="104">
         <span class="paper-what">
           <span class="paper-title">{{ p.title }}</span>
-          <span class="meta">{{ p.kind }}{% if p.written %} · {{ p.written }}{% endif %}
+          <span class="meta">{{ p.kind|label }}{% if p.written %} · {{ p.written }}{% endif %}
             {%- if p.how == "wrote" %} · {% trans %}written by them{% endtrans %}
             {%- elif p.how == "received" %} · {% trans %}written to them{% endtrans %}
             {%- elif p.how == "about" or p.how == "record" %} · {% trans %}about them{% endtrans %}

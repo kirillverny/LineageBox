@@ -31,6 +31,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from lineagebox import __version__, acme, activity, clock, db, errors, https, passkeys, settings
+from lineagebox.i18n import gettext
 from lineagebox.config import Config
 from lineagebox.names import CHECK_PORTS, PORTS_SAID
 
@@ -49,8 +50,8 @@ class Problem(errors.Problem):
     """The free-address service or Let's Encrypt refused, or couldn't be reached; the message says why. answered:
     the service's own answer (an HTTP status), 0 without one."""
 
-    def __init__(self, message: str, answered: int = 0):
-        super().__init__(message)
+    def __init__(self, message: str, answered: int = 0, **values):
+        super().__init__(message, **values)
         self.answered = answered
 
 
@@ -78,14 +79,15 @@ def _api(base: str, method: str, path: str, token: str = "", body: dict | None =
             r = http.request(method, path, json=body,
                              headers={"Authorization": f"Bearer {token}"} if token else {})
     except httpx.HTTPError as e:
-        raise Problem(f"The free-address service ({base}) could not be reached ({type(e).__name__}). Try again in a "
-                      "few minutes.") from None
+        raise Problem("The free-address service (%(base)s) could not be reached (%(error)s). Try again in a few "
+                      "minutes.", base=base, error=type(e).__name__) from None
     try:
         answer = r.json()
     except ValueError:
         answer = {}
     if r.status_code >= 400:
-        raise Problem(str(answer.get("detail") or f"The free-address service answered {r.status_code}."),
+        raise Problem(str(answer.get("detail") or
+                          gettext("The free-address service answered %(status)s.") % {"status": r.status_code}),
                       r.status_code)
     return answer
 
@@ -311,8 +313,8 @@ def make_main(con, cfg: Config) -> bool:
     if s is None:
         raise Problem("This server has no free address.")
     if not s.get("cert"):
-        raise Problem(f"{s['host']} has no certificate yet: get it first (Get the certificate), so that people can "
-                      "sign in there.")
+        raise Problem("%(host)s has no certificate yet: get it first (Get the certificate), so that people can sign "
+                      "in there.", host=s['host'])
     now = settings.current(con, cfg)
     changes = {"public_url": url(s)}
     if s["host"] not in now.allowed_hosts:
@@ -334,7 +336,7 @@ def renew(con, cfg: Config) -> dict:
         if not s.get("cert"):
             got = _finish(con, cfg, s)
             if got.get("pending"):
-                raise Problem(f"Still no certificate: {got['pending']}")
+                raise Problem("Still no certificate: %(why)s", why=got['pending'])
             return got
         _certificate(con, cfg, s)
         settings.set_problem(con, "address", None)
@@ -347,8 +349,9 @@ def check(con, cfg: Config) -> dict:
     if s is None:
         raise Problem("This server has no free address.")
     if not checked_port(s):
-        raise Problem(f"The check from the internet works for port {PORTS_SAID}, and this address's is {s['port']}: "
-                      f"open {url(s)} on a phone that isn't on the home Wi-Fi instead.")
+        raise Problem("The check from the internet works for port %(ports)s, and this address's is %(port)s: open "
+                      "%(url)s on a phone that isn't on the home Wi-Fi instead.", ports=PORTS_SAID, port=s['port'],
+                      url=url(s))
     return _api(s["service"], "POST", f"/v1/names/{s['name']}/check", s["token"], {"port": int(s.get("port") or 443)})
 
 
@@ -364,24 +367,25 @@ def google_relay(con, cfg: Config, on: bool) -> str:
     tell the admin."""
     if not on:
         settings.save(con, cfg, {"google_relay": False})
-        return "Sign in with Google through the free address is off."
+        return gettext("Sign in with Google through the free address is off.")
     s = state(con)
     if s is None or not s.get("cert"):
         raise Problem("Get a free address first, with its certificate (Settings → Address and HTTPS): signing in "
                       "through it goes by that address.")
     if not checked_port(s):
-        raise Problem(f"Signing in through the free address works on port {PORTS_SAID}, and this address's is "
-                      f"{s['port']}. Forward one of those on your router instead, then give this address up and get "
-                      "one with that port.")
+        raise Problem("Signing in through the free address works on port %(ports)s, and this address's is %(port)s. "
+                      "Forward one of those on your router instead, then give this address up and get one with that "
+                      "port.", ports=PORTS_SAID, port=s['port'])
     if not cfg.accounts_enabled:
         raise Problem("Turn on family accounts first.")
     client = str(_api(s["service"], "GET", "/v1/").get("google_client_id") or "")
     if not client.endswith(".apps.googleusercontent.com"):
-        raise Problem(f"{s['service'].split('://')[-1]} doesn't offer Sign in with Google yet.")
+        raise Problem("%(service)s doesn't offer Sign in with Google yet.", service=s['service'].split('://')[-1])
     s["google_client"] = client
     settings.put(con, KEY, s)
     settings.save(con, cfg, {"google_relay": True})
-    return f"Sign in with Google is on, through {s['host']}: there is nothing to set up at Google."
+    return (gettext("Sign in with Google is on, through %(host)s: there is nothing to set up at Google.")
+            % {"host": s["host"]})
 
 
 def _without(now: Config, host: str, cert: str | None = None) -> dict:
@@ -424,9 +428,9 @@ def release(con, cfg: Config) -> dict:
         now = settings.current(con, cfg)
         changes = _without(now, s["host"], s.get("cert"))
         if not _way_in(con, dataclasses.replace(now, **changes)):
-            raise Problem(f"Without {s['host']} no admin could sign in: signing in with Google and passkeys go by that "
+            raise Problem("Without %(host)s no admin could sign in: signing in with Google and passkeys go by that "
                           "name. First make a code for signing in at home (Settings → Family accounts → Codes for "
-                          "signing in at home), then give the address up.")
+                          "signing in at home), then give the address up.", host=s['host'])
         try:
             _api(s["service"], "DELETE", f"/v1/names/{s['name']}", s["token"])
         except Problem as e:

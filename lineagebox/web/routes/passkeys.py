@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from lineagebox import access, accounts, activity, passkeys
+from lineagebox.i18n import gettext
 from lineagebox.web.common import (ADMIN, MEMBER, PASSKEY_STARTED, PUBLIC, InviteBody, PasskeyBody, PasskeyName,
                                    PasskeyStart, cookie_name, delete_cookie, from_app, local_path, recently_signed_in,
                                    set_cookie, tries_from)
@@ -76,8 +77,8 @@ def _here(s: Site, request: Request) -> None:
     now = s.shared_cfg()
     if not passkeys.here(now, request.url.scheme, request.headers.get("host", "")):
         where = passkeys.origin(now)
-        raise HTTPException(400, f"Passkeys work only at {where}: open the photos there." if where else
-                                 "Passkeys aren't set up on this site.")
+        raise HTTPException(400, gettext("Passkeys work only at %(where)s: open the photos there.") % {"where": where}
+                            if where else "Passkeys aren't set up on this site.")
 
 
 def _signed_in(request: Request) -> dict:

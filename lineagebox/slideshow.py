@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from lineagebox import clock, copies, errors, music, settings, tools, video
+from lineagebox import clock, copies, errors, i18n, music, settings, tools, video
 from lineagebox.config import Config
 
 WIDTH, HEIGHT = 1280, 720
@@ -99,12 +99,12 @@ def ask(con: sqlite3.Connection, account_id: int | None, kind: str, item_id: int
     if not shown:
         raise Problem("There are no photos in it to make a video of.")
     if len(shown) > MOST_SLIDES:
-        raise Problem(f"A video can hold up to {MOST_SLIDES} photos and videos; this has {len(shown):,}. Make it "
-                      f"shorter first (fewer photos a year, or a set number).")
+        raise Problem("A video can hold up to %(most)s photos and videos; this has %(n)s. Make it shorter first "
+                      "(fewer photos a year, or a set number).", most=MOST_SLIDES, n=i18n.number(len(shown)))
     minutes = seconds_long(slides, seconds) / 60
     if minutes > MOST_MINUTES:
-        raise Problem(f"That would be a video of {minutes:.0f} minutes; one can be up to {MOST_MINUTES}. Make it "
-                      f"shorter first: fewer photos, or fewer seconds for each.")
+        raise Problem("That would be a video of %(minutes)s minutes; one can be up to %(most)s. Make it shorter "
+                      "first: fewer photos, or fewer seconds for each.", minutes=round(minutes), most=MOST_MINUTES)
     for old in con.execute(f"""SELECT id, file FROM main.slideshow_video WHERE {kind}_id = ? AND account_id IS ?""",
                            (item_id, account_id)).fetchall():
         _drop(con, None, old)

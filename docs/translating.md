@@ -17,11 +17,17 @@ This page is for translators. How to write new text so that it can be translated
 - **What the Python code says**: what a change did, or why it can't be made, life events, dates such as *about 1950* and *summer 1987*,
   and the family's words such as *niece* or *former sister-in-law* (`lineagebox/kin_words.py`).
 
-Not yet: some of the Settings and Status pages' answers for admins (what the AI and the speech service say, addresses
-and certificates), Cleanup → Family tree's sentences, Recent changes and the activity list, the offline page of the
-phone app (`static/offline.html`) and these documents. Those stay in English in a translated LineageBox for now.
-The AI describes and tags photos in English, and dates typed into a box are read in English, in every language; the
-words for what someone is to someone else are read in the viewer's.
+- **Sentences the catalog keeps**: Recent changes, the activity list, what is wrong with a service, why a match was
+  made. They are kept in English and said in the reader's language as a page shows them (`lineagebox/kept.py` lists
+  them). `%(photos)s` and `%(faces)s` in them are already *3 photos*, *a face* in your language, and `%(date)s` a date.
+
+Not yet: what a file system, a web server or another program answers when something fails, `lineagebox`'s command line,
+and these documents. Those stay in English in a translated LineageBox for now. The AI describes and tags photos in
+English in every language.
+
+Dates typed into a box are read in English in every language, and also in Russian, Japanese and Korean
+(`lineagebox/date_words.py`). For another language, keep the example dates in a message (*summer 1987*) in English, or
+add its words there first. The words for what someone is to someone else are read in the viewer's language.
 
 ## The files
 

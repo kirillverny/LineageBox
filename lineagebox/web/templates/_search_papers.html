@@ -10,7 +10,7 @@
         <img src="/t/{{ p.sha256 }}" alt="" loading="lazy" width="80" height="104">
         <span class="paper-what">
           <span class="paper-title">{{ p.title }}</span>
-          <span class="meta">{{ p.kind }}{% if p.written %} · {{ p.written }}{% endif %}{% if p.pages > 1 %} · {% trans n=p.pages %}{{ n }} pages{% endtrans %}{% endif %}</span>
+          <span class="meta">{{ p.kind|label }}{% if p.written %} · {{ p.written }}{% endif %}{% if p.pages > 1 %} · {% trans n=p.pages %}{{ n }} pages{% endtrans %}{% endif %}</span>
           {%- for h in p.hits %}
           <span class="paper-snippet">{% if p.pages > 1 %}<span class="meta">{% trans n=h.n %}page {{ n }}:{% endtrans %}</span> {% endif %}{{ h.snippet|safe }}</span>
           {%- endfor %}

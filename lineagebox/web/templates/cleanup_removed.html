@@ -10,7 +10,7 @@ original folder path. Restore a whole cleanup step here, or a single photo from 
 {% for b in batches %}
 <section class="pair">
   <div class="samples">{% for s in b.samples %}<a href="/image/{{ s.id }}"><img src="/t/{{ s.sha256 }}" alt="" loading="lazy"></a>{% endfor %}</div>
-  <p><b>{{ b.reason }}</b> · {% trans count=b.files, files=b.files|number, bytes=b.bytes|size, at=b.at|date %}{{ files }} file · {{ bytes }} · {{ at }}{% pluralize %}{{ files }} files · {{ bytes }} · {{ at }}{% endtrans %}</p>
+  <p><b>{{ b.reason|kept }}</b> · {% trans count=b.files, files=b.files|number, bytes=b.bytes|size, at=b.at|date %}{{ files }} file · {{ bytes }} · {{ at }}{% pluralize %}{{ files }} files · {{ bytes }} · {{ at }}{% endtrans %}</p>
   <button type="button" data-api="/api/removed/restore?batch={{ b.batch }}" data-reload data-busy="{{ _('Restoring…') }}">
     {% if b.files > 1 %}{% trans files=b.files|number %}Restore all {{ files }}{% endtrans %}{% else %}{% trans %}Restore it{% endtrans %}{% endif %}</button>
 </section>

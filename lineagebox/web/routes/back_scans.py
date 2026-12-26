@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
 from lineagebox import back_scans, changes, uploads
+from lineagebox.i18n import gettext
 from lineagebox.web.common import MEMBER, PRIVATE, derivative, from_app, image_or_404
 from lineagebox.web.deps import con, site, viewer, writer
 from lineagebox.web.site import Site
@@ -70,7 +71,7 @@ async def attach_back(request: Request, image: int, name: str = Query(min_length
 
     await run_in_threadpool(allowed)  # before anything is read
     if size > most:
-        raise uploads.TooBig(f"The scan of a back can be up to {back_scans.MOST_MB} MB.")
+        raise uploads.TooBig("The scan of a back can be up to %(n)s MB.", n=back_scans.MOST_MB)
     into = back_scans.folder(s.cfg) / f"{secrets.token_hex(8)}{kind}"
     try:
         received = await uploads.receive(request.stream(), into, most, size)
@@ -96,7 +97,8 @@ def _keep(c, w, v, s: Site, image_id: int, received) -> dict:
     _may_attach(c, v, image_id)  # again: someone else may have attached one while this one was sent
     with changes.tracking(w, v, "back", "Attached a scan of a photo's back", _spec(image_id)) as kept:
         scan_id = back_scans.attach(w, s.cfg, image_id, received, v.account_id)
-    return {"id": scan_id, "undo": kept.id, "reload": True, "message": "The back is attached: turn the photo over."}
+    return {"id": scan_id, "undo": kept.id, "reload": True,
+            "message": gettext("The back is attached: turn the photo over.")}
 
 
 @router.post("/api/back-scans/{scan_id}/remove", dependencies=[Depends(from_app)])
@@ -106,4 +108,4 @@ def remove_back(scan_id: int, v=Depends(viewer), c=Depends(con), w=Depends(write
         raise HTTPException(403, "Only whoever attached the scan of its back, or an admin, can change it.")
     with changes.tracking(w, v, "back", "Took the scan of a photo's back away", _spec(row["image_id"])) as kept:
         back_scans.remove(w, row["image_id"])
-    return {"undo": kept.id, "reload": True, "message": "The scan of the back is taken away."}
+    return {"undo": kept.id, "reload": True, "message": gettext("The scan of the back is taken away.")}

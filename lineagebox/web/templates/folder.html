@@ -85,6 +85,6 @@
 {{ pc.pieced(photos) }}
 {% endif %}
 {% endif %}
-{% if unread %}<p class="note problem">{{ unread.message }}</p>
+{% if unread %}<p class="note problem">{{ unread.message|kept }}</p>
 {% elif not images and not subfolders and own %}<p class="note">{% trans %}Nothing in this folder any more.{% endtrans %}</p>{% endif %}
 {% endblock %}

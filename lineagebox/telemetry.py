@@ -348,9 +348,11 @@ def forget(con: sqlite3.Connection, cfg: Config, http: httpx.Client | None = Non
             r = (http or httpx).post(f"{cfg.telemetry_url.rstrip('/')}/v1/forget", json={"install": install},
                                      timeout=15, headers={"User-Agent": f"LineageBox/{__version__} (usage report)"})
         except httpx.HTTPError as e:
-            raise Problem(f"The usage report service couldn't be reached ({type(e).__name__}). Try again later.")
+            raise Problem("The usage report service couldn't be reached (%(error)s). Try again later.",
+                          error=type(e).__name__)
         if not (r.is_success or r.status_code in (404, 410)):
-            raise Problem(f"The usage report service answered {r.status_code}: {_detail(r)}. Try again later.")
+            raise Problem("The usage report service answered %(status)s: %(why)s. Try again later.",
+                          status=r.status_code, why=_detail(r))
     for key in (INSTALL_KEY, LAST_KEY, ERRORS_KEY):
         settings.forget(con, key)
     con.commit()

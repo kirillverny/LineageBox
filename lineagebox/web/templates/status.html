@@ -8,7 +8,7 @@
 <p class="meta">{% trans %}Watching{% endtrans %} {% for w in cfg.folders %}<code>{{ media_path(w) }}</code>{{ ", " if not loop.last }}{% endfor %}
 · <a href="/settings">{% trans %}Settings{% endtrans %}</a></p>
 {%- if backups.problem and backups.problem != backups.noted %}
-<p class="note problem">{% trans problem=backups.problem %}<b>Backup:</b> {{ problem }} <span class="hint inline"><a href="#backup">Backups</a> ·
+<p class="note problem">{% trans problem=backups.problem|kept %}<b>Backup:</b> {{ problem }} <span class="hint inline"><a href="#backup">Backups</a> ·
   <a href="/settings#backup">Settings</a></span>{% endtrans %}</p>
 {%- endif %}
 <div id="progress" data-live="/status/live">{% include "_progress.html" %}</div>
@@ -18,7 +18,7 @@
   <p>{% trans %}This is LineageBox {{ lineagebox_version }}.{% endtrans %}
   {%- if release %} <strong>{% trans version=release.version %}LineageBox {{ version }} is out{% endtrans %}</strong>{% if release.published %} ({{ release.published }}){% endif %}{% if release.url %}{% trans url=release.url %}: <a href="{{ url }}" target="_blank" rel="noopener">what's new</a>{% endtrans %}{% endif %}.
   {%- elif not cfg.update_check %} {% trans %}Looking for newer versions is off (<a href="/settings#updates">Settings → Updates</a>).{% endtrans %}
-  {%- elif last_check and last_check.problem %} {% trans problem=last_check.problem %}The last look for a newer version didn't work: {{ problem }}{% endtrans %}
+  {%- elif last_check and last_check.problem %} {% trans problem=last_check.problem|kept %}The last look for a newer version didn't work: {{ problem }}{% endtrans %}
   {%- elif last_check and last_check.version %} {% trans checked_at=last_check.checked_at[:10] %}It is the newest version (looked on {{ checked_at }}).{% endtrans %}
   {%- elif cfg.update_repository %} {% trans %}LineageBox looks for a newer version once a day.{% endtrans %}
   {%- endif %}</p>
@@ -26,7 +26,7 @@
   <p><button type="button" class="primary" data-api="/api/update" data-follow-update="{{ lineagebox_version }}" data-show="#update-said">
     {%- if release %}{% trans version=release.version %}Update to {{ version }}{% endtrans %}{% else %}{% trans %}Update now{% endtrans %}{% endif %}</button>
     {%- if cfg.update_check and cfg.update_repository %} <button type="button" data-api="/api/update/check" data-show="#update-said">{% trans %}Look for a newer version now{% endtrans %}</button>{% endif %}
-    <span class="hint inline" id="update-said">{% if updater.state in ("updating", "failed") or updater.requested %}{{ _("Updating…") if updater.requested else updater.message }}{% elif updater.state == "done" and updater.at %}{% trans message=updater.message %}Last update: {{ message }}{% endtrans %}{% endif %}</span></p>
+    <span class="hint inline" id="update-said">{% if updater.state in ("updating", "failed") or updater.requested %}{{ _("Updating…") if updater.requested else updater.message|kept }}{% elif updater.state == "done" and updater.at %}{% trans message=updater.message %}Last update: {{ message }}{% endtrans %}{% endif %}</span></p>
   <p class="hint">{% trans %}LineageBox downloads the newest version and restarts with it, usually within a few minutes; the pages
     don't answer for a moment while it does. Nothing is lost: when a new version changes the catalog, a copy of the
     catalog as it was is kept first (in the data folder's <code>backups</code>).{% endtrans %}</p>
@@ -49,7 +49,7 @@
   {%- else %}
   <p class="state">{% trans %}No copy yet: the worker makes the first one on its next pass.{% endtrans %}</p>
   {%- endif %}
-  {%- if b.failed and b.problem %}<p class="note problem">{{ b.problem }}</p>{% endif %}
+  {%- if b.failed and b.problem %}<p class="note problem">{{ b.problem|kept }}</p>{% endif %}
   <dl>
     <dt>{% trans %}Folder{% endtrans %}</dt><dd><code>{{ b.folder }}</code>{% if b.default %} <span class="hint inline">{% trans %}in the data folder{% endtrans %}</span>{% endif %}</dd>
     {%- if b.last %}

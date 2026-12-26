@@ -16,7 +16,7 @@
   <div class="stage" data-stage>
     <div class="zoom" data-zoom>
     {% if img.error %}
-    <p class="note">{% if viewer.admin %}{% trans error=img.error %}This file could not be decoded: {{ error }}{% endtrans %}{% else %}{% trans %}This photo can't be shown: its file may be damaged.{% endtrans %}{% endif %}</p>
+    <p class="note">{% if viewer.admin %}{% trans error=img.error|kept %}This file could not be decoded: {{ error }}{% endtrans %}{% else %}{% trans %}This photo can't be shown: its file may be damaged.{% endtrans %}{% endif %}</p>
     {% elif is_audio %}
     <img src="/p/{{ img.sha256 }}" alt="{{ said or _('The sound of a recording made %(taken_at)s', taken_at=img.taken_at|date) }}" class="sound-wave">
     <div class="note sound">
@@ -82,7 +82,7 @@
     {%- if put_away %}
     <p class="note put-away"><b>{% trans %}In the Removed folder{% endtrans %}</b>
       <button type="button" data-api="/api/files/{{ put_away[0].id }}/restore" data-reload title="{{ _('Put it back in its folder: %(path)s', path=put_away[0].path) }}">{% trans %}Restore{% endtrans %}</button>
-      <span class="hint">{{ put_away[0].removed_reason }}</span></p>
+      <span class="hint">{{ put_away[0].removed_reason|kept }}</span></p>
     {%- endif %}
 
     {#- What is looked for first, in that order: when and where it was taken, the family's caption, who is in it, what
@@ -94,9 +94,9 @@
           <h2 class="vh">{% trans %}Taken{% endtrans %}</h2>
           <p class="when-date">{% if img.taken_at_source == "user" %}{{ img.date_text|photo_date }}{% else %}{{ img.taken_at|date }}{% endif %}</p>
           {%- if img.taken_at_source == "user" %}
-          <p class="hint">{% trans auto_taken_at=img.auto_taken_at|date(false) %}set by hand · automatic date {{ auto_taken_at }}{% endtrans %}{% if date_source_label[img.auto_taken_at_source] %}, {{ date_source_label[img.auto_taken_at_source] }}{% endif %}</p>
+          <p class="hint">{% trans auto_taken_at=img.auto_taken_at|date(false) %}set by hand · automatic date {{ auto_taken_at }}{% endtrans %}{% if date_source_label[img.auto_taken_at_source] %}, {{ date_source_label[img.auto_taken_at_source]|label }}{% endif %}</p>
           {%- elif date_source_label[img.taken_at_source] %}
-          <p class="hint">{{ date_source_label[img.taken_at_source] }}</p>
+          <p class="hint">{{ date_source_label[img.taken_at_source]|label }}</p>
           {%- endif %}
           {#- where it was taken (places.photo_place; how, and moving it, under Details), else its folders' names #}
           {%- if place and place.label %}
@@ -120,9 +120,9 @@
         </details>
       </div>
       {%- if date_hint %}{# date help for scans (date_hints.py): a suggestion, taken with one tap #}
-      <div class="date-hint"><b>{{ date_hint.label }}</b>
-        {%- if date_hint.text %} <button type="button" class="quiet" data-api="/api/images/{{ img.id }}/date" data-body='{{ {"date": date_hint.text}|tojson }}' data-reload title="{{ _('Date it %(text)s', text=date_hint.text) }}">{% trans %}Use it{% endtrans %}</button>{% endif %}
-        <details><summary>{% trans %}Why?{% endtrans %}</summary><ul>{% for line in date_hint.why %}<li>{{ line }}</li>{% endfor %}</ul></details></div>
+      <div class="date-hint"><b>{{ date_hint.label|kept }}</b>
+        {%- if date_hint.text %} <button type="button" class="quiet" data-api="/api/images/{{ img.id }}/date" data-body='{{ {"date": date_hint.text}|tojson }}' data-reload title="{{ _('Date it %(text)s', text=date_hint.text|photo_date) }}">{% trans %}Use it{% endtrans %}</button>{% endif %}
+        <details><summary>{% trans %}Why?{% endtrans %}</summary><ul>{% for line in date_hint.why %}<li>{{ line|kept }}</li>{% endfor %}</ul></details></div>
       {%- endif %}
       {%- if print_back %}{# the back of the print, scanned with it (photo_backs.py) #}
       <dl class="back-note">
@@ -193,7 +193,7 @@
         <span class="face-who" title="{{ _('Not in your part of the family: only an admin can change this name') }}">{{ f.name }}</span>
         {% else %}
         <span class="face-who"><a href="/person/{{ f.person_id }}">{{ f.name }}</a>
-          {%- if ages.get(f.person_id) %} <span class="age">{{ ages[f.person_id] }}</span>{% endif %}
+          {%- if ages.get(f.person_id) %} <span class="age">{{ ages[f.person_id]|age }}</span>{% endif %}
           {%- if kin.get(f.person_id) %} <span class="hint inline">{{ kin[f.person_id]|kinship }}</span>{% endif %}
           {%- if f.assigned_by == "auto" %} <span class="hint inline">{% trans %}recognized{% endtrans %}</span>{% endif %}</span>
         <span class="face-tools">
@@ -219,7 +219,7 @@
         <span class="face-who">
           {%- if p.outside %}<span title="{{ _('Not in your part of the family') }}">{{ p.name }}</span>
           {%- else %}<a href="/person/{{ p.id }}">{{ p.name }}</a>{% endif %}
-          {%- if ages.get(p.id) %} <span class="age">{{ ages[p.id] }}</span>{% endif %}
+          {%- if ages.get(p.id) %} <span class="age">{{ ages[p.id]|age }}</span>{% endif %}
           {%- if kin.get(p.id) %} <span class="hint inline">{{ kin[p.id]|kinship }}</span>{% endif %}
           <span class="hint inline" title="{{ _("Added by hand: their face wasn't found in this photo") }}">{% trans %}added{% endtrans %}</span></span>
         {%- if not p.outside %}
@@ -356,7 +356,7 @@
       <p class="hint">{% if viewer.admin %}{% trans model=transcript.model %}Transcribed by Whisper ({{ model }}){% endtrans %}{% else %}{% trans %}Written out automatically{% endtrans %}{% endif %}{% trans %}; words can be wrong.
         “fix” puts a line right (empty, it takes the line out); corrections are kept, and search finds them.{% endtrans %}</p>
       {% elif transcript.error %}
-      <p class="hint">{% trans %}Could not be written out{% endtrans %}{% if viewer.admin %} ({{ transcript.error }}){% endif %}.</p>
+      <p class="hint">{% trans %}Could not be written out{% endtrans %}{% if viewer.admin %} ({{ transcript.error|kept }}){% endif %}.</p>
       {% else %}
       <p class="hint">{% trans %}Nothing anyone said could be made out.{% endtrans %}</p>
       {% endif %}
@@ -489,7 +489,7 @@
         <li{% if f.missing %} class="missing"{% endif %}>
           <a class="path" href="/folder/{{ f.folder_id }}" title="{{ network_path(f.path) }}">{{ f.path }}</a>
           {%- if f.removed_at %}
-          <span class="hint">{% trans removed_reason=f.removed_reason %}in the Removed folder ({{ removed_reason }}){% endtrans %}</span>
+          <span class="hint">{% trans removed_reason=f.removed_reason|kept %}in the Removed folder ({{ removed_reason }}){% endtrans %}</span>
           <span class="actions"><button type="button" data-api="/api/files/{{ f.id }}/restore" data-reload>{% trans %}Restore{% endtrans %}</button></span>
           {%- elif f.missing %}
           <span class="hint">{% trans %}no longer in the photo folders, or in a folder that is not watched{% endtrans %}</span>
@@ -530,7 +530,7 @@
       {%- endif %}
       {% if turnable and not is_video and not is_audio and download %}
       <p class="turn">
-        {%- if turn_problem %}<span class="hint">{% trans %}It can't be turned here: {{ turn_problem }}.{% endtrans %}</span>
+        {%- if turn_problem %}<span class="hint">{% trans turn_problem=turn_problem|kept %}It can't be turned here: {{ turn_problem }}.{% endtrans %}</span>
         {%- else %}{% trans count=(present|length) or 1 %}Turn it, in its file too:{% pluralize %}Turn it, in its files too:{% endtrans %}
         <button type="button" class="quiet" data-api="/api/images/{{ img.id }}/turn" data-body='{"degrees": 270}' data-busy="{{ _('Turning…') }}" data-reload title="{{ _('A quarter turn to the left') }}">{% trans %}↺ left{% endtrans %}</button>
         <button type="button" class="quiet" data-api="/api/images/{{ img.id }}/turn" data-body='{"degrees": 90}' data-busy="{{ _('Turning…') }}" data-reload title="{{ _('A quarter turn to the right') }}">{% trans %}right ↻{% endtrans %}</button>
@@ -539,7 +539,7 @@
       {% endif %}
       {% if viewer.admin and xmp and present and not is_video %}
       <p class="write-file">
-        {%- if write_problem %}<span class="hint">{% trans %}The names and caption can't be written into its file here: {{ write_problem }}.{% endtrans %}</span>
+        {%- if write_problem %}<span class="hint">{% trans write_problem=write_problem|kept %}The names and caption can't be written into its file here: {{ write_problem }}.{% endtrans %}</span>
         {%- else %}<button type="button" class="quiet" data-api="/api/images/{{ img.id }}/write-file" data-busy="{{ _('Writing…') }}" data-reload
                 title="{{ _('Programs that read only the photo itself, like phone galleries, then show them too') }}">{% trans count=present|length %}Write the names, caption and place into the file{% pluralize %}Write the names, caption and place into the files{% endtrans %}</button>
         <span class="hint inline">{% trans count=present|length %}changes the photo file: the names on faces, the caption, tags, a date set by hand and a place put on the map, as XMP{% pluralize %}changes the photo files: the names on faces, the caption, tags, a date set by hand and a place put on the map, as XMP{% endtrans %}</span>

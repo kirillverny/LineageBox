@@ -259,7 +259,7 @@ msgstr "соединение прервалось"
 
 #: lineagebox/web/static/app.js:2167
 msgid "Try again"
-msgstr "Повторить"
+msgstr "Попробовать ещё раз"
 
 #: lineagebox/web/static/app.js:2182
 #, python-brace-format

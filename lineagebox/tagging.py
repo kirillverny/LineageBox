@@ -201,9 +201,9 @@ def rename(con: sqlite3.Connection, name: str, to: str, merge: bool = False) -> 
         raise Problem("Type the tag's new name")
     row = con.execute("SELECT id FROM tag WHERE name = ?", (old,)).fetchone()
     if row is None:
-        raise Problem(f"There is no tag “{old}”: it was renamed or merged since. Reload the page.")
+        raise Problem("There is no tag “%(old)s”: it was renamed or merged since. Reload the page.", old=old)
     if new == old:
-        raise Problem(f"“{old}” is its name already")
+        raise Problem("“%(old)s” is its name already", old=old)
     a = row[0]
     ids = [r[0] for r in con.execute("SELECT image_id FROM image_tag WHERE tag_id = ?", (a,))]
     into = con.execute("SELECT id FROM tag WHERE name = ?", (new,)).fetchone()
@@ -243,7 +243,7 @@ def remove_everywhere(con: sqlite3.Connection, name: str) -> list[int]:
     old = tag_name(name)
     row = con.execute("SELECT id FROM tag WHERE name = ?", (old,)).fetchone()
     if row is None:
-        raise Problem(f"There is no tag “{old}”: it was renamed or merged since. Reload the page.")
+        raise Problem("There is no tag “%(old)s”: it was renamed or merged since. Reload the page.", old=old)
     ids = [r[0] for r in con.execute("SELECT image_id FROM image_tag WHERE tag_id = ? AND source != 'not'", (row[0],))]
     con.execute("UPDATE image_tag SET source = 'not' WHERE tag_id = ? AND source != 'not'", (row[0],))
     con.execute("UPDATE tag_alias SET tag_id = NULL WHERE tag_id = ?", (row[0],))  # words merged into it, too

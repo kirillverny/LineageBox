@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from lineagebox import errors
+from lineagebox.i18n import N_, gettext
 from lineagebox.config import Config
 
 CERTS = "certs"          # in the data folder: uploaded certificates
@@ -51,19 +52,20 @@ def check(cert: str | os.PathLike, key: str | os.PathLike) -> Cert:
     if not cert or not key:
         raise Problem("Give both the certificate and its private key.")
     texts = {}
-    for path, what in ((cert, "certificate"), (key, "key")):
+    for path, what in ((cert, N_("certificate")), (key, N_("key"))):
         try:
             texts[what] = Path(path).read_text(encoding="ascii", errors="replace")
         except FileNotFoundError:
-            raise Problem(f"There is no {what} file at {path}.") from None
+            raise Problem("There is no %(what)s file at %(path)s.", what=gettext(what), path=path) from None
         except OSError as e:
-            raise Problem(f"The {what} file {path} cannot be read: {e.strerror or e}.") from None
+            raise Problem("The %(what)s file %(path)s cannot be read: %(why)s.", what=gettext(what), path=path,
+                          why=e.strerror or e) from None
     if "-----BEGIN CERTIFICATE-----" not in texts["certificate"]:
-        raise Problem(f"{cert} is not a PEM certificate: it should start with -----BEGIN CERTIFICATE-----. "
-                      "A .pfx or .p12 file has to be converted first.")
+        raise Problem("%(cert)s is not a PEM certificate: it should start with -----BEGIN CERTIFICATE-----. A .pfx or "
+                      ".p12 file has to be converted first.", cert=cert)
     if "PRIVATE KEY-----" not in texts["key"]:
-        raise Problem(f"{key} is not a PEM private key: it should start with -----BEGIN PRIVATE KEY----- "
-                      "(or RSA PRIVATE KEY, EC PRIVATE KEY).")
+        raise Problem("%(key)s is not a PEM private key: it should start with -----BEGIN PRIVATE KEY----- (or RSA "
+                      "PRIVATE KEY, EC PRIVATE KEY).", key=key)
     if "ENCRYPTED" in texts["key"]:
         raise Problem("The key is protected by a password. Save a copy without one: "
                       "openssl pkey -in key.pem -out key-open.pem")
@@ -74,7 +76,7 @@ def check(cert: str | os.PathLike, key: str | os.PathLike) -> Cert:
             raise Problem("The key does not belong to this certificate.") from None
         if e.reason in (None, "PEM lib"):  # OpenSSL's words for a file that isn't valid PEM inside
             raise Problem("The certificate or key file is damaged: it could not be read as PEM.") from None
-        raise Problem(f"The certificate and key could not be loaded: {e.reason}.") from None
+        raise Problem("The certificate and key could not be loaded: %(why)s.", why=e.reason) from None
     return read(cert, texts["certificate"].count("-----BEGIN CERTIFICATE-----"))
 
 

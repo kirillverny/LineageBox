@@ -42,7 +42,7 @@ Password Manager), which gives it to your other devices too. It works only at {{
   <h3>{% trans %}Add one on this phone or computer{% endtrans %}</h3>
   {%- if problem %}
   <p class="note">{% trans %}Passkeys can't be added just now.{% endtrans %}
-    {%- if viewer.admin %} {{ problem }}{% else %} {% trans %}Ask whoever looks after the photos.{% endtrans %}{% endif %}</p>
+    {%- if viewer.admin %} {{ problem|kept }}{% else %} {% trans %}Ask whoever looks after the photos.{% endtrans %}{% endif %}</p>
   {%- elif not here %}
   <p class="note">{% trans %}Passkeys work only at {{ origin }}: <a href="{{ origin }}/passkeys">open this page there</a> to
     add one.{% endtrans %}</p>

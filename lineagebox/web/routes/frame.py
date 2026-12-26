@@ -47,7 +47,7 @@ def frame_page(request: Request, tour: int | None = None, seconds: int | None = 
         t = tours.tour(c, tour) if tour is not None else None
         if tour is not None and t is None:
             raise HTTPException(404, "No such tour")
-        title, every = (t["name"] if t else "Memories"), frames.seconds_from(seconds)
+        title, every = (t["name"] if t else gettext("Memories")), frames.seconds_from(seconds)
         query = f"?tour={tour}" if t else ""
     return page(request, "photo_frame.html", title=title, seconds=every, base=_base(request),
                 photos_url=f"{_base(request)}/api/photo-frame{query}", refresh=frames.REFRESH)
@@ -73,7 +73,7 @@ def frame_photos(tour: int | None = None, v=Depends(viewer), c=Depends(con), w=D
             chosen = frames.memory_photos(c, today, s.live(c).blurry_below)
         return frames.slideshow(c, chosen[:frames.MOST])
     photos = s.keep(v, ("photo frame", tour, today.isoformat()), frames.PHOTOS_KEPT, work)
-    return {"title": t["name"] if t else "Memories", "refresh": frames.REFRESH, "photos": photos}
+    return {"title": t["name"] if t else gettext("Memories"), "refresh": frames.REFRESH, "photos": photos}
 
 
 # ---- Settings → Photo frames ---------------------------------------------------------------------------------------
