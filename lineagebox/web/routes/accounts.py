@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from lineagebox import accounts, address, catalog, changes, music, passkeys, settings
+from lineagebox.i18n import gettext, ngettext
 from lineagebox.web.common import (ADMIN, MEMBER, SEE_AS, AccountBody, AccountChange, CodeBody, MeBody, RuleBody,
                                    SeeAsBody, delete_cookie, from_app, person_named, recently_signed_in, redirect_uri,
                                    set_cookie, uploads_root)
@@ -101,7 +102,7 @@ def delete_account(account_id: int, c=Depends(con), s: Site = Depends(site)):
 @router.post("/api/accounts/{account_id}/signout", dependencies=[Depends(from_app)])
 def sign_account_out(account_id: int, c=Depends(con)):
     n = accounts.end_sessions(c, account_id)
-    return {"message": f"Signed out of {n} browser{'' if n == 1 else 's'}."}
+    return {"message": ngettext("Signed out of %(n)s browser.", "Signed out of %(n)s browsers.", n) % {"n": n}}
 
 
 @router.get("/settings/codes", response_class=HTMLResponse)
@@ -133,9 +134,9 @@ def check_local_code(account_id: int, body: CodeBody, c=Depends(con)):
     if row is None or not row["local_secret"]:
         raise HTTPException(404)
     if accounts.code_step(row["local_secret"], body.code) is None:
-        return {"message": "That isn't the code for now. Type the one the app shows, before it changes."}
-    return {"message": "That's the one: the app is set up. Keep the key somewhere safe too, in case the phone "
-                       "is lost."}
+        return {"message": gettext("That isn't the code for now. Type the one the app shows, before it changes.")}
+    return {"message": gettext("That's the one: the app is set up. Keep the key somewhere safe too, in case the phone "
+                               "is lost.")}
 
 
 @router.post("/api/accounts/{account_id}/local-code/remove", dependencies=[Depends(from_app)])
@@ -207,7 +208,7 @@ def save_account_settings(body: dict, c=Depends(con), s: Site = Depends(site)):
     if left:
         return {"message": f"Saved. The {left} passkey{'s' if left > 1 else ''} made for {was} won't work on "
                            f"{now_named or 'another address'}: each person makes a new one there."}  # not reloaded
-    return {"message": "Saved.", "reload": True}
+    return {"message": gettext("Saved."), "reload": True}
 
 
 @router.post("/api/see-as", dependencies=[Depends(from_app)])

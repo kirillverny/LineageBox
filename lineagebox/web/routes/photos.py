@@ -4,11 +4,12 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from lineagebox import catalog, changes, cleanup, i18n, orientation, sharing, tagging, wording, writeback
+from lineagebox import catalog, changes, cleanup, dates, i18n, orientation, sharing, tagging, wording, writeback
+from lineagebox.i18n import gettext, ngettext, number
 from lineagebox.web.common import (ADMIN, MEMBER, DateBody, ImageIds, NameBody, Selection, TagBody, TurnBody, added_by,
                                    dates_spec, from_app, image_or_404, images_or_404, moved_answer, name_choices,
-                                   own_files, own_folder, photo_people_spec, photos_text, seen_people, tags_spec,
-                                   within)
+                                   own_files, own_folder, photo_people_spec, photos_text, said_photos, seen_people,
+                                   tags_spec, within)
 from lineagebox.web.deps import con, site, viewer, writer
 from lineagebox.web.routes.cleanup import theirs
 from lineagebox.web.site import Site
@@ -78,7 +79,7 @@ def remove_tag(image_id: int, body: TagBody, v=Depends(viewer), c=Depends(con), 
     with changes.tracking(w, v, "tags", f"Took the tag “{body.tag}” off a photo",
                           tags_spec([image_id], body.tag)) as kept:
         tagging.remove(w, [image_id], body.tag)
-    return {"message": f"“{body.tag}” is off this photo for good.", "undo": kept.id}
+    return {"message": gettext("“%(tag)s” is off this photo for good.") % {"tag": body.tag}, "undo": kept.id}
 
 
 @router.post("/api/images/{image_id}/people", dependencies=[Depends(from_app)])
@@ -109,7 +110,8 @@ def tag_selection(body: Selection, v=Depends(viewer), c=Depends(con), w=Depends(
     with changes.tracking(w, v, "tags", f"Tagged {photos_text(len(body.image_ids))} “{tag}”",
                           tags_spec(body.image_ids, tag)) as kept:
         n = tagging.add(w, body.image_ids, tag)
-    return {"message": f"Tagged {photos_text(n)} “{catalog.tag_name(body.add_tag)}”.", "undo": kept.id}
+    return {"message": gettext("Tagged %(photos)s “%(tag)s”.") % {
+        "photos": said_photos(n), "tag": catalog.tag_name(body.add_tag)}, "undo": kept.id}
 
 
 @router.post("/api/selection/date", dependencies=[Depends(from_app)])
@@ -120,7 +122,9 @@ def date_selection(body: Selection, v=Depends(viewer), c=Depends(con), w=Depends
     with changes.tracking(w, v, "dates", f"Dated {photos_text(len(body.image_ids))} {body.date}",
                           dates_spec(body.image_ids)) as kept:
         n, span = tagging.set_date(w, body.image_ids, body.date)
-    return {"message": f"Dated {photos_text(n)} {span.text}.", "undo": kept.id}
+    return {"message": gettext("Dated %(photos)s %(date)s.") % {"photos": said_photos(n),
+                                                                "date": dates.say_date(span.text)},
+            "undo": kept.id}
 
 
 @router.post("/api/images/{image_id}/date", dependencies=[Depends(from_app)])
@@ -132,7 +136,8 @@ def date_image(image_id: int, body: DateBody, v=Depends(viewer), c=Depends(con),
         n, span = tagging.set_date(w, [image_id], body.date)
     if not n:
         return {}
-    return {"message": f"Dated {span.text}." if span else "Back to its automatic date.", "undo": kept.id}
+    return {"message": gettext("Dated %(date)s.") % {"date": dates.say_date(span.text)} if span else
+            gettext("Back to its automatic date."), "undo": kept.id}
 
 
 @router.post("/api/selection/untag", dependencies=[Depends(from_app)])
@@ -142,7 +147,8 @@ def untag_selection(body: Selection, tag: str = Query(min_length=1, max_length=8
     with changes.tracking(w, v, "tags", f"Took the tag “{tag}” off {photos_text(len(body.image_ids))}",
                           tags_spec(body.image_ids, tag)) as kept:
         tagging.remove(w, body.image_ids, tag)
-    return {"message": f"“{tag}” is off {photos_text(len(body.image_ids))} for good.", "undo": kept.id}
+    return {"message": gettext("“%(tag)s” is off %(photos)s for good.") % {
+        "tag": tag, "photos": said_photos(len(body.image_ids))}, "undo": kept.id}
 
 
 @router.post("/api/selection/person", dependencies=[Depends(from_app)])
@@ -153,8 +159,10 @@ def person_selection(body: Selection, v=Depends(viewer), c=Depends(con), w=Depen
         pid, n = tagging.add_person(w, body.image_ids, body.person, body.person_id,
                                     seen_people(v), added_by(v))
     had = len(body.image_ids) - n
-    return {"message": f"Added {catalog.person(w, pid)['name']} to {photos_text(n)}"
-                       + (f" ({photos_text(had)} already had them)." if had else "."), "undo": kept.id}
+    said = (gettext("Added %(name)s to %(photos)s (%(had)s already had them).") if had else
+            gettext("Added %(name)s to %(photos)s."))
+    return {"message": said % {"name": catalog.person(w, pid)["name"], "photos": said_photos(n),
+                               "had": said_photos(had)}, "undo": kept.id}
 
 
 @router.post("/api/images/remove", dependencies=[Depends(from_app)])
@@ -232,8 +240,8 @@ def restore_batch(batch: int = Query(), c=Depends(con), s: Site = Depends(site))
 @router.post("/api/removed/empty", dependencies=[Depends(from_app)])
 def empty_removed(c=Depends(con), s: Site = Depends(site)):
     result = cleanup.empty_removed(c, s.live(c))
-    n = f"{result.moved:,} file{'' if result.moved == 1 else 's'}"
-    return moved_answer(result) | {"message": f"Deleted {n} for good."}
+    said = ngettext("Deleted %(n)s file for good.", "Deleted %(n)s files for good.", result.moved)
+    return moved_answer(result) | {"message": said % {"n": number(result.moved)}}
 
 
 def _turnable(c, v, image_ids) -> None:

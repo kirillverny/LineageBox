@@ -14,54 +14,61 @@ from datetime import date, datetime, timedelta
 
 from markupsafe import Markup, escape
 
-from lineagebox import comments, dates, errors, events, family, favorites, settings
+from lineagebox import comments, dates, errors, events, family, favorites, i18n, kin_words, settings
 from lineagebox.catalog import NOT_PAPER, VISIBLE
+from lineagebox.i18n import N_, gettext, ngettext
 
 SEASONS = dates.SEASONS
-WHO = {"anyone": "Anyone", "person": "One person", "people": "Several people", "relation": "People by relationship",
-       "line": "One person and their ancestors"}
-WHEN = {"any": "Any time", "year": "One year", "season": "One season", "birthday": "Around the person's birthday",
-        "anniversary": "Around their wedding anniversary", "events": "Around their life events",
-        "range": "Between two dates"}
+SEASON_NAMES = (N_("Winter"), N_("Spring"), N_("Summer"), N_("Fall"))  # as the pages show them, capitalized
+WHO = {"anyone": N_("Anyone"), "person": N_("One person"), "people": N_("Several people"),
+       "relation": N_("People by relationship"), "line": N_("One person and their ancestors")}
+WHEN = {"any": N_("Any time"), "year": N_("One year"), "season": N_("One season"),
+        "birthday": N_("Around the person's birthday"), "anniversary": N_("Around their wedding anniversary"),
+        "events": N_("Around their life events"), "range": N_("Between two dates")}
 AROUND = ("birthday", "anniversary", "events")  # dates of one person's: photos with a camera date near them
 # a date to the day: not a file's time, nor a year read from a folder's name, nor a date given by hand as a span
 PRECISE = ("i.taken_at_source NOT IN ('mtime', 'folder') "
            "AND (i.taken_at_source != 'user' OR i.date_from = i.date_to)")
-PICK = {"all": "Every photo", "per_year": "A few per year", "per_month": "A few per month",
-        "spread": "A set number, spread over the time"}
-MEDIA = {"photos": "Photos", "videos": "Videos", "both": "Photos and videos"}
+PICK = {"all": N_("Every photo"), "per_year": N_("A few per year"), "per_month": N_("A few per month"),
+        "spread": N_("A set number, spread over the time")}
+MEDIA = {"photos": N_("Photos"), "videos": N_("Videos"), "both": N_("Photos and videos")}
 GROUP_NAMES = {"family": "Family", "inlaw": "In-laws", "step": "Step-family", "former": "Former family",
-               "relative": "Relatives", "extended": "Extended family", "sibling": "Siblings", "child": "Children",
-               "parent": "Parents", "grandchild": "Grandchildren", "grandparent": "Grandparents", "cousin": "Cousins"}
+               "relative": "Relatives", "extended": "Extended family", "sibling": "Siblings",
+               "child": "Children", "parent": "Parents", "grandchild": "Grandchildren",
+               "grandparent": "Grandparents", "cousin": "Cousins"}
 
 
 def fill_ins(title: str) -> Markup:
     """A kind of tour's title for people choosing one (the Tours page): "{person}'s birthdays" as "person's birthdays"
     with the words the wizard asks for in italics, not in braces."""
-    return Markup(re.sub(r"\{(\w+)\}", lambda m: f"<i>{'dates' if m[1] == 'range' else m[1]}</i>", str(escape(title))))
+    words = {"person": gettext("person"), "people": gettext("people"), "relation": gettext("relation"),
+             "season": gettext("season"), "year": gettext("year"), "range": gettext("dates")}
+    return Markup(re.sub(r"\{(\w+)\}", lambda m: f"<i>{escape(words.get(m[1], m[1]))}</i>", str(escape(title))))
 
 
 DEFAULT_TYPES = [
-    {"name": "Birthdays", "title": "{person}'s birthdays", "who": {"mode": "person"},
+    {"name": N_("Birthdays"), "title": N_("{person}'s birthdays"), "who": {"mode": "person"},
      "when": {"mode": "birthday", "days": 21}, "words": "birthday cake candles", "pick": {"mode": "all", "max": 300}},
-    {"name": "A season", "title": "{season} {year}", "when": {"mode": "season"}, "pick": {"mode": "spread", "max": 40}},
-    {"name": "Throughout the years", "title": "{person} through the years", "who": {"mode": "person"},
+    {"name": N_("A season"), "title": N_("{season} {year}"), "when": {"mode": "season"},
+     "pick": {"mode": "spread", "max": 40}},
+    {"name": N_("Throughout the years"), "title": N_("{person} through the years"), "who": {"mode": "person"},
      "pick": {"mode": "per_year", "count": 2}},
-    {"name": "Relatives in a year", "title": "{relation} {year}",
+    {"name": N_("Relatives in a year"), "title": N_("{relation} {year}"),
      "who": {"mode": "relation", "with_children": True}, "when": {"mode": "year"},
      "pick": {"mode": "spread", "max": 60}},
-    {"name": "Together", "title": "{people} together", "who": {"mode": "people", "together": True},
+    {"name": N_("Together"), "title": N_("{people} together"), "who": {"mode": "people", "together": True},
      "pick": {"mode": "spread", "max": 100}},
-    {"name": "Year in review", "title": "{year} in review", "when": {"mode": "year"},
+    {"name": N_("Year in review"), "title": N_("{year} in review"), "when": {"mode": "year"},
      "pick": {"mode": "per_month", "count": 4}},
 ]
 # added later, once, for catalogs made before them (see types)
 EVENT_TYPES = [
-    {"name": "Anniversaries", "title": "{person}'s anniversaries", "who": {"mode": "person", "with_partners": True},
-     "when": {"mode": "anniversary", "days": 14}, "pick": {"mode": "all", "max": 300}},
-    {"name": "Life events", "title": "{person}'s life events", "who": {"mode": "person"},
+    {"name": N_("Anniversaries"), "title": N_("{person}'s anniversaries"),
+     "who": {"mode": "person", "with_partners": True}, "when": {"mode": "anniversary", "days": 14},
+     "pick": {"mode": "all", "max": 300}},
+    {"name": N_("Life events"), "title": N_("{person}'s life events"), "who": {"mode": "person"},
      "when": {"mode": "events", "days": 7}, "pick": {"mode": "spread", "max": 120}},
-    {"name": "Family line", "title": "{person}'s family line", "who": {"mode": "line"},
+    {"name": N_("Family line"), "title": N_("{person}'s family line"), "who": {"mode": "line"},
      "pick": {"mode": "per_year", "count": 2}},
 ]
 
@@ -178,9 +185,10 @@ def answer(type_spec: dict, answers: dict) -> dict:
     spec = clean(spec)
     missing = questions(spec)
     if missing:
-        raise Problem({"person": "Pick a person.", "people": "Pick at least two people.",
-                       "relation": "Pick a relationship.", "season": "Pick a season.", "year": "Pick a year.",
-                       "range": "Give both dates."}[missing[0]])
+        said = {"person": N_("Pick a person."), "people": N_("Pick at least two people."),
+                "relation": N_("Pick a relationship."), "season": N_("Pick a season."), "year": N_("Pick a year."),
+                "range": N_("Give both dates.")}
+        raise Problem(said[missing[0]])
     return spec
 
 
@@ -191,13 +199,13 @@ def title(con: sqlite3.Connection, spec: dict) -> str:
     people = [names.get(p, "?") for p in ids]
     values = {
         "person": people[0] if people else "",
-        "people": people[0] if len(people) == 1 else ", ".join(people[:-1]) + " and " + people[-1] if people else "",
+        "people": i18n.joined(people),
         "relation": relation_name(con, spec["who"]["relation"]) if spec["who"]["relation"] else "",
         "year": str(spec["when"]["year"] or ""),
-        "season": spec["when"]["season"].capitalize(),
+        "season": i18n.label(spec["when"]["season"].capitalize()),
     }
-    text = re.sub(r"\{(\w+)\}", lambda m: values.get(m[1], m[0]), spec["title"] or "Photo tour")
-    return " ".join(text.split()) or "Photo tour"
+    text = re.sub(r"\{(\w+)\}", lambda m: values.get(m[1], m[0]), i18n.label(spec["title"]) or gettext("Photo tour"))
+    return " ".join(text.split()) or gettext("Photo tour")
 
 
 def season_dates(season: str, year: int, south: bool = False) -> tuple[date, date]:
@@ -242,7 +250,7 @@ def relation_choices(con: sqlite3.Connection) -> list[tuple[str, str, int]]:
 
 
 def relation_name(con: sqlite3.Connection, key: str) -> str:
-    return next((name for k, name, _ in relation_choices(con) if k == key), key.capitalize())
+    return kin_words.say(next((name for k, name, _ in relation_choices(con) if k == key), key.capitalize()))
 
 
 def target_people(con: sqlite3.Connection, spec: dict, g: family.Graph | None = None,
@@ -483,14 +491,15 @@ def when_words(row) -> str:
     if not row["taken_at"]:
         return ""
     if row["taken_at_source"] == "user" and row["date_text"] and row["date_from"] != row["date_to"]:
-        return row["date_text"][:1].upper() + row["date_text"][1:]
+        said = dates.say_date(row["date_text"])
+        return said[:1].upper() + said[1:]
     taken = datetime.fromisoformat(row["taken_at"])
     if row["taken_at_source"] == "folder" and (taken.hour, taken.minute, taken.second) == (0, 0, 0):
         if (taken.month, taken.day) == (1, 1):  # folders.date_from_folders: the first of January for a year alone
             return str(taken.year)
         if taken.day == 1:
-            return f"{taken:%B} {taken.year}"
-    return f"{taken:%B} {taken.day}, {taken.year}"
+            return i18n.month_year(row["taken_at"], heading=True)
+    return i18n.long_date(taken)
 
 
 def span_words(taken) -> str:
@@ -501,7 +510,9 @@ def span_words(taken) -> str:
         return ""
     a, b = date.fromisoformat(days[0]), date.fromisoformat(days[-1])
     if a == b:
-        return f"{a:%B} {a.day}, {a.year}"
+        return i18n.long_date(a)
+    if i18n.language() != i18n.ENGLISH:
+        return i18n.days(a, b)
     if (a.year, a.month) == (b.year, b.month):
         return f"{a:%B} {a.day} to {b.day}, {a.year}"
     if (b - a).days <= 62:
@@ -516,8 +527,10 @@ def title_card(name: str, chosen: list[dict], about: str = "") -> dict:
     """The slideshow's first slide: its name, the time its photos span, a few words about it (an album's), and how
     many photos and videos it has."""
     videos = sum(p["media"] == "video" for p in chosen)
-    parts = [(len(chosen) - videos, "photo"), (videos, "video")]
-    count = " and ".join(f"{n:,} {word}{'' if n == 1 else 's'}" for n, word in parts if n)
+    photos = len(chosen) - videos
+    parts = [(photos, ngettext("%(n)s photo", "%(n)s photos", photos)),
+             (videos, ngettext("%(n)s video", "%(n)s videos", videos))]
+    count = i18n.joined([said % {"n": i18n.number(n)} for n, said in parts if n])
     return {"title": name, "span": span_words(p["taken"] for p in chosen), "about": about, "count": count}
 
 
@@ -667,24 +680,28 @@ def describe(con: sqlite3.Connection, spec: dict) -> list[str]:
     names = {r[0]: r[1] for r in con.execute("SELECT id, name FROM person")}
     out = []
     if who["mode"] in ("person", "people") and who["person_ids"]:
-        people = ", ".join(names.get(p, "?") for p in who["person_ids"])
-        out.append(("Photos with all of " if who["together"] and len(who["person_ids"]) > 1 else "Photos of ") + people)
+        people = {"people": ", ".join(names.get(p, "?") for p in who["person_ids"])}
+        out.append((gettext("Photos with all of %(people)s") if who["together"] and len(who["person_ids"]) > 1 else
+                    gettext("Photos of %(people)s")) % people)
     elif who["mode"] == "relation" and who["relation"]:
-        extra = " and ".join(w for w, on in (("partners", who["with_partners"]), ("children", who["with_children"]))
-                             if on)
-        out.append(f"{relation_name(con, who['relation'])}" + (f", with their {extra}" if extra else ""))
+        extra = i18n.joined([w for w, on in ((gettext("partners"), who["with_partners"]),
+                                             (gettext("children"), who["with_children"])) if on])
+        name = relation_name(con, who["relation"])
+        out.append(gettext("%(name)s, with their %(extra)s") % {"name": name, "extra": extra} if extra else name)
     if span := date_range(spec, dates.south(con)):
-        out.append(f"{span[0]:%b} {span[0].day}, {span[0].year} to {(span[1] - timedelta(days=1)):%b} "
-                   f"{(span[1] - timedelta(days=1)).day}, {(span[1] - timedelta(days=1)).year}")
+        out.append(i18n.days(span[0], span[1] - timedelta(days=1)))
+    days = {"n": when["days"]}
     if when["mode"] == "birthday":
-        out.append(f"within {when['days']} days of their birthday (when their birth date is set)")
+        out.append(gettext("within %(n)s days of their birthday (when their birth date is set)") % days)
     if when["mode"] == "anniversary":
-        out.append(f"within {when['days']} days of their wedding anniversary (their marriage's date, on Life events)")
+        out.append(gettext("within %(n)s days of their wedding anniversary (their marriage's date, on Life events)")
+                   % days)
     if when["mode"] == "events":
-        out.append(f"within {when['days']} days of their dated life events")
+        out.append(gettext("within %(n)s days of their dated life events") % days)
     if spec["words"]:
-        out.append("about: " + ", ".join(word_list(spec["words"])))
-    out.append({"all": f"every photo (at most {pick['max']})", "per_year": f"the best {pick['count']} a year",
-                "per_month": f"the best {pick['count']} a month",
-                "spread": f"{pick['max']} spread over the time"}[pick["mode"]])
+        out.append(gettext("about: %(words)s") % {"words": ", ".join(word_list(spec["words"]))})
+    out.append({"all": gettext("every photo (at most %(n)s)"), "per_year": gettext("the best %(n)s a year"),
+                "per_month": gettext("the best %(n)s a month"),
+                "spread": gettext("%(n)s spread over the time")}[pick["mode"]]
+               % {"n": pick["count"] if pick["mode"].startswith("per_") else pick["max"]})
     return out

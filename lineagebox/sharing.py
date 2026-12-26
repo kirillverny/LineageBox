@@ -23,10 +23,11 @@ from datetime import datetime
 
 from lineagebox import access, outbox
 from lineagebox.catalog import under
+from lineagebox.i18n import N_, gettext
 
 KINDS = ("folder", "image", "tour", "album")
-EVERYONE = "everyone with an account"
-OUTSIDE = "someone outside your part of the family"  # an account, to a member who does not see its person
+EVERYONE = N_("everyone with an account")
+OUTSIDE = N_("someone outside your part of the family")  # an account, to a member who does not see its person
 
 
 def share(con: sqlite3.Connection, account_id: int, kind: str, item_id: int, with_id: int | None) -> None:
@@ -90,7 +91,8 @@ def with_me(con: sqlite3.Connection, viewer: access.Viewer) -> list[dict]:
     for r in reversed(access.active_shares(con, viewer.account_id, partners=bool(viewer.partners))):
         kind = next(k for k in KINDS if r[f"{k}_id"] is not None)
         out.append({"id": r["id"], "kind": kind, "item_id": r[f"{kind}_id"], "by_id": r["account_id"],
-                    "by_name": names.get(r["account_id"]) or ("an admin" if r["by_role"] == "admin" else OUTSIDE),
+                    "by_name": names.get(r["account_id"]) or (
+                        gettext("an admin") if r["by_role"] == "admin" else gettext(OUTSIDE)),
                     "by_uploads": r["by_uploads"], "with_everyone": r["with_id"] is None,
                     "automatic": access.automatic(r), "created_at": r["created_at"]})
     return out
@@ -131,7 +133,7 @@ def who(viewer: access.Viewer, person_id: int | None, name: str | None, email: s
     while the person is in their part of the family."""
     if viewer.admin:
         return f"{name} ({email})" if name else email or "?"
-    return name if name and viewer.sees_person(person_id) else OUTSIDE
+    return name if name and viewer.sees_person(person_id) else gettext(OUTSIDE)
 
 
 def recipients(con: sqlite3.Connection, viewer: access.Viewer) -> list[dict]:

@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from lineagebox import music, uploads
+from lineagebox.i18n import gettext
 from lineagebox.web.common import MEMBER, PRIVATE, from_app
 from lineagebox.web.deps import page, site, viewer
 from lineagebox.web.site import Site
@@ -56,19 +57,21 @@ async def add_track(request: Request, name: str = Query(min_length=1, max_length
     most = music.MOST_MB * 2**20
     size = int(request.headers.get("content-length") or 0)
     if size > most:
-        raise HTTPException(413, f"A track can be up to {music.MOST_MB} MB.")
+        raise HTTPException(413, gettext("A track can be up to %(n)s MB.") % {"n": music.MOST_MB})
     if "." + name.rpartition(".")[2].lower() not in music.KINDS:
-        raise music.Problem(f"{name}: only {', '.join(sorted(music.KINDS))} files play in browsers.")
+        raise music.Problem("%(file)s: only %(kinds)s files play in browsers.", file=name,
+                            kinds=", ".join(sorted(music.KINDS)))
     into = music.folder(s.cfg)
     into.mkdir(parents=True, exist_ok=True)
     part = into / f".{secrets.token_hex(8)}{'.' + name.rpartition('.')[2].lower()}"
     try:
         await uploads.receive(request.stream(), part, most, size)
     except uploads.TooBig:
-        raise HTTPException(413, f"A track can be up to {music.MOST_MB} MB.") from None
+        raise HTTPException(413, gettext("A track can be up to %(n)s MB.") % {"n": music.MOST_MB}) from None
     found = await run_in_threadpool(keep_track, s, v.account_id, name, part)
-    return {"message": f"{found['name']} is there already." if found["already"]
-            else f"Added {found['name']}: it plays behind your slideshows now.", "reload": True}
+    said = (gettext("%(name)s is there already.") if found["already"] else
+            gettext("Added %(name)s: it plays behind your slideshows now."))
+    return {"message": said % {"name": found["name"]}, "reload": True}
 
 
 def keep_track(s: Site, account_id: int | None, name: str, part) -> dict:
@@ -120,4 +123,4 @@ def remove_track(track_id: int, v=Depends(viewer), s: Site = Depends(site)):
     with s.own_con() as c:
         row = _theirs(c, v, track_id)
         music.remove(c, s.cfg, track_id)
-    return {"message": f"{row['name']} was taken away.", "reload": True}
+    return {"message": gettext("%(name)s was taken away.") % {"name": row["name"]}, "reload": True}

@@ -16,6 +16,7 @@ from datetime import date, timedelta
 
 from lineagebox import documents, events
 from lineagebox.catalog import VISIBLE
+from lineagebox.i18n import gettext
 
 PER_LOAD = 240  # photos shown when a group is opened; the rest load with Show more
 
@@ -122,11 +123,11 @@ def _range(key: str, birth: str | None, death: str | None) -> tuple[str | None, 
 def _label(key: str, birth: str | None) -> tuple[str, str]:
     kind, _, n = key.partition(":")
     if kind == "before":
-        return "Before they were born", ""
+        return gettext("Before they were born"), ""
     if kind == "after":
-        return "After they died", ""
+        return gettext("After they died"), ""
     if kind == "undated":
-        return "Date not known", ""
+        return gettext("Date not known"), ""
     if kind == "year":
         return n, ""
     n = int(n)
@@ -134,8 +135,8 @@ def _label(key: str, birth: str | None) -> tuple[str, str]:
     last = _start(birth, n + 1) - timedelta(days=1)
     when = str(first.year) if first.year == last.year else f"{first.year}–{str(last.year)[-2:]}"
     if len(birth) == 4:
-        return (f"About {n}" if n else "Born"), str(first.year)
-    return (f"Age {n}" if n else "First year"), when
+        return (gettext("About %(age)s") % {"age": n} if n else gettext("Born")), str(first.year)
+    return (gettext("Age %(age)s") % {"age": n} if n else gettext("First year")), when
 
 
 def life(con: sqlite3.Connection, pid: int) -> Life:
@@ -166,7 +167,7 @@ def life(con: sqlite3.Connection, pid: int) -> Life:
         label, when = _label(k, birth)
         periods.append(Period(k, label, when, counts.get(k, 0), by_key.get(k, [])))
     if undated:
-        periods.append(Period("undated", "Date not known", "", undated))
+        periods.append(Period("undated", gettext("Date not known"), "", undated))
     return Life(birth, death, periods, loose, born, died)
 
 
@@ -178,7 +179,8 @@ def by_decade(periods: list[Period]) -> list[tuple[str, list[Period]]]:
     for p in periods:
         kind, _, n = p.key.partition(":")
         tens = int(n) // 10 * 10 if kind in ("age", "year") else None
-        name = f"Ages {tens}–{tens + 9}" if kind == "age" else f"{tens}s" if kind == "year" else ""
+        name = (gettext("Ages %(ages)s") % {"ages": f"{tens}–{tens + 9}"} if kind == "age" else
+                gettext("%(year)ss") % {"year": tens} if kind == "year" else "")
         if name and out and out[-1][0] == name:
             out[-1][1].append(p)
         else:

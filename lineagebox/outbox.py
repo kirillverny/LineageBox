@@ -24,6 +24,7 @@ from datetime import date, datetime, timedelta
 
 from lineagebox import clock, settings
 from lineagebox.catalog import VISIBLE
+from lineagebox.i18n import gettext, joined, ngettext, number, size
 
 KEEP_DAYS = 90  # events older than this are deleted
 LOOKED_AT = 400  # events looked at for one viewer, newest first: their list shows those they may see of these
@@ -316,10 +317,6 @@ def event_for(con: sqlite3.Connection, v, event_id: int) -> dict | None:
     return item
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n:,} {word}{'' if n == 1 else 's'}"
-
-
 class _Checks:
     """Whether the viewer may see each event now, and what it says to them. Looks things up once for all events."""
 
@@ -335,17 +332,18 @@ class _Checks:
                    LEFT JOIN main.person p ON p.id = a.person_id""")}
         return self._names
 
-    def who(self, account_id: int | None, nobody: str = "Someone in the family") -> str:
+    def who(self, account_id: int | None, nobody: str | None = None) -> str:
         """Who did it, as the viewer may be told: an admin sees names and emails, a member names of people in their
         part of the family (sharing.who)."""
         from lineagebox import sharing
+        nobody = nobody or gettext("Someone in the family")
         if account_id is None or account_id not in self.names():
             return nobody
         person, name, email = self.names()[account_id]
         if self.v.admin:
             return name or email or nobody
         said = sharing.who(self.v, person, name, email)
-        return nobody if said.startswith("someone outside") else said
+        return nobody if said == gettext(sharing.OUTSIDE) else said
 
     def shares(self) -> set[int]:
         """The shares that still hold for a member (access.active_shares); an admin: every share there is."""
@@ -394,20 +392,27 @@ class _Checks:
                                 WHERE s.id = ?""", (r["share_id"],)).fetchone()
         if s is None:
             return None
-        whom = "with you" if s["with_id"] is not None else "with everyone in the family"
-        by = self.who(s["account_id"])
+        by, you = {"by": self.who(s["account_id"])}, s["with_id"] is not None
         pictures = []
         if s["image_id"] is not None:
             if not (pictures := self.pictures([s["image_id"]])):
                 return None
-            what, href = "a photo", f"/image/{s['image_id']}"
+            text = (gettext("%(by)s shared a photo with you") if you else
+                    gettext("%(by)s shared a photo with everyone in the family"))
+            href = f"/image/{s['image_id']}"
         elif s["tour_id"] is not None:
-            what, href = f"the tour “{s['tour_name']}”", f"/tour/{s['tour_id']}"
+            by["name"], href = s["tour_name"], f"/tour/{s['tour_id']}"
+            text = (gettext("%(by)s shared the tour “%(name)s” with you") if you else
+                    gettext("%(by)s shared the tour “%(name)s” with everyone in the family"))
         elif s["folder_id"] is not None:
-            what, href = (f"the folder “{s['folder_name']}”" if s["folder_name"] else "a folder"), "/folders"
+            by["name"], href = s["folder_name"] or gettext("All folders"), "/folders"
+            text = (gettext("%(by)s shared the folder “%(name)s” with you") if you else
+                    gettext("%(by)s shared the folder “%(name)s” with everyone in the family"))
         else:  # an album, or whatever else can be shared by then
-            what, href = "an album", "/folders"
-        return {"text": f"{by} shared {what} {whom}", "href": href, "photos": pictures, "faces": []}
+            href = "/folders"
+            text = (gettext("%(by)s shared an album with you") if you else
+                    gettext("%(by)s shared an album with everyone in the family"))
+        return {"text": text % by, "href": href, "photos": pictures, "faces": []}
 
     def who_is_this(self, r) -> dict | None:
         if not self.v.sees_image(r["image_id"]):
@@ -420,9 +425,9 @@ class _Checks:
                                      (r["face_id"], self.v.account_id or 0)).fetchone()
         if open_face is None or not self.pictures([r["image_id"]]):
             return None  # named since, or they said they don't know
-        asker = self.who(r["by_account"], "Someone")
-        return {"text": f"{asker} asked who this is. Do you know?", "href": f"/image/{r['image_id']}", "photos": [],
-                "faces": [r["face_id"]]}
+        asker = self.who(r["by_account"], gettext("Someone"))
+        return {"text": gettext("%(name)s asked who this is. Do you know?") % {"name": asker},
+                "href": f"/image/{r['image_id']}", "photos": [], "faces": [r["face_id"]]}
 
     def new_photos(self, r, data) -> dict | None:
         ids = list(data.get("ids") or [])
@@ -438,10 +443,13 @@ class _Checks:
         if not pictures:
             return None
         n, videos = len(pictures), sum(p["media"] == "video" for p in pictures)
-        what = (_plural(n, "new video") if videos == n else
-                f"{_plural(n - videos, 'new photo')} and {_plural(videos, 'video')}" if videos else
-                _plural(n, "new photo"))
-        text = f"{what} of your family" if self.v.limited else what
+        photos = n - videos
+        parts = [(photos, ngettext("%(n)s new photo", "%(n)s new photos", photos)),
+                 (videos, ngettext("%(n)s new video", "%(n)s new videos", videos) if videos == n else
+                  ngettext("%(n)s video", "%(n)s videos", videos))]
+        text = joined([said % {"n": number(k)} for k, said in parts if k])
+        if self.v.limited:
+            text = gettext("%(what)s of your family") % {"what": text}
         return {"text": text, "href": f"/news/{r['id']}", "photos": pictures[:SHOWN], "more": max(0, n - SHOWN),
                 "faces": [], "ids": [p["id"] for p in pictures]}
 
@@ -457,10 +465,10 @@ class _Checks:
         if not pictures:
             return None
         n = len(pictures)
-        what = "a new document" if n == 1 else f"{n:,} new documents"
-        text = f"{what} of your family's history" if self.v.limited else f"{what} in Historical"
+        text = (ngettext("A new document of your family's history", "%(n)s new documents of your family's history", n)
+                if self.v.limited else ngettext("A new document in Historical", "%(n)s new documents in Historical", n))
         href = f"/historical/{pictures[0]['id']}" if n == 1 else "/historical?sort=added"
-        return {"text": text[0].upper() + text[1:], "href": href, "photos": pictures[:SHOWN],
+        return {"text": text % {"n": number(n)}, "href": href, "photos": pictures[:SHOWN],
                 "more": max(0, n - SHOWN), "faces": []}
 
     def comment(self, r, data) -> dict | None:
@@ -472,31 +480,38 @@ class _Checks:
         if row is None or not (pictures := self.pictures([r["image_id"]])):
             return None
         words = row["text"] if len(row["text"]) <= 140 else row["text"][:139].rstrip() + "…"
-        on = {"uploaded": "your photo", "in": "a photo you're in"}.get(data.get("why"), "a photo you wrote on")
-        return {"text": f"{self.who(r['by_account'])} wrote on {on}: “{words}”", "href": f"/image/{r['image_id']}",
+        text = {"uploaded": gettext("%(name)s wrote on your photo: “%(words)s”"),
+                "in": gettext("%(name)s wrote on a photo you're in: “%(words)s”")}.get(
+                    data.get("why"), gettext("%(name)s wrote on a photo you wrote on: “%(words)s”"))
+        return {"text": text % {"name": self.who(r["by_account"]), "words": words}, "href": f"/image/{r['image_id']}",
                 "photos": pictures, "faces": []}
 
 
 def alert(kind: str, data: dict) -> dict:
     """An admin's alert in words, and where to see about it."""
-    from lineagebox.storage import fmt_size
     if kind == "damaged":
         n = data.get("files", 0)
-        text = f"{_plural(n, 'file')} found damaged on the photo disk: a copy from a backup may be needed"
+        text = ngettext("%(n)s file found damaged on the photo disk: a copy from a backup may be needed",
+                        "%(n)s files found damaged on the photo disk: a copy from a backup may be needed",
+                        n) % {"n": number(n)}
         return {"text": text, "href": "/cleanup/damaged", "photos": [], "faces": []}
     if kind == "disk_low":
-        return {"text": f"A disk is nearly full: {fmt_size(data.get('free'))} left of {fmt_size(data.get('total'))} on "
-                        f"the one with {data.get('where') or 'the photos'}", "href": "/status#storage",
-                "photos": [], "faces": []}
+        text = gettext("A disk is nearly full: %(free)s left of %(total)s on the one with %(where)s") % {
+            "free": size(data.get("free")), "total": size(data.get("total")),
+            "where": data.get("where") or gettext("the photos")}
+        return {"text": text, "href": "/status#storage", "photos": [], "faces": []}
     if kind == "update":
-        return {"text": f"LineageBox {data.get('version', '')} is out", "href": "/status#updates", "photos": [],
-                "faces": []}
+        return {"text": gettext("LineageBox %(version)s is out") % {"version": data.get("version", "")},
+                "href": "/status#updates", "photos": [], "faces": []}
     if kind == "private":
         n, named = data.get("photos", 0), data.get("named", 0)
-        text = (f"{_plural(n, 'photo')} {'looks' if n == 1 else 'look'} like private papers (identity cards, tax forms, "
-                f"health records) and {'is' if n == 1 else 'are'}n't hidden from family members"
-                + (f"; {named:,} with someone named in {'it' if n == 1 else 'them'}" if named else "")
-                + ": Cleanup → Private papers")
+        text = ngettext("%(n)s photo looks like private papers (identity cards, tax forms, health records) and isn't "
+                        "hidden from family members", "%(n)s photos look like private papers (identity cards, tax "
+                        "forms, health records) and aren't hidden from family members", n) % {"n": number(n)}
+        if named:
+            text += ngettext("; %(n)s with someone named in it", "; %(n)s with someone named in them",
+                             n) % {"n": number(named)}
+        text += gettext(": Cleanup → Private papers")
         return {"text": text, "href": "/cleanup/private", "photos": [], "faces": []}
     return {"text": f"{data.get('service', 'A service')}: {data.get('message', '')}", "href": "/status",
             "photos": [], "faces": []}

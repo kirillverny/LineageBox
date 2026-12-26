@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from lineagebox import changes, folders
+from lineagebox.i18n import gettext, ngettext, number
 from lineagebox.web.common import ADMIN, from_app
 from lineagebox.web.deps import con, viewer
 
@@ -30,8 +31,8 @@ def _folder(c, folder_id: int):
 
 def _done(n: int) -> str:
     if n > folders.REINDEX_AT_ONCE:
-        return f"Saved. Search finds its {n:,} photos by it after the worker's next pass."
-    return f"Saved for its {n:,} photo{'' if n == 1 else 's'}."
+        return gettext("Saved. Search finds its %(n)s photos by it after the worker's next pass.") % {"n": number(n)}
+    return ngettext("Saved for its %(n)s photo.", "Saved for its %(n)s photos.", n) % {"n": number(n)}
 
 
 @router.post("/api/folders/{folder_id}/meaning", dependencies=[Depends(from_app)])
@@ -51,4 +52,5 @@ def read_meaning_again(folder_id: int, v=Depends(viewer), c=Depends(con)):
                           lambda new: [("folder", "id = ?", (folder_id,))]) as kept:
         folders.read_again(c, folder_id)
     folders.reflow(c, folder_id)
-    return {"message": "The AI reads its name again on the worker's next pass.", "undo": kept.id, "reload": True}
+    return {"message": gettext("The AI reads its name again on the worker's next pass."), "undo": kept.id,
+            "reload": True}

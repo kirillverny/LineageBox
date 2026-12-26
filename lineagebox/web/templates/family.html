@@ -35,7 +35,7 @@
     {%- if mark %}<span class="climb-mark" aria-hidden="true">{{ mark }}</span>{% endif %}
     {%- if covers.get(pid) %}<img src="/face/{{ covers[pid] }}" alt="" loading="lazy">{% else %}<span class="ph">{{ g.name(pid)[:1] }}</span>{% endif %}
     <span class="name">{{ g.name(pid) }}</span>
-    {%- if pid == ego %}<span class="kin">{% trans %}you{% endtrans %}</span>{% elif kin.get(pid) %}<span class="kin">{{ kin[pid].label }}</span>{% endif %}
+    {%- if pid == ego %}<span class="kin">{% trans %}you{% endtrans %}</span>{% elif kin.get(pid) %}<span class="kin">{{ kin[pid].label|kinship }}</span>{% endif %}
   </a>
   {%- if pid != view.center %}<a class="fcard-open" href="/person/{{ pid }}" title="{{ _("Open %(name)s's page", name=g.name(pid)) }}" aria-label="{{ _("Open %(name)s's page", name=g.name(pid)) }}">↗</a>{% endif %}
   </span>
@@ -51,7 +51,7 @@
   {%- if view.path|length > 1 %}
   <nav class="hint-path" aria-label="{{ _('The way here from you') }}">
     {%- for pid in view.path %}<a href="/family?center={{ pid }}#view"{% if pid == view.center %} aria-current="true"{% endif %}>{{ _("You") if pid == ego else g.name(pid) }}</a>
-    {%- if kin.get(pid) and pid != ego %} <small>{{ kin[pid].label }}</small>{% endif %}{% if not loop.last %}<span class="sep">›</span>{% endif %}{% endfor %}
+    {%- if kin.get(pid) and pid != ego %} <small>{{ kin[pid].label|kinship }}</small>{% endif %}{% if not loop.last %}<span class="sep">›</span>{% endif %}{% endfor %}
   </nav>
   {%- endif %}
   {%- if view.above %}
@@ -105,7 +105,7 @@
 <details class="info-panel">
 <summary><h2>{% trans %}Everyone, by relationship{% endtrans %}</h2> <span class="hint inline">{% trans groups=groups|map(attribute=1)|map("length")|sum %}{{ groups }} people{% endtrans %}</span></summary>
 <p class="hint">{% trans %}Point at a group to see who is in it, or click it to keep it open.{% endtrans %}</p>
-{% for name, ids in groups %}{{ glance(name|capitalize, ids, former=name == "former family") }}{% endfor %}
+{% for name, ids in groups %}{{ glance(name|capitalize|kinship, ids, former=name == "former family") }}{% endfor %}
 </details>
 {% endif %}
 

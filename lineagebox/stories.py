@@ -20,6 +20,7 @@ from pathlib import Path
 from lineagebox import clock, errors, tools, video
 from lineagebox.comments import may_change  # noqa: F401 (whoever recorded a story, or an admin: as a comment)
 from lineagebox.config import Config
+from lineagebox.i18n import number
 
 MOST_BYTES = 60 * 2**20  # an hour of a phone's voice memo; 30 minutes recorded in the browser is about 8 MB
 MOST_SECONDS = 30 * 60   # a story, not a tape: a longer recording goes in a photo folder (it is cataloged there)
@@ -66,7 +67,7 @@ def kind_of(head: bytes) -> str | None:
 def _title(text: str | None) -> str | None:
     text = " ".join((text or "").split())
     if len(text) > TITLE_MOST:
-        raise Problem(f"Keep its title under {TITLE_MOST} characters: the story itself says the rest.")
+        raise Problem("Keep its title under %(most)s characters: the story itself says the rest.", most=TITLE_MOST)
     return text or None
 
 
@@ -82,8 +83,8 @@ def save(con: sqlite3.Connection, cfg: Config, data: bytes, account_id: int | No
     if not data:
         raise Problem("Nothing was recorded: try again, a little closer to the microphone.")
     if len(data) > MOST_BYTES:
-        raise TooBig(f"That recording is over {MOST_BYTES >> 20} MB. Record it in parts, or keep the long recording "
-                     "in a photo folder: it is cataloged there.")
+        raise TooBig("That recording is over %(n)s MB. Record it in parts, or keep the long recording "
+                     "in a photo folder: it is cataloged there.", n=MOST_BYTES >> 20)
     kind = kind_of(data[:16])
     if kind is None:
         raise Problem("That isn't a sound recording LineageBox can keep (it takes what browsers and phones record: "
@@ -107,8 +108,8 @@ def save(con: sqlite3.Connection, cfg: Config, data: bytes, account_id: int | No
     seconds = _length(target) or (round(float(seconds), 1) if seconds and 0 < seconds < 86400 else None)
     if seconds is not None and seconds > MOST_SECONDS + 5:
         target.unlink(missing_ok=True)
-        raise TooBig(f"That recording is {round(seconds / 60)} minutes long: a story can be up to "
-                     f"{MOST_SECONDS // 60}. Record it in parts, or keep the long recording in a photo folder.")
+        raise TooBig("That recording is %(n)s minutes long: a story can be up to %(most)s. Record it in parts, or keep "
+                     "the long recording in a photo folder.", n=round(seconds / 60), most=MOST_SECONDS // 60)
     return con.execute("""INSERT INTO main.story(image_id, person_id, event_id, file, mime, bytes, seconds, title,
                                                  account_id, at)
                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -146,7 +147,8 @@ def correct(con: sqlite3.Connection, story_id: int, title: str | None, words: st
     if words is not None:
         words = "\n".join(" ".join(line.split()) for line in words.strip().splitlines()).strip()
         if len(words) > WORDS_MOST:
-            raise Problem(f"That is {len(words):,} characters: keep it under {WORDS_MOST:,}.")
+            raise Problem("That is %(n)s characters: keep it under %(most)s.", n=number(len(words)),
+                          most=number(WORDS_MOST))
         heard = con.execute("SELECT heard FROM main.story WHERE id = ?", (story_id,)).fetchone()[0]
         mine = None if words == (heard or "") else words
         con.execute("UPDATE main.story SET words = ? WHERE id = ? AND coalesce(words, '') != coalesce(?, '')",

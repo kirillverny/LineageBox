@@ -8,7 +8,7 @@ recognize the rest.{% endtrans %}</p>
 <nav class="filters naming-steps" aria-label="{{ _('Which faces') }}">
   <a href="/people/name" data-step=""{% if not only %} aria-current="page"{% endif %}>{% trans %}All{% endtrans %} <span>{{ counts.values()|sum|number }}</span></a>
   {%- for key, label in steps.items() %}
-  <a href="/people/name?only={{ key }}" data-step="{{ key }}" data-left="{{ counts.get(key, 0) }}"{% if only == key %} aria-current="page"{% endif %}{% if not counts.get(key) %} class="empty"{% endif %}>{{ label }} <span>{{ counts.get(key, 0)|number }}</span></a>
+  <a href="/people/name?only={{ key }}" data-step="{{ key }}" data-left="{{ counts.get(key, 0) }}"{% if only == key %} aria-current="page"{% endif %}{% if not counts.get(key) %} class="empty"{% endif %}>{{ label|label }} <span>{{ counts.get(key, 0)|number }}</span></a>
   {%- endfor %}
 </nav>
 {%- if surest %}

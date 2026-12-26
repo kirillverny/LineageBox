@@ -25,7 +25,8 @@ from fastapi.responses import HTMLResponse
 
 from lineagebox import camera_clock, catalog, changes, face_ages, faces, headcount, people, settings
 from lineagebox.catalog import VISIBLE
-from lineagebox.web.common import ADMIN, MEMBER, ImageIds, face_to_change, from_app, photos_text
+from lineagebox.i18n import N_, gettext
+from lineagebox.web.common import ADMIN, MEMBER, ImageIds, face_to_change, from_app, photos_text, said_photos
 from lineagebox.web.deps import con, page, paging, site, viewer, writer
 from lineagebox.web.site import Site
 
@@ -39,7 +40,7 @@ ACCESS = {  # a family member's: of the photos and faces they see
     "/api/faces/look-again-all": ADMIN,
 }
 
-TABS = {"ages": "Ages to check", "missed": "Faces missed"}  # Cleanup → Confirm faces' lists of this module
+TABS = {"ages": N_("Ages to check"), "missed": N_("Faces missed")}  # Cleanup → Confirm faces' lists of this module
 COUNTS_FOR = 60  # seconds the lists' counts are kept for each viewer
 
 
@@ -147,19 +148,19 @@ def look_again_later(body: ImageIds, c=Depends(con), w=Depends(writer)):
     settings.put(w, faces.LOOK_AGAIN_KEY, waiting + [i for i in ids if i not in set(waiting)])
     settings.put(w, "run_requested", datetime.now().isoformat(timespec="seconds"))
     n = len(ids)
-    return {"message": f"{n} photo{'' if n == 1 else 's'} will be looked at again in the background, a few a minute; "
-                       "the faces found are recognized where they clearly match.", "reload": True}
+    return {"message": gettext("%(photos)s will be looked at again in the background, a few a minute; the faces found "
+                               "are recognized where they clearly match.") % {"photos": said_photos(n)}, "reload": True}
 
 
 @router.post("/api/faces/look-again-all", dependencies=[Depends(from_app)])
 def look_again_at_all(c=Depends(con)):
     """Look closely at every photo again, from now, in the background (a pass starts now, as Check now starts one)."""
     if faces.round_progress(c)["left"]:
-        return {"message": "Every photo is being looked at already; it carries on in the background."}
+        return {"message": gettext("Every photo is being looked at already; it carries on in the background.")}
     faces.start_round(c)
     settings.put(c, "run_requested", datetime.now().isoformat(timespec="seconds"))
-    return {"message": "Every photo will be looked at again in the background, some each pass; the faces found are "
-                       "recognized where they clearly match.", "reload": True}
+    return {"message": gettext("Every photo will be looked at again in the background, some each pass; the faces found "
+                               "are recognized where they clearly match."), "reload": True}
 
 
 @router.post("/api/images/no-faces-ok", dependencies=[Depends(from_app)])

@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from lineagebox import (access, catalog, changes, documents, family, historical, introductions, life, moments,
                         paper_cards, paper_reading, paper_search, papers, search, wording)
 from lineagebox.folders import FolderIndex
+from lineagebox.i18n import gettext, ngettext
 from lineagebox.web.common import (MEMBER, derivative, from_app, images_or_404, kin_labels, paper_people_spec,
                                    paper_spec, people_or_404)
 from lineagebox.web.deps import con, page, site, viewer, writer
@@ -405,7 +406,7 @@ def save_details(paper_id: int, body: DetailsBody, v=Depends(viewer), c=Depends(
         historical.set_details(w, paper_id, historical.Details(body.kind, body.title, body.written, body.sender,
                                                                body.recipient, body.summary))
     _indexed(w, paper_id)
-    return {"message": "Saved.", "undo": kept.id}
+    return {"message": gettext("Saved."), "undo": kept.id}
 
 
 @router.post("/api/historical/{paper_id}/pages/{n}/text", dependencies=[Depends(from_app)])
@@ -416,7 +417,7 @@ def save_text(paper_id: int, n: int, body: TextBody, v=Depends(viewer), c=Depend
                           paper_spec(paper_id)) as kept:
         historical.set_text(w, paper_id, n, body.text)
     _indexed(w, paper_id)
-    return {"message": "Saved.", "undo": kept.id}
+    return {"message": gettext("Saved."), "undo": kept.id}
 
 
 @router.post("/api/historical/{paper_id}/pages/{n}/read-again", dependencies=[Depends(from_app)])
@@ -424,7 +425,7 @@ def read_again(paper_id: int, n: int, v=Depends(viewer), c=Depends(con), w=Depen
     _page_or_404(c, paper_id, n)
     historical.read_again(w, paper_id, n)
     w.commit()
-    return {"message": "The AI reads it again on the worker's next pass."}
+    return {"message": gettext("The AI reads it again on the worker's next pass.")}
 
 
 @router.post("/api/historical/{paper_id}/pages", dependencies=[Depends(from_app)])
@@ -438,7 +439,7 @@ def add_pages(paper_id: int, body: PagesBody, v=Depends(viewer), c=Depends(con),
                                              f"with a document", paper_spec(paper_id, body.images)) as kept:
         added = historical.add_pages(w, paper_id, body.images)
     _indexed(w, paper_id)
-    return {"message": f"Added {added} page{'' if added == 1 else 's'}.", "undo": kept.id}
+    return {"message": ngettext("Added %(n)s page.", "Added %(n)s pages.", added) % {"n": added}, "undo": kept.id}
 
 
 @router.post("/api/historical/{paper_id}/pages/{n}/take-out", dependencies=[Depends(from_app)])
@@ -448,9 +449,10 @@ def take_out(paper_id: int, n: int, v=Depends(viewer), c=Depends(con), w=Depends
                           paper_spec(paper_id, [page_row[0]] if page_row[0] else [])) as kept:
         alone = historical.take_out(w, paper_id, n)
     _indexed(w, paper_id, alone)
-    message = "It is a document of its own now."
+    message = gettext("It is a document of its own now.")
     if v.limited and not access.compute(w, v.account, alone=s.viewers.alone).sees_image(alone):
-        message += " Nobody from your part of the family is known to be on it, so you don't see it any more."
+        message += " " + gettext("Nobody from your part of the family is known to be on it, so you don't see it any "
+                                 "more.")
     return {"message": message, "undo": kept.id}
 
 

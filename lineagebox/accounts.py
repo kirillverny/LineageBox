@@ -33,8 +33,9 @@ import segno
 
 from lineagebox import clock, errors
 from lineagebox.catalog import under
+from lineagebox.i18n import N_
 
-ROLES = ("admin", "member")
+ROLES = (N_("admin"), N_("member"))
 COOKIE = "lineagebox_session"
 GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
@@ -118,6 +119,12 @@ def remove(con: sqlite3.Connection, account_id: int) -> None:
     _nothing_seen(con, account_id)
     con.execute("UPDATE music SET account_id = NULL WHERE account_id = ? AND everyone", (account_id,))
     con.execute("DELETE FROM account WHERE id = ?", (account_id,))  # sessions, uploads' records and rules go with it
+
+
+def set_language(con: sqlite3.Connection, account_id: int, language: str | None) -> None:
+    """The language they see the site in, in every browser (i18n.py); None: as each browser asks for."""
+    con.execute("UPDATE account SET language = ? WHERE id = ?", (language, account_id))
+    con.commit()
 
 
 def _not_the_last_admin(con: sqlite3.Connection, account_id: int) -> None:

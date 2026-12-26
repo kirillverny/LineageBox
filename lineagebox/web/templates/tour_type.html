@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}{{ type.name if type else _("New kind of tour") }}{% endblock %}
+{% block title %}{{ type.name|label if type else _("New kind of tour") }}{% endblock %}
 {% block main %}
-<nav class="crumbs"><a href="/settings#tours">{% trans %}Settings{% endtrans %}</a><span class="sep">/</span><h1>{{ type.name if type else _("New kind of tour") }}</h1></nav>
+<nav class="crumbs"><a href="/settings#tours">{% trans %}Settings{% endtrans %}</a><span class="sep">/</span><h1>{{ type.name|label if type else _("New kind of tour") }}</h1></nav>
 <p class="meta">{% trans %}Leave a choice on “ask each time” and the wizard asks for it whenever a tour of this kind is made.
 Changes apply to new tours; tours already made keep their rules.{% endtrans %}</p>
 
@@ -13,7 +13,7 @@ Changes apply to new tours; tours already made keep their rules.{% endtrans %}</
     “{relation} {year}” makes “Brothers 2024”. The name can still be changed when the tour is made.{% endtrans %}</span></p>
 
   <fieldset><legend>{% trans %}Whose photos{% endtrans %}</legend>
-    <select name="who" aria-label="{{ _('Whose photos') }}">{% for k, v in who.items() %}<option value="{{ k }}"{% if spec.who.mode == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <select name="who" aria-label="{{ _('Whose photos') }}">{% for k, v in who.items() %}<option value="{{ k }}"{% if spec.who.mode == k %} selected{% endif %}>{{ v|label }}</option>{% endfor %}</select>
     <p data-show-if="who=person"><label>{% trans %}Person{% endtrans %}
       <select name="person"><option value="">{% trans %}Ask each time{% endtrans %}</option>
         {%- for p in people %}<option value="{{ p.id }}"{% if spec.who.mode == "person" and p.id in spec.who.person_ids %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
@@ -28,7 +28,7 @@ Changes apply to new tours; tours already made keep their rules.{% endtrans %}</
     <div data-show-if="who=relation">
       <p><label>{% trans %}Relationship{% endtrans %}
         <select name="relation"><option value="">{% trans %}Ask each time{% endtrans %}</option>
-          {%- for key, name, n in relations %}<option value="{{ key }}"{% if key == spec.who.relation %} selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+          {%- for key, name, n in relations %}<option value="{{ key }}"{% if key == spec.who.relation %} selected{% endif %}>{{ name|kinship }} ({{ n }})</option>{% endfor %}
         </select></label>
         <span class="hint">{% trans %}As seen from the person marked “This is me”; friends and the like are anyone's.{% endtrans %}</span></p>
       <label class="choice"><input type="checkbox" name="flags[]" value="with_partners"{% if spec.who.with_partners %} checked{% endif %}> {% trans %}and their partners{% endtrans %}</label>
@@ -37,10 +37,10 @@ Changes apply to new tours; tours already made keep their rules.{% endtrans %}</
   </fieldset>
 
   <fieldset><legend>{% trans %}When{% endtrans %}</legend>
-    <select name="when" aria-label="{{ _('When') }}">{% for k, v in when.items() %}<option value="{{ k }}"{% if spec.when.mode == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <select name="when" aria-label="{{ _('When') }}">{% for k, v in when.items() %}<option value="{{ k }}"{% if spec.when.mode == k %} selected{% endif %}>{{ v|label }}</option>{% endfor %}</select>
     <span data-show-if="when=season"><label>{% trans %}Season{% endtrans %}
       <select name="season"><option value="">{% trans %}Ask each time{% endtrans %}</option>
-        {%- for s in seasons %}<option value="{{ s }}"{% if s == spec.when.season %} selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}
+        {%- for s in seasons %}<option value="{{ s }}"{% if s == spec.when.season %} selected{% endif %}>{{ s|capitalize|label }}</option>{% endfor %}
       </select></label></span>
     <span data-show-if="when=year,season"><label>{% trans %}Year{% endtrans %} <input type="number" name="year" class="num" min="1800" max="2200" value="{{ spec.when.year or '' }}" placeholder="{{ _('ask') }}"></label></span>
     <span data-show-if="when=range"><input type="date" name="from" value="{{ spec.when.from }}" aria-label="{{ _('From') }}"> {% trans %}to{% endtrans %}
@@ -54,14 +54,14 @@ Changes apply to new tours; tours already made keep their rules.{% endtrans %}</
     words in quotes to keep them together: "christmas morning". Empty: no limit.{% endtrans %}</span></p>
 
   <fieldset><legend>{% trans %}How many{% endtrans %}</legend>
-    <select name="pick" aria-label="{{ _('How many') }}">{% for k, v in pick.items() %}<option value="{{ k }}"{% if spec.pick.mode == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <select name="pick" aria-label="{{ _('How many') }}">{% for k, v in pick.items() %}<option value="{{ k }}"{% if spec.pick.mode == k %} selected{% endif %}>{{ v|label }}</option>{% endfor %}</select>
     <span data-show-if="pick=per_year,per_month"><label><input type="number" name="count" class="num" min="1" max="100" value="{{ spec.pick.count }}"> {% trans %}each{% endtrans %}</label></span>
     <label>{% trans %}at most{% endtrans %} <input type="number" name="max" class="num" min="1" max="2000" value="{{ spec.pick.max }}"> {% trans %}photos{% endtrans %}</label>
     <span class="hint">{% trans %}The clearest photos of the tour's people come first, from different days; one of each set of similar shots, never blurry ones.{% endtrans %}</span>
   </fieldset>
 
   <fieldset><legend>{% trans %}Showing{% endtrans %}</legend>
-    <select name="media" aria-label="{{ _('Photos or videos') }}">{% for k, v in media.items() %}<option value="{{ k }}"{% if spec.media == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <select name="media" aria-label="{{ _('Photos or videos') }}">{% for k, v in media.items() %}<option value="{{ k }}"{% if spec.media == k %} selected{% endif %}>{{ v|label }}</option>{% endfor %}</select>
     <select name="order" aria-label="{{ _('Order') }}"><option value="date">{% trans %}oldest first{% endtrans %}</option><option value="shuffle"{% if spec.order == "shuffle" %} selected{% endif %}>{% trans %}shuffled{% endtrans %}</option></select>
     <label><input type="number" name="seconds" class="num" min="1" max="60" value="{{ spec.seconds }}"> {% trans %}seconds a photo{% endtrans %}</label>
     <span class="hint">{% trans %}Videos play to the end, or for 30 seconds.{% endtrans %}</span>

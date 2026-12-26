@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from lineagebox import accounts, activity, albums, devices, tours
 from lineagebox.web import frames
+from lineagebox.i18n import gettext
 from lineagebox.web.common import ADMIN, MEMBER, from_app
 from lineagebox.web.deps import con, page, site, viewer, writer
 from lineagebox.web.routes.tours import shown
@@ -134,7 +135,7 @@ def revoke_device(request: Request, device_id: int, c=Depends(con), s: Site = De
         raise HTTPException(404, "No such link")
     if devices.revoke(c, device_id):
         activity.log(c, f"A photo frame link was turned off: {row['name']}")
-    return {"html": _panel(request, s, c), "message": f"{row['name']}: turned off."}
+    return {"html": _panel(request, s, c), "message": gettext("%(name)s: turned off.") % {"name": row["name"]}}
 
 
 @router.post("/api/devices/{device_id}/delete", dependencies=[Depends(from_app)])

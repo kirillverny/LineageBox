@@ -18,6 +18,7 @@ from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 from lineagebox import changes, cleanup, dates, photo_backs
+from lineagebox.i18n import N_, gettext
 from lineagebox.web.common import ADMIN, dates_spec, from_app, moved_answer
 from lineagebox.web.deps import con, page, paging, site, viewer, writer
 from lineagebox.web.site import Site
@@ -28,7 +29,7 @@ ACCESS = {
     "/back/{image_id}/writing": ADMIN,
     "/api/backs/{image_id}/date": ADMIN,
 }
-TABS = {"dated": "Only a date", "more": "More written", "blank": "Nothing written"}
+TABS = {"dated": N_("Only a date"), "more": N_("More written"), "blank": N_("Nothing written")}
 
 
 class BackDate(BaseModel):
@@ -101,14 +102,16 @@ def apply_date(image_id: int, body: BackDate, v=Depends(viewer), c=Depends(con),
     if body.ignore:
         front = next(iter(photo_backs.fronts(w, image_id)), None)
         own = front and dates.box_text(front["taken_at"], front["taken_at_source"], front["date_text"])
-        said = (f"The date read on the back is ignored: its photo is dated {own}." if own
-                else "The date read on the back is ignored.")
+        said = (gettext("The date read on the back is ignored: its photo is dated %(date)s.") % {"date": own} if own
+                else gettext("The date read on the back is ignored."))
     elif not changed:
-        said = f"Its photo stays dated {span.text}." if span else "Its photo keeps its date."
+        said = (gettext("Its photo stays dated %(date)s.") % {"date": dates.say_date(span.text)} if span else
+                gettext("Its photo keeps its date."))
     else:
-        said = f"Dated its photo {span.text}." if span else "Its photo has its own date again."
+        said = (gettext("Dated its photo %(date)s.") % {"date": dates.say_date(span.text)} if span else
+                gettext("Its photo has its own date again."))
     if not body.remove or r["more"]:
         return {"message": said, "undo": kept.id, "reload": True}
     moved = cleanup.remove_images(w, s.live(c), [image_id], "the back of a print, its date given to its front")
-    return {**moved_answer(moved), "message": f"{said} The back is in the Removed folder.", "undo": kept.id,
-            "reload": True}
+    return {**moved_answer(moved), "message": f"{said} {gettext('The back is in the Removed folder.')}",
+            "undo": kept.id, "reload": True}

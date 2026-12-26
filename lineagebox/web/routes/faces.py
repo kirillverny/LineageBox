@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse
 
 from lineagebox import access, catalog, changes, face_years, faces, media, people
+from lineagebox.i18n import gettext, ngettext, number
 from lineagebox.web.common import (ADMIN, MEMBER, CardNameBody, FacesBody, MergeBody, NameBody, RenameBody,
                                    TogetherBody, added_by, face_to_change, faces_spec, family_spec, from_app,
                                    merge_spec, people_or_404, same_group, seen_people, together_faces)
@@ -139,7 +140,8 @@ def name_face(face_id: int, body: CardNameBody, v=Depends(viewer), c=Depends(con
     with changes.tracking(w, v, "faces", f"Named {'a face' if len(ids) == 1 else f'{len(ids)} faces'} {body.name}",
                           faces_spec(v, ids)) as kept:
         pid = people.name_faces(w, ids, body.name, body.name_id, seen_people(v), added_by(v))
-    return {"person_id": pid, "message": f"Named {catalog.person(w, pid)['name']}.", "undo": kept.id}
+    return {"person_id": pid, "message": gettext("Named %(name)s.") % {"name": catalog.person(w, pid)["name"]},
+            "undo": kept.id}
 
 
 @router.post("/api/faces/{face_id}/not", dependencies=[Depends(from_app)])
@@ -181,10 +183,11 @@ def look_again(image_id: int, v=Depends(viewer), c=Depends(con), w=Depends(write
     except (OSError, httpx.HTTPError) as e:  # the models are missing and could not be downloaded
         raise HTTPException(503, f"Face recognition isn't available: {e}") from None
     if not new and not back:
-        return {"message": "No other faces found."}
+        return {"message": gettext("No other faces found.")}
     recognized = people.identify(w, new + back)  # against everyone, as the worker would
-    found = [f"found {len(new)} more face{'' if len(new) == 1 else 's'}" if new else "",
-             f"brought back {len(back)}" if back else "", f"recognized {recognized}" if recognized else ""]
+    found = [ngettext("found %(n)s more face", "found %(n)s more faces", len(new)) % {"n": len(new)} if new else "",
+             gettext("brought back %(n)s") % {"n": len(back)} if back else "",
+             gettext("recognized %(n)s") % {"n": recognized} if recognized else ""]
     return {"message": "; ".join(s for s in found if s).capitalize() + ".", "reload": True}
 
 
@@ -220,9 +223,9 @@ def rename_person(person_id: int, body: RenameBody, v=Depends(viewer), c=Depends
     if into is not None:
         other = catalog.person(w, into)["name"]
         if not body.merge:
-            return {"confirm": f"{other} is already in the catalog. Renaming {old} to that makes the two one person: "
-                               f"{old}'s faces, photos and family go to {other}. Merge them? (Cleanup → Recent "
-                               f"changes can undo it.)"}
+            return {"confirm": gettext("%(other)s is already in the catalog. Renaming %(old)s to that makes the two "
+                                       "one person: %(old)s's faces, photos and family go to %(other)s. Merge them? "
+                                       "(Cleanup → Recent changes can undo it.)") % {"other": other, "old": old}}
         with changes.tracking(w, v, "person", f"Merged {old} into {other}", merge_spec(w, v, person_id, into)):
             pid = people.rename(w, person_id, body.name, merge_same=True)
         return {"person_id": pid}
@@ -252,8 +255,11 @@ def remove_person(person_id: int, v=Depends(viewer), c=Depends(con)):
     with changes.tracking(c, v, "person", f"Removed {catalog.person(c, person_id)['name']}",
                           merge_spec(c, v, person_id)) as kept:
         name, unnamed = people.remove(c, person_id)
-    faces = f" {unnamed:,} face{'' if unnamed == 1 else 's'} {'is' if unnamed == 1 else 'are'} unnamed again."
-    return {"message": f"{name} was removed." + (faces if unnamed else ""), "undo": kept.id}
+    said = gettext("%(name)s was removed.") % {"name": name}
+    if unnamed:
+        said += " " + ngettext("%(n)s face is unnamed again.", "%(n)s faces are unnamed again.",
+                               unnamed) % {"n": number(unnamed)}
+    return {"message": said, "undo": kept.id}
 
 
 @router.post("/api/people/{person_id}/faces", dependencies=[Depends(from_app)])

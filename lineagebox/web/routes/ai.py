@@ -8,7 +8,8 @@ from pydantic import BaseModel, Field
 
 from lineagebox import describe, embeddings, settings
 from lineagebox.llm import Ollama
-from lineagebox.web.common import ADMIN, MEMBER, from_app, image_or_404, images_or_404, photos_text
+from lineagebox.i18n import gettext, weekday_name
+from lineagebox.web.common import ADMIN, MEMBER, from_app, image_or_404, images_or_404, said_photos
 from lineagebox.web.deps import con, page, site, viewer, writer
 from lineagebox.web.site import Site
 
@@ -47,16 +48,18 @@ def _ask(s: Site, v, c, w, image_ids: list[int], model: str) -> dict:
     if not n:
         raise HTTPException(404, "No such photo")
     s.ask_worker()
-    when = "soon"
+    when = gettext("soon")
     if not settings.may_describe(now, datetime.now()):
         start = settings.next_describe_start(now, datetime.now())
-        when = (f"from {start:%H:%M}{'' if start.date() == datetime.now().date() else f' on {start:%A}'}, when the "
-                f"describing hours start" if start else "once describing is no longer paused (Settings → Schedule)")
-    what = "This photo" if n == 1 else photos_text(n)
-    with_ = f" with {model}" if model else ""
-    return {"message": f"{what} will be described again{with_} {when}. The words people wrote and the tags they "
-                       f"gave or took off stay as they are." + (" Status shows how many are waiting." if v.admin
-                                                                else "")}
+        when = (gettext("once describing is no longer paused (Settings → Schedule)") if not start else
+                gettext("from %(time)s, when the describing hours start") if start.date() == datetime.now().date() else
+                gettext("from %(time)s on %(weekday)s, when the describing hours start"))
+        when %= {"time": f"{start:%H:%M}", "weekday": weekday_name(start.weekday(), long=True)} if start else {}
+    said = (gettext("%(photos)s will be described again with %(model)s %(when)s.") if model else
+            gettext("%(photos)s will be described again %(when)s."))
+    said %= {"photos": gettext("This photo") if n == 1 else said_photos(n), "model": model, "when": when}
+    said += " " + gettext("The words people wrote and the tags they gave or took off stay as they are.")
+    return {"message": said + (" " + gettext("Status shows how many are waiting.") if v.admin else "")}
 
 
 @router.post("/api/images/{image_id}/describe-again", dependencies=[Depends(from_app)])

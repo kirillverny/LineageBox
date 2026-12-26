@@ -4,6 +4,8 @@ import sqlite3
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+from lineagebox.i18n import N_, gettext
+
 # An image is browsable once decoded and while at least one of its files is still on the share, unless it is the clip
 # of a Live Photo (live.py), shown, played and worked on with its still, or a later page of a paper scanned page by
 # page (historical.py), shown with its first, or the back of a print (back_scans.py), shown with its front.
@@ -286,28 +288,29 @@ def related_tags(con: sqlite3.Connection, name: str, limit: int = 30) -> list[sq
 # Photos the status page counts and links to: category -> (title, SQL condition). "format/<f>" and "dates/<source>"
 # take their value from the address.
 CATEGORIES = {
-    "gps": ("Photos with GPS", "i.gps_lat IS NOT NULL"),
-    "videos": ("Videos", "i.media = 'video'"),
-    "recordings": ("Sound recordings", "i.media = 'audio'"),
-    "documents": ("Document files", "i.media = 'document'"),
-    "format": ("{} files", "i.format = ?"),
-    "dates": ("Dated by {}", "i.taken_at_source = ?"),
+    "gps": (N_("Photos with GPS"), "i.gps_lat IS NOT NULL"),
+    "videos": (N_("Videos"), "i.media = 'video'"),
+    "recordings": (N_("Sound recordings"), "i.media = 'audio'"),
+    "documents": (N_("Document files"), "i.media = 'document'"),
+    "format": (N_("{} files"), "i.format = ?"),
+    "dates": (N_("Dated by {}"), "i.taken_at_source = ?"),
 }
-DATE_SOURCES = {"exif": "Camera (EXIF)", "camera": "Video's own date", "filename": "File name", "folder": "Folder name",
-                "mtime": "File time", "user": "Set by you", "copy": "A copy's camera date"}
+DATE_SOURCES = {"exif": N_("Camera (EXIF)"), "camera": N_("Video's own date"), "filename": N_("File name"),
+                "folder": N_("Folder name"), "mtime": N_("File time"), "user": N_("Set by you"),
+                "copy": N_("A copy's camera date")}
 DATE_HELP = {
-    "copy": "The camera's date of a near-identical copy, for an edited, resized or scanned copy that lost its own",
-    "exif": "The date and time the camera wrote into the photo: the most reliable",
-    "camera": "The date the camera or phone wrote into the video",
-    "filename": "A date in the file name, like IMG_20140705_101233.jpg",
-    "folder": "A date in a folder name, like 2008-08-19, for photos whose own date was missing or a file time",
-    "mtime": "The file's own time, often when it was copied rather than taken: these dates may well be wrong",
-    "user": "Dates you set on a photo's page, or for ticked photos",
+    "copy": N_("The camera's date of a near-identical copy, for an edited, resized or scanned copy that lost its own"),
+    "exif": N_("The date and time the camera wrote into the photo: the most reliable"),
+    "camera": N_("The date the camera or phone wrote into the video"),
+    "filename": N_("A date in the file name, like IMG_20140705_101233.jpg"),
+    "folder": N_("A date in a folder name, like 2008-08-19, for photos whose own date was missing or a file time"),
+    "mtime": N_("The file's own time, often when it was copied rather than taken: these dates may well be wrong"),
+    "user": N_("Dates you set on a photo's page, or for ticked photos"),
 }
 # a date another app gave a photo with none of its own (imports.py): digiKam, Picasa, Google Takeout
-DATE_SOURCES["import"] = "Another app"
-DATE_HELP["import"] = ("A date another photo app gave it (in its XMP or IPTC, or Google Takeout's file beside it), for "
-                       "a photo whose own date was missing or a file time")
+DATE_SOURCES["import"] = N_("Another app")
+DATE_HELP["import"] = (N_("A date another photo app gave it (in its XMP or IPTC, or Google Takeout's file beside it), "
+                          "for a photo whose own date was missing or a file time"))
 
 
 def category(value: str) -> tuple[str, str, tuple] | None:
@@ -316,8 +319,8 @@ def category(value: str) -> tuple[str, str, tuple] | None:
     if kind not in CATEGORIES or bool(arg) != ("?" in CATEGORIES[kind][1]):
         return None
     title, where = CATEGORIES[kind]
-    shown = arg.upper() if kind == "format" else DATE_SOURCES.get(arg, arg).lower() if kind == "dates" else arg
-    return title.format(shown), where, (arg,) if arg else ()
+    shown = (arg.upper() if kind == "format" else gettext(DATE_SOURCES[arg]).lower() if arg in DATE_SOURCES else arg)
+    return gettext(title).format(shown), where, (arg,) if arg else ()
 
 
 def category_images(con: sqlite3.Connection, value: str) -> list[sqlite3.Row]:

@@ -8,10 +8,15 @@ versions can't open the updated one.
 
 ## Unreleased
 
-**Catalog update** (migrations 060 and 061).
+**Catalog update** (migrations 060 to 062).
 
 ### New
 
+- **LineageBox in Japanese, Korean and Russian.** The round button at the top → **Language** has them beside English, and
+  each person's choice goes with their account to every phone and computer they sign in on. Until they pick one, the
+  site speaks the language their browser asks for. The help, dates, relationships, life events and most messages are
+  translated; the AI still describes photos in English, and dates are typed in English
+  ([translating](docs/translating.md#what-is-translated)).
 - **A photo turns over to the back of the print.** Attach a scan of its back on the photo's page, under **The back of
   the print**, and **⇄ Turn over** (or **b**) turns the photo over to what is written there. Backs a scanner saved
   beside their fronts turn over too. Backs already in your folders are found by the end of their names, such as

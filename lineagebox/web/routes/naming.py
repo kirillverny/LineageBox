@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from lineagebox import access, catalog, changes, errors, people, search
 from lineagebox.catalog import VISIBLE
 from lineagebox.folders import FolderIndex
+from lineagebox.i18n import N_, gettext, ngettext, number, pgettext
 from lineagebox.web.common import (MEMBER, TogetherBody, added_by, face_to_change, faces_spec, from_app, people_or_404,
                                    together_faces)
 from lineagebox.web.deps import con, page, site, viewer, writer
@@ -45,8 +46,8 @@ ACCESS = {
 }
 
 QUEUE_FOR = 300  # seconds the faces recognized and the groups are kept for each viewer (_kept)
-STEPS = {"asked": "Asked about", "suggested": "Looks like someone", "recognized": "Recognized, to check",
-         "groups": "Groups to name"}
+STEPS = {"asked": N_("Asked about"), "suggested": N_("Looks like someone"), "recognized": N_("Recognized, to check"),
+         "groups": N_("Groups to name")}
 MOST_PASSED = 2000  # faces, and groups, a page passes over at most (Skip): the oldest are asked again
 GROUP_SHOWN = 12  # faces of a group on its card
 SURE_STEPS = ("suggested", "recognized")  # the steps whose faces can be said yes to at once, the surest
@@ -381,7 +382,7 @@ def yes(face_id: int, body: PersonBody, v=Depends(viewer), c=Depends(con), w=Dep
     with changes.tracking(w, v, "faces", f"Named {'a face' if len(ids) == 1 else f'{len(ids)} faces'} {name}",
                           faces_spec(v, ids)) as kept:
         people.is_them(w, body.person_id, ids, added_by(v))
-    return {"person_id": body.person_id, "message": f"Named {name}.", "undo": kept.id}
+    return {"person_id": body.person_id, "message": gettext("Named %(name)s.") % {"name": name}, "undo": kept.id}
 
 
 @router.post("/api/faces/{face_id}/no", dependencies=[Depends(from_app)])
@@ -396,7 +397,9 @@ def no(face_id: int, body: NoBody, v=Depends(viewer), c=Depends(con), w=Depends(
                           faces_spec(v, ids)) as kept:
         for pid in pids:
             people.not_this_person(w, pid, ids)
-    return {"message": f"Not {said}: noted.", "undo": kept.id}
+    return {"message": gettext("Not %(names)s: noted.") % {"names": pgettext(
+        "names, any of them", "%(first)s or %(last)s") % {"first": ", ".join(names[:-1]), "last": names[-1]}
+        if len(names) > 1 else names[0]}, "undo": kept.id}
 
 
 @router.post("/api/faces/sure-yes", dependencies=[Depends(from_app)])
@@ -408,12 +411,12 @@ def sure_yes(body: SureBody, v=Depends(viewer), c=Depends(con), w=Depends(writer
     found = _sure_enough(s, v, c, body.step, body.at_least / 100)
     ids = [f for faces in found.values() for f in faces]
     if not ids:
-        return {"message": "No faces are that sure just now.", "reload": True}
+        return {"message": gettext("No faces are that sure just now."), "reload": True}
     with changes.tracking(w, v, "faces", f"Said yes to {len(ids):,} faces at least {body.at_least}% sure",
                           faces_spec(v, ids)) as kept:
         named = sum(len(people.is_them(w, pid, faces, added_by(v))) for pid, faces in found.items())
     return {"named": named, "undo": kept.id, "reload": True,
-            "message": f"Said yes to {named:,} face{'' if named == 1 else 's'}."}
+            "message": ngettext("Said yes to %(n)s face.", "Said yes to %(n)s faces.", named) % {"n": number(named)}}
 
 
 @router.post("/api/people/{person_id}/yes", dependencies=[Depends(from_app)])
@@ -429,4 +432,5 @@ def yes_faces(person_id: int, body: YesBody, v=Depends(viewer), c=Depends(con), 
                           faces_spec(v, body.yes)) as kept:
         named = people.is_them(w, person_id, body.yes, added_by(v))
     return {"named": len(named), "undo": kept.id,
-            "message": f"{len(named):,} face{'' if len(named) == 1 else 's'} confirmed as {name}."}
+            "message": ngettext("%(n)s face confirmed as %(name)s.", "%(n)s faces confirmed as %(name)s.",
+                                len(named)) % {"n": number(len(named)), "name": name}}

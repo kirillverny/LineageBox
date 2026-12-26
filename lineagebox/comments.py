@@ -9,6 +9,7 @@ import json
 import sqlite3
 
 from lineagebox import clock, errors, outbox
+from lineagebox.i18n import number
 
 MOST = 2000  # characters in one caption or comment: a memory, not a document
 
@@ -22,7 +23,7 @@ def _text(text: str) -> str:
     while "\n\n\n" in text:
         text = text.replace("\n\n\n", "\n\n")
     if len(text) > MOST:
-        raise Problem(f"That is {len(text):,} characters: keep it under {MOST:,}.")
+        raise Problem("That is %(n)s characters: keep it under %(most)s.", n=number(len(text)), most=number(MOST))
     return text
 
 

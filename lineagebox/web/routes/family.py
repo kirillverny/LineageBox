@@ -2,7 +2,8 @@
 or not, and the person marked as me."""
 from fastapi import APIRouter, Depends, HTTPException
 
-from lineagebox import catalog, changes, family, family_check, settings
+from lineagebox import catalog, changes, family, family_check, kin_words, settings
+from lineagebox.i18n import gettext
 from lineagebox.web.common import (ADMIN, MEMBER, CheckBody, MeBody, PediBody, UnlinkBody, family_spec, from_app,
                                    people_or_404, seen_people)
 from lineagebox.web.deps import con, viewer, writer
@@ -24,9 +25,13 @@ def unlink(body: UnlinkBody, v=Depends(viewer), c=Depends(con), w=Depends(writer
     a, b = catalog.person(c, body.a)["name"], catalog.person(c, body.b)["name"]
     done = "Took off " + {"parent": f"{b} as {a}'s parent", "sibling": f"{a} and {b} as brother or sister",
                           "partner": f"{a} and {b} as a couple"}.get(body.kind, f"{a} as {b}'s {body.what}")
+    said = {"parent": gettext("Took off %(b)s as %(a)s's parent."),
+            "sibling": gettext("Took off %(a)s and %(b)s as brother or sister."),
+            "partner": gettext("Took off %(a)s and %(b)s as a couple.")}.get(
+                body.kind, gettext("Took off %(a)s as %(b)s's %(kin)s."))
     with changes.tracking(w, v, "family", done, family_spec(v, body.a, body.b)) as kept:
         family.unlink(w, body.kind, body.a, body.b, body.what)
-    return {"message": f"{done}.", "undo": kept.id}
+    return {"message": said % {"a": a, "b": b, "kin": kin_words.say(body.what)}, "undo": kept.id}
 
 
 @router.post("/api/family/link", dependencies=[Depends(from_app)])
@@ -38,7 +43,8 @@ def link_ids(body: UnlinkBody, v=Depends(viewer), c=Depends(con), w=Depends(writ
     done = f"Linked {names[0]} as {names[1]}'s {body.what}"
     with changes.tracking(w, v, "family", done, family_spec(v, body.a, body.b)) as kept:
         family.link(w, body.a, body.what, body.b, shown=seen_people(v))
-    return {"message": f"{done}.", "undo": kept.id}
+    return {"message": gettext("Linked %(name)s as %(of)s's %(kin)s.") % {
+        "name": names[0], "of": names[1], "kin": kin_words.say(body.what)}, "undo": kept.id}
 
 
 @router.post("/api/family/checks/ok", dependencies=[Depends(from_app)])
@@ -56,7 +62,10 @@ def set_current_partner(body: UnlinkBody, v=Depends(viewer), c=Depends(con), w=D
             f"{'partners' if current else 'former partners'}")
     with changes.tracking(w, v, "family", done, family_spec(v, body.a, body.b)) as kept:
         family.set_current(w, body.a, body.b, current, seen_people(v))
-    return {"message": f"{done}.", "undo": kept.id}
+    said = gettext("Said %(a)s and %(b)s are partners.") if current else gettext(
+        "Said %(a)s and %(b)s are former partners.")
+    return {"message": said % {"a": catalog.person(c, body.a)["name"], "b": catalog.person(c, body.b)["name"]},
+            "undo": kept.id}
 
 
 @router.post("/api/family/me", dependencies=[Depends(from_app)])

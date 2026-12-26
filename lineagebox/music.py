@@ -102,9 +102,9 @@ def add(con: sqlite3.Connection, cfg: Config, account_id: int | None, name: str,
     suffix = Path(name).suffix.lower()
     try:
         if suffix not in KINDS:
-            raise Problem(f"{name}: only {', '.join(sorted(KINDS))} files play in browsers.")
+            raise Problem("%(file)s: only %(kinds)s files play in browsers.", file=name, kinds=", ".join(sorted(KINDS)))
         if con.execute("SELECT count(*) FROM music WHERE account_id IS ?", (account_id,)).fetchone()[0] >= MOST_TRACKS:
-            raise Problem(f"That's {MOST_TRACKS} tracks of your own already: take some away first.")
+            raise Problem("That's %(n)s tracks of your own already: take some away first.", n=MOST_TRACKS)
         seconds = None
         if video.available():
             try:
@@ -112,7 +112,7 @@ def add(con: sqlite3.Connection, cfg: Config, account_id: int | None, name: str,
             except tools.Error:
                 p = None
             if p is None or p.audio_codec is None or not p.duration:
-                raise Problem(f"{name} isn't sound that can be played.")
+                raise Problem("%(file)s isn't sound that can be played.", file=name)
             seconds = round(p.duration, 1)
         h = hashlib.sha256()
         with open(part, "rb") as f:

@@ -8,7 +8,7 @@
       <span class="moment-who">
         <span class="moment-name">{{ m.names|join(" & ") }}</span>
         {%- if m.kin == "you" %}<span class="meta">{% trans %}you{% endtrans %}</span>
-        {%- elif m.kin %}<span class="meta">{% trans kin=m.kin %}your {{ kin }}{% endtrans %}</span>{% endif %}
+        {%- elif m.kin %}<span class="meta">{% trans kin=m.kin|kinship %}your {{ kin }}{% endtrans %}</span>{% endif %}
       </span>
     </span>
     <span class="moment-label">{% if m.year %}<span class="moment-year">{{ m.year }}</span> {% endif %}{{ m.label }}{% if m.war %} · {{ m.war }}{% endif %}</span>

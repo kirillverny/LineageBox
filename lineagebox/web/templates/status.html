@@ -128,7 +128,7 @@
   <section>
     <h2>{% trans %}Where dates come from{% endtrans %}</h2>
     <dl>
-      {%- for k, count in s.date_sources.items() %}<dt title="{{ date_help.get(k, '') }}">{{ date_labels.get(k, k) }}</dt><dd>{{ n(count, "/photos/dates/" ~ k|urlencode if k else none) }}</dd>{% endfor %}
+      {%- for k, count in s.date_sources.items() %}<dt title="{{ date_help.get(k, '')|label }}">{{ date_labels.get(k, k)|label }}</dt><dd>{{ n(count, "/photos/dates/" ~ k|urlencode if k else none) }}</dd>{% endfor %}
     </dl>
   </section>
   <section>

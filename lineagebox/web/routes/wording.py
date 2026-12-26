@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 
 from lineagebox import catalog, changes, tagging, wording
+from lineagebox.i18n import gettext
 from lineagebox.web.common import ADMIN, MEMBER, from_app, image_or_404, people_or_404
 from lineagebox.web.deps import con, site, viewer, writer
 from lineagebox.web.routes.albums import _own_album
@@ -31,14 +32,14 @@ def _save(s: Site, w, v, kind: str, item_id: int, words: dict[str, str], tab: st
     with changes.tracking(w, v, tab, summary, wording.spec(kind, item_id)) as kept:
         wording.save(w, kind, item_id, words, v.account_id)
     if kept.id is None:
-        return {"message": "Nothing changed."}
+        return {"message": gettext("Nothing changed.")}
     ids = sorted(wording.photos(w, [dict.fromkeys(wording.COLUMNS) | {wording.KINDS[kind].column: item_id}]))
     later = tagging.reindex_many(w, ids)
     w.commit()
     if later:
         s.ask_worker()
-    return {"message": "Saved." + (" Search finds them by it in a few minutes." if later else ""), "undo": kept.id,
-            "reload": True}
+    return {"message": gettext("Saved. Search finds them by it in a few minutes.") if later else gettext("Saved."),
+            "undo": kept.id, "reload": True}
 
 
 @router.post("/api/people/{person_id}/wording", dependencies=[Depends(from_app)])

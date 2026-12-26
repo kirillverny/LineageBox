@@ -21,7 +21,7 @@
     {%- if step %}<span class="step-tag">{% trans %}step{% endtrans %}</span>{% elif how in ("adopted", "foster") %}<span class="step-tag" title="{{ _("Adopted") if how == "adopted" else _("A foster child") }}">{{ how }}</span>{% endif %}
     {%- if covers.get(pid) %}<img src="/face/{{ covers[pid] }}" alt="" loading="lazy">{% else %}<span class="ph">{{ g.name(pid)[:1] }}</span>{% endif %}
     <span class="name">{{ g.name(pid) }}</span>
-    {%- if note %}<span class="kin">{{ note }}</span>{% elif pid == ego %}<span class="kin">{% trans %}you{% endtrans %}</span>{% elif kin.get(pid) %}<span class="kin">{{ kin[pid].label }}</span>{% endif %}
+    {%- if note %}<span class="kin">{{ note }}</span>{% elif pid == ego %}<span class="kin">{% trans %}you{% endtrans %}</span>{% elif kin.get(pid) %}<span class="kin">{{ kin[pid].label|kinship }}</span>{% endif %}
   </a>
   {%- endif %}
 {% endmacro %}

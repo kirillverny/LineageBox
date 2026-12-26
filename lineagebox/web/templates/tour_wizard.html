@@ -3,7 +3,7 @@
 {% block main %}
 <nav class="crumbs"><a href="/tours">{% trans %}Tours{% endtrans %}</a><span class="sep">/</span>
   {%- if tour %}<a href="/tour/{{ tour.id }}">{{ tour.name }}</a><span class="sep">/</span><h1>{% trans %}Change{% endtrans %}</h1>
-  {%- else %}<h1>{% trans name=type.name %}New tour: {{ name }}{% endtrans %}</h1>{% endif %}</nav>
+  {%- else %}<h1>{% trans name=type.name|label %}New tour: {{ name }}{% endtrans %}</h1>{% endif %}</nav>
 {% if tour and not type %}<p class="meta">{% trans %}This tour isn't made from one of the kinds of tour (it was suggested for an
   occasion, or its kind is gone), so only its name can change.{% endtrans %}</p>{% endif %}
 
@@ -31,9 +31,9 @@
     {%- if relations %}
     <select name="relation" required aria-label="{{ _('Relationship') }}">
       <option value="">{% trans %}Pick a relationship{% endtrans %}</option>
-      {%- for key, name, n in relations %}<option value="{{ key }}"{% if key == spec.who.relation %} selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+      {%- for key, name, n in relations %}<option value="{{ key }}"{% if key == spec.who.relation %} selected{% endif %}>{{ name|kinship }} ({{ n }})</option>{% endfor %}
     </select>
-    {%- if spec.who.with_children or spec.who.with_partners %}<span class="hint">{% trans value=[(_("partners") if spec.who.with_partners else ""), (_("children") if spec.who.with_children else "")]|select|join(" and ") %}with their {{ value }}{% endtrans %}</span>{% endif %}
+    {%- if spec.who.with_children or spec.who.with_partners %}<span class="hint">{% trans value=[(_("partners") if spec.who.with_partners else ""), (_("children") if spec.who.with_children else "")]|select|list|joined %}with their {{ value }}{% endtrans %}</span>{% endif %}
     {%- else %}
     <p class="note">{% trans %}No relationships yet. Press <b>This is me</b> on your own page (under People), then add your family there.{% endtrans %}</p>
     {%- endif %}
@@ -41,7 +41,7 @@
   {%- endif %}
   {%- if "season" in asked %}
   <fieldset><legend>{% trans %}Which season?{% endtrans %}</legend>
-    {%- for s in seasons %}<label class="choice-inline"><input type="radio" name="season" value="{{ s }}" required{% if s == spec.when.season %} checked{% endif %}> {{ s|capitalize }}</label>{% endfor %}
+    {%- for s in seasons %}<label class="choice-inline"><input type="radio" name="season" value="{{ s }}" required{% if s == spec.when.season %} checked{% endif %}> {{ s|capitalize|label }}</label>{% endfor %}
     <span class="hint">{% if south %}{% trans %}Summer{% endtrans %}{% else %}{% trans %}Winter{% endtrans %}{% endif %} {% trans %}runs from December into February of the next year.{% endtrans %}</span>
   </fieldset>
   {%- endif %}

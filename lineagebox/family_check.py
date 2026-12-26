@@ -24,36 +24,41 @@ from urllib.parse import urlencode
 
 from lineagebox import events, family, settings
 from lineagebox.catalog import VISIBLE
+from lineagebox.i18n import N_
 
 OK_KEY = "family_checks_ok"  # settings: the keys of problems marked fine as they are
 
 # kind -> (heading, what it is and how to put it right)
 KINDS = {
-    "loop": ("Their own ancestor", "Going up from them through their parents comes back to them, which can't be: one "
-             "of the parent links is wrong (two people merged who were a parent and a child, say). Remove it on their "
-             "page."),
-    "one_parent": ("Only one parent", "One parent is entered. Link the other if they are in the catalog (one of the "
-                   "parent's partners, or anyone by name); mark it fine if they are unknown."),
-    "more_parents": ("More than two parents", "More than two are entered as parents by birth, as after two entries of "
-                     "one person were merged. If one of the parents is here twice, merge those two as well (Merge "
-                     "into, on the page of the one to go); if one adopted or fostered the child, or isn't their "
-                     "parent, say so on the child's page."),
-    "no_parents": ("Brothers and sisters with no parents", "Entered as siblings, with no parent by birth for any of "
-                   "them. A parent added to one of them is everyone's."),
-    "dates": ("Dates that can't be right", "Born before a parent, to a parent too young or too old, after a parent "
-              "died, or an event after their own death. One of the dates is probably wrong."),
-    "photos": ("Photos that don't fit the dates", "Named in photos taken before they were born, or years after they "
-               "died, or in a photo from before a parent was born. The name on the photo may be wrong, or the photo's "
-               "date: a scan of an old photo often has the day it was scanned. Open the photos to put them right, or "
-               "change the birth or death date."),
-    "twice": ("Maybe one person entered twice", "Names that could be the same person's. If they are, open the one to "
-              "go and use Merge into on its page."),
-    "no_sex": ("Parents with no sex set", "Family tree programs file each child under a father and a mother."),
-    "not_partners": ("Parents not entered as partners", "A child's two parents, never entered as partners (married, "
-                     "together or former). Add them as such on either parent's page."),
-    "two_partners": ("Two current partners", "Entered as together with more than one person living, as after two "
-                     "entries of one person were merged. Mark the one they parted from as former, or merge the two if "
-                     "they are one person."),
+    "loop": (N_("Their own ancestor"),
+        N_("Going up from them through their parents comes back to them, which can't be: one of the parent links is "
+           "wrong (two people merged who were a parent and a child, say). Remove it on their page.")),
+    "one_parent": (N_("Only one parent"),
+        N_("One parent is entered. Link the other if they are in the catalog (one of the parent's partners, or anyone "
+           "by name); mark it fine if they are unknown.")),
+    "more_parents": (N_("More than two parents"),
+        N_("More than two are entered as parents by birth, as after two entries of one person were merged. If one of "
+           "the parents is here twice, merge those two as well (Merge into, on the page of the one to go); if one "
+           "adopted or fostered the child, or isn't their parent, say so on the child's page.")),
+    "no_parents": (N_("Brothers and sisters with no parents"),
+        N_("Entered as siblings, with no parent by birth for any of them. A parent added to one of them is "
+           "everyone's.")),
+    "dates": (N_("Dates that can't be right"),
+        N_("Born before a parent, to a parent too young or too old, after a parent died, or an event after their own "
+           "death. One of the dates is probably wrong.")),
+    "photos": (N_("Photos that don't fit the dates"),
+        N_("Named in photos taken before they were born, or years after they died, or in a photo from before a parent "
+           "was born. The name on the photo may be wrong, or the photo's date: a scan of an old photo often has the "
+           "day it was scanned. Open the photos to put them right, or change the birth or death date.")),
+    "twice": (N_("Maybe one person entered twice"),
+        N_("Names that could be the same person's. If they are, open the one to go and use Merge into on its page.")),
+    "no_sex": (N_("Parents with no sex set"), N_("Family tree programs file each child under a father and a mother.")),
+    "not_partners": (N_("Parents not entered as partners"),
+        N_("A child's two parents, never entered as partners (married, together or former). Add them as such on either "
+           "parent's page.")),
+    "two_partners": (N_("Two current partners"),
+        N_("Entered as together with more than one person living, as after two entries of one person were merged. Mark "
+           "the one they parted from as former, or merge the two if they are one person.")),
 }
 YOUNGEST_PARENT, OLDEST_PARENT = 12, 70  # by birth; an adoptive or foster parent can be any age
 TWICE_YEARS = 3  # born further apart than this, two of one name are two people (a birth year read or typed wrong by one

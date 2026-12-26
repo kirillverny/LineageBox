@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from lineagebox import __version__, backup, catalog, progress, settings, storage, updates
+from lineagebox.i18n import gettext
 from lineagebox.web.common import ADMIN, IN_DOCKER, from_app
 from lineagebox.web.deps import con, page, site, viewer
 from lineagebox.web.site import SLOW_PAGE, Site
@@ -57,10 +58,10 @@ def start_update(s: Site = Depends(site)):
         raise HTTPException(409, "The updater isn't running here, so LineageBox can't update itself: see the steps "
                                  "under Version and updates.")
     if state["state"] == "updating" or state["requested"]:
-        return {"message": "An update is already on its way."}
+        return {"message": gettext("An update is already on its way.")}
     updates.request_update(s.cfg)
     s.release.update(at=-1e9)  # told again once the new version answers
-    return {"message": "Updating: LineageBox downloads the newest version and restarts with it."}
+    return {"message": gettext("Updating: LineageBox downloads the newest version and restarts with it.")}
 
 
 @router.post("/api/update/check", dependencies=[Depends(from_app)])
@@ -74,9 +75,9 @@ def check_for_update(c=Depends(con), s: Site = Depends(site)):
     found = updates.check(c, now, force=True) or {}
     s.release.update(at=-1e9)
     if found.get("problem"):
-        return {"message": f"Couldn't check: {found['problem']}"}
-    return {"message": f"LineageBox {found['version']} is out." if updates.newer(found.get("version", "")) else
-            "This is the newest version.", "reload": True}
+        return {"message": gettext("Couldn't check: %(problem)s") % {"problem": found["problem"]}}
+    return {"message": gettext("LineageBox %(version)s is out.") % {"version": found["version"]}
+            if updates.newer(found.get("version", "")) else gettext("This is the newest version."), "reload": True}
 
 
 @router.get("/status/live", response_class=HTMLResponse)
@@ -89,4 +90,4 @@ def status_live(request: Request, v=Depends(viewer), c=Depends(con), s: Site = D
 @router.post("/api/worker/run", dependencies=[Depends(from_app)])
 def run_worker(c=Depends(con)):
     settings.put(c, "run_requested", datetime.now().isoformat(timespec="seconds"))
-    return {"message": "The worker starts a pass within 15 seconds."}
+    return {"message": gettext("The worker starts a pass within 15 seconds.")}

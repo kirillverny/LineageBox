@@ -9,8 +9,8 @@ right as it is (a parent nobody knows), and it isn't listed again{% endtrans %}{
 {% for kind, words in kinds.items() if issues[kind] %}
 {% set ns.any = true %}
 <section class="family-issues" id="{{ kind }}">
-  <h2>{{ words[0] }} <small>{{ issues[kind]|length }}</small></h2>
-  <p class="meta">{{ words[1] }}</p>
+  <h2>{{ words[0]|label }} <small>{{ issues[kind]|length }}</small></h2>
+  <p class="meta">{{ words[1]|label }}</p>
   <ul class="issues">
   {%- for i in issues[kind] %}
     {%- set row = "issue-" ~ kind ~ "-" ~ loop.index %}

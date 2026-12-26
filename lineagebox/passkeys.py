@@ -35,6 +35,7 @@ from webauthn.helpers.structs import (AuthenticatorSelectionCriteria, Authentica
 
 from lineagebox import accounts, clock, errors, https
 from lineagebox.config import Config
+from lineagebox.i18n import N_, gettext
 
 RP_NAME = "Family photos"  # what a phone may show beside the site's name when it offers the passkey
 INVITE_DAYS = 7
@@ -42,7 +43,7 @@ ADMIN_INVITE_HOURS = 24
 RECENT_MINUTES = 15
 FIRST_HOURS = 3
 TIMEOUT = 300  # seconds the browser gives the person to unlock the phone or computer; a start is kept as long
-NOT_CHECKED = "That passkey couldn't be checked. Try again."
+NOT_CHECKED = N_("That passkey couldn't be checked. Try again.")
 
 
 class Problem(errors.Problem):
@@ -75,15 +76,15 @@ def why_not(cfg: Config) -> str | None:
     """Why passkeys can't be set up (made) now, in words for the Settings pages; None when they can."""
     name = domain(cfg)
     if not name:
-        return ("Passkeys need the address the family opens the photos by: set Address from outside under "
-                "Settings → Family accounts → Sign-in, like https://photos.example.com.")
+        return gettext("Passkeys need the address the family opens the photos by: set Address from outside under "
+                       "Settings → Family accounts → Sign-in, like https://photos.example.com.")
     if _is_address(name):
         return (f"Passkeys need a name, such as photos.example.com, not an address like {name}: browsers only make "
                 "passkeys for names. Set one as the Address from outside.")
     if not (cfg.tls_cert or cfg.trusted_proxies):
-        return (f"Passkeys need HTTPS, and LineageBox is served over plain HTTP. Turn HTTPS on under Settings → "
-                f"Address and HTTPS: a certificate for {name}, or a reverse proxy that does HTTPS in front of "
-                "LineageBox.")
+        return gettext("Passkeys need HTTPS, and LineageBox is served over plain HTTP. Turn HTTPS on under "
+                       "Settings → Address and HTTPS: a certificate for %(name)s, or a reverse proxy that does HTTPS in front of "
+                       "LineageBox.") % {"name": name}
     if cfg.tls_cert and not cfg.trusted_proxies:
         cert = https.about(cfg)
         if cert is None:

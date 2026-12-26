@@ -116,7 +116,7 @@ is then 5 June, and a folder named "Party 5.6.98" is from 5 June 1998 (unticked,
 | `[web] hover_preview_ms` | 500 | Page | Milliseconds of pointing at a photo before it shows larger; 0 never. |
 | `[web] introduce_every` | `day` | Page | How often the menu marks Historical when a paper of someone's family is waiting to be introduced to them: `day`, `week` or `never` (the Historical page still offers one). |
 | `[web] memories_keep`, `[web] memories_unit` | 1, `days` | Page | How long each person's memories on Home are kept before new ones are made: 1 to 999 `minutes`, `hours`, `days` or `weeks`. Days and weeks go by the calendar (1 day: new memories each day, from the first visit). New photos for someone to see also make theirs new, at most once an hour. |
-| `[web] language` | none (English) | | Once a translation is installed ([translating](translating.md)): the pages' language for a browser that asks for none LineageBox has (`de`, `pt_BR`). A browser's own choice (the round button → Language) and its languages come first. |
+| `[web] language` | none (English) | | The pages' language for a browser that asks for none LineageBox has (`ja`, `ko`, `ru`, or [another translation](translating.md)). What someone picked (the round button → Language) and their browser's languages come first. |
 
 ### Family accounts
 

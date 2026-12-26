@@ -79,7 +79,7 @@
     <h3>{% trans %}Documents{% endtrans %}</h3>
     <div class="book-docs">
       {%- for d in ch.documents %}
-      <figure><img src="/p/{{ d.sha256 }}" alt="{{ d.title }}"><figcaption>{{ d.title }} <span class="hint inline">{{ d.kind }}</span></figcaption></figure>
+      <figure><img src="/p/{{ d.sha256 }}" alt="{{ d.title }}"><figcaption>{{ d.title }} <span class="hint inline">{{ d.kind|label }}</span></figcaption></figure>
       {%- endfor %}
     </div>
     {%- endif %}
@@ -87,7 +87,7 @@
     <h3>{% trans %}Photos{% endtrans %}</h3>
     {%- for year, photos in ch.photos %}
     <div class="book-year">
-      <h4>{{ year }}</h4>
+      <h4>{{ _("Undated") if year == "Undated" else year }}</h4>
       <div class="book-photos">
         {%- for p in photos %}
         <figure><a href="/image/{{ p.id }}"><img src="/t/{{ p.sha }}" alt="{{ p.caption or _('Photo from %(when)s', when=p.when) }}"></a>

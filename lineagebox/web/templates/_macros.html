@@ -18,7 +18,7 @@
   <a class="tile" href="/image/{{ im.id }}?ctx={{ ctx|urlencode }}" title="{{ im.taken_at|date }}"{% if part %} id="t{{ im.id }}" data-ym="{{ (im.taken_at or '')[:7] }}"{% endif %}{% if shape %} style="--r: {{ shape.ratio }}"{% endif %}>
     {{ tile_img(im, alts, shape) }}
     {%- if im.media == "video" %}<span class="badge video" title="{{ _('Video') }}">▶ {{ im.duration|duration }}</span>{% elif im.media == "audio" %}<span class="badge video sound" title="{{ _('Sound recording') }}">🎙 {{ im.duration|duration }}</span>{% endif %}
-    {%- if date_source_label[im.taken_at_source] %}{% set ns.guessed = true %}<span class="badge" title="{{ date_source_label[im.taken_at_source] }}">≈</span>{% endif %}
+    {%- if date_source_label[im.taken_at_source] %}{% set ns.guessed = true %}<span class="badge" title="{{ date_source_label[im.taken_at_source]|label }}">≈</span>{% endif %}
   </a>
 {%- endfor %}
 </div>
@@ -285,7 +285,7 @@
   {%- if where %}<span class="where" title="{{ where.full }}">📍 {{ where.place }}</span>
   {%- else %}<span class="where missing">{% trans %}📍 No place{% endtrans %}</span>{% endif %}
   {%- if not p.taken_at %}<span class="when missing">{% trans %}📅 No date{% endtrans %}</span>
-  {%- else %}<span class="when" data-early-title="{{ _('Taken before the photo ahead of it') }}"{% if p.id in facts.early %} title="{{ _('Taken before the photo ahead of it') }}"{% endif %}>{{ p.date_text if p.taken_at_source == "user" and p.date_text else p.taken_at|date }}</span>{% endif %}
+  {%- else %}<span class="when" data-early-title="{{ _('Taken before the photo ahead of it') }}"{% if p.id in facts.early %} title="{{ _('Taken before the photo ahead of it') }}"{% endif %}>{{ p.date_text|photo_date if p.taken_at_source == "user" and p.date_text else p.taken_at|date }}</span>{% endif %}
 </span>
 {%- endmacro %}
 

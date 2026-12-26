@@ -342,12 +342,14 @@ Templates are in `web/templates`, and `web/static/app.js` drives the pages.
 
 ## Other languages
 
-LineageBox is written in English and ships only English, but everything the web app shows goes through gettext, so a
-translation is a catalog added under `lineagebox/locale/<language>/LC_MESSAGES/` ([translating](translating.md)).
+LineageBox is written in English, and what the web app shows goes through gettext, so a translation is a catalog under
+`lineagebox/locale/<language>/LC_MESSAGES/` ([translating](translating.md)). Japanese, Korean and Russian are shipped.
 `i18n.py` holds it together:
 
-- **Which language**: the gate in `web/app.py` picks one for each request (`i18n.choose`: the browser's own choice from
-  the round button → Language, a `lang` cookie set by `web/routes/language.py`; else the first language its
+- **Which language**: the gate in `web/app.py` picks one for each request (`i18n.choose`: the one picked under the
+  round button → Language, which `web/routes/language.py` keeps with the account (`account.language`), for every
+  browser they sign in with, and in this browser's `lang` cookie, for the sign-in page and where there are no accounts;
+  else the first language the browser's
   Accept-Language asks for that is installed; else `[web] language`; else English) and sets it for the request
   (`i18n.speaking`, a context variable), so templates, the help and any Python code that runs for the request speak it.
   With English only, every visitor gets English and nothing in a page changes.
@@ -363,14 +365,21 @@ translation is a catalog added under `lineagebox/locale/<language>/LC_MESSAGES/`
   0-199, worked out from the catalog's rule, since the pages' scripts can't evaluate one (no `eval` under the
   Content-Security-Policy). English pages carry nothing.
 - **The help** (`web/help.py`) marks its texts `N_()` and translates them as it hands them to `_help.html`.
+- **Python code**: an answer's `message` is translated where it is made, and an error where it is answered (`answer()` in
+  `web/deps.py`; `errors.Problem` fills in its own values), so each stays plain English where it is raised. Labels in
+  tables are marked `N_()` and shown through the `label` filter. What is stored (Recent changes, the activity list,
+  kinds of document and event) stays English, and what the code reads does too.
+- **Relationships** (`kin_words.py`): `family.py` works relationships out in English, and the `kinship` filter says
+  them in the viewer's language from their parts. A word typed or picked comes back through `kin_words.entered`.
+- **Dates of the family tree**: `events.show_date` is what a date box holds and reads back, always English;
+  `events.say_date` (the `gdate` filter) is what a page says. A photo's date set by hand (`image.date_text`) is kept and
+  typed in `dates.photo_date`'s English words, and said by `dates.say_date` (the `photo_date` filter).
 - **The family's words** (`wording.py`, the table `wording`): a name or caption said in several languages. For a GET,
   `deps.con` has `access.scope` read `person`, `comment`, `album` and `document` through temporary views whose words are
   those in the request's language, where there are any, so no query for a page asks for them. Changes, the worker, apps'
   tokens and the pages of `wording.AS_WRITTEN` read the tables as they are, and a query that names `main.person` does
   too. A form that changes the words fills its box from `wording.of`, never from what the page shows. A tag's name is
   its address: templates show `tag_word(name)`. What `Site.keep` keeps, it keeps for each language.
-- **Not yet**: the messages the Python code makes (`errors.Problem`, answers' `message`, activity lines, kinship and
-  GEDCOM date words) are English; [development](development.md#text-people-read) says how they would be wrapped.
 
 ## Code map
 
@@ -391,7 +400,7 @@ translation is a catalog added under `lineagebox/locale/<language>/LC_MESSAGES/`
 | Accounts | `accounts.py`, `passkeys.py`, `access.py`, `sharing.py`, `changes.py`, `uploads.py`, `https.py` (certificates), `address.py` (a free address, `acme.py` its certificate), `serving.py` (the web server following them) |
 | Status | `progress.py`, `downloads.py`, `storage.py` (how full the disks are), `activity.py` (activity lines, services' problems), `retry.py`, `updates.py` (new releases), `first_run.py` (the first steps on a new LineageBox), `telemetry.py` (the daily usage report, [usage reports](telemetry.md)) |
 | Telling the family | `outbox.py` (New for you: events, who may see each, admins' alerts), `devices.py` (photo frames' device links), `web/frames.py` |
-| Shared | `errors.py` (`Problem`: what can't be done, in words for the person), `wording.py` (the family's words in other languages), `i18n.py` (other languages: the request's language, the templates' and help's gettext, the formats of dates and numbers; `web/routes/language.py` keeps a browser's choice), `tools.py` (running ffmpeg and ExifTool), `power.py` (keeps Windows awake through a long stage) |
+| Shared | `errors.py` (`Problem`: what can't be done, in words for the person), `wording.py` (the family's words in other languages), `i18n.py` (other languages: the request's language, the templates' and help's gettext, the formats of dates and numbers; `web/routes/language.py` keeps what someone picked), `kin_words.py` (relationships in other languages), `tools.py` (running ffmpeg and ExifTool), `power.py` (keeps Windows awake through a long stage) |
 | Whisper service | `whisper_service/` (FastAPI in front of whisper.cpp; its own image) |
 | The project's services | `names/` (the free-address service, ourplace.here: `lineagebox names serve`), `telemetry_service/` (the usage report service, telemetry.lineagebox.com: `lineagebox telemetry serve`); each its own small app, with no catalog |
 

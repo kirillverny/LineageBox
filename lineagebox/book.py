@@ -14,6 +14,7 @@ from datetime import date
 
 from lineagebox import comments, documents, events, family, tours
 from lineagebox.catalog import VISIBLE
+from lineagebox.i18n import gettext, joined
 
 PER_YEAR = 4          # photos a year in one person's book...
 MOST_PHOTOS = 120     # ...and at most this many
@@ -58,13 +59,13 @@ def years(con: sqlite3.Connection, pid: int) -> str:
     if born and died:
         return f"{born}–{died}"
     if born:
-        return f"born {born}"
-    return f"died {died}" if died and died != "?" else ""
+        return gettext("born %(year)s") % {"year": born}
+    return gettext("died %(year)s") % {"year": died} if died and died != "?" else ""
 
 
 def life(con: sqlite3.Connection, pid: int) -> list[dict]:
     """Their life events, in date order, in words: what (and with whom: a marriage's partner), when and where."""
-    return [{"what": events.label(e), "when": events.show_date(e["date"]), "where": e["place"] or "",
+    return [{"what": events.label(e), "when": events.say_date(e["date"]), "where": e["place"] or "",
              "note": e["note"] or ""} for e in events.for_person(con, pid)]
 
 
@@ -77,13 +78,15 @@ def kin(g: family.Graph, con: sqlite3.Connection, pid: int) -> list[tuple[str, l
         said = ", ".join(x for x in (years(con, q), how) if x)
         return f"{g.name(q)} ({said})" if said else g.name(q)
 
-    parent = {"adopted": "adoptive", "foster": "foster"}
-    out = [("Parents", [named(p["id"], parent.get(p["how"], "")) for p in links["parents"]]),
-           ("Partners", [named(q["id"]) + ("" if q["current"] else ", former") for q in links["partners"]]),
-           ("Brothers and sisters", [named(s["id"], "foster" if s["foster"] else "half" if s["half"] else
-                                           "step" if s["step"] else "")
-                                     for s in links["siblings"]]),
-           ("Children", [named(c["id"], "" if c["how"] == "birth" else c["how"]) for c in links["children"]])]
+    words = {"birth": "", "adopted": gettext("adopted"), "foster": gettext("foster")}
+    beside = lambda s: (words["foster"] if s["foster"] else gettext("half") if s["half"] else  # noqa: E731
+                        gettext("step") if s["step"] else "")
+    out = [(gettext("Parents"), [named(p["id"], gettext("adoptive") if p["how"] == "adopted" else words[p["how"]])
+                                 for p in links["parents"]]),
+           (gettext("Partners"), [named(q["id"]) + ("" if q["current"] else gettext(", former"))
+                                  for q in links["partners"]]),
+           (gettext("Brothers and sisters"), [named(s["id"], beside(s)) for s in links["siblings"]]),
+           (gettext("Children"), [named(c["id"], words[c["how"]]) for c in links["children"]])]
     return [(label, names) for label, names in out if names]
 
 
@@ -154,7 +157,7 @@ def book(con: sqlite3.Connection, pid: int, branch: bool = False) -> dict | None
     here = {p for p, _ in people}
     everyone = len(descendants(g, pid, len(g.people))) if branch else 1
     first = [ch["name"] for ch in chapters if ch["depth"] == 0]
-    return {"title": first[0] if len(first) == 1 else f"{', '.join(first[:-1])} and {first[-1]}",
+    return {"title": joined(first),
             "branch": branch, "chapters": chapters, "left_out": everyone - len(people),
             "more_in": [p for p, _ in people if p != pid and not here.issuperset(_children(g, p))] if branch else [],
             "made": date.today()}

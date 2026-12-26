@@ -14,6 +14,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from lineagebox import events, family, historical
+from lineagebox.i18n import N_, gettext
 
 
 @dataclass(frozen=True)
@@ -28,30 +29,30 @@ class Theme:
 
 
 THEMES = (
-    Theme("immigration", "Immigration", "Crossing to a new country, and becoming its citizens",
+    Theme("immigration", N_("Immigration"), N_("Crossing to a new country, and becoming its citizens"),
           frozenset({"IMMI", "EMIG", "NATU"}), frozenset({"immigration", "emigration", "naturalization", "arrival"}),
           r"\b(immigra\w*|emigra\w*|naturali[sz]\w*|citizenship|oath of allegiance|passenger list|steerage)\b",
           r"immigra|emigra|naturali|citizen|came to america|came over|arriv|ship|passeng|journey"),
-    Theme("service", "Military service", "Wars, the draft and service in uniform",
+    Theme("service", N_("Military service"), N_("Wars, the draft and service in uniform"),
           frozenset({"MILI"}), frozenset({"military", "military service", "war"}),
           r"\b(army|navy|marines?|air force|coast guard|national guard|enlisted|drafted|regiment|infantry|"
           r"artillery|cavalry|militia|soldier|sailor|veteran|honorably discharged)\b",
           r"\bwars?\b|army|navy|militar|soldier|veteran|enlist|draft|marine|air force|uniform|service"),
-    Theme("weddings", "Weddings", "Your parents' and grandparents' generations",
+    Theme("weddings", N_("Weddings"), N_("Your parents' and grandparents' generations"),
           search=r"wedding|marri|bride|groom"),
-    Theme("office", "Public service", "Offices they were elected or appointed to, and ran for",
+    Theme("office", N_("Public service"), N_("Offices they were elected or appointed to, and ran for"),
           frozenset(), frozenset({"office", "public office", "election", "political office"}),
           r"\b(elected|appointed|mayor|council(?:man|men|or)?|justice of the peace|postmaster|commissioners?|"
           r"legislat\w*|senator|congress\w*|judge|sheriff|constable|trustee|school board|township clerk|"
           r"treasurer of|assessor|candidate)\b",
           r"office|elect|appoint|mayor|council|politic|justice|postmaster|commission|legislat|senat|congress|judge|"
           r"sheriff|constable|public service"),
-    Theme("land", "Land and farms", "Farms and land bought and sold, homesteads and deeds",
+    Theme("land", N_("Land and farms"), N_("Farms and land bought and sold, homesteads and deeds"),
           frozenset({"PROP"}), frozenset({"land", "property", "purchase", "homestead", "deed"}),
           r"\b(acres?|homestead\w*|deed(?:ed|s)?|land patent|land warrant|(?:bought|sold|purchased)\b[^.;]{0,60}"
           r"\b(?:farm|land|lots?|acres?|property|tract|house|home|homestead|quarter section))\b",
           r"\bland|farm|deed|acre|homestead|propert|bought|sold"),
-    Theme("honors", "Honors", "Medals, awards and prizes",
+    Theme("honors", N_("Honors"), N_("Medals, awards and prizes"),
           frozenset(), frozenset({"honor", "award", "medal"}),
           r"\b(medals?|award(?:ed)?|silver star|bronze star|purple heart|distinguished|valedictorian|"
           r"salutatorian|prizes?|honor roll|cum laude|decorated)\b",
@@ -174,13 +175,14 @@ def collect(con: sqlite3.Connection) -> dict:
         directs = [r for r, line in direct.items() if any(p in line for p in pids)]
         if not keys and not (directs and e["tag"] == "MARR"):  # older weddings of each line: the timeline's
             continue
-        label = (events.PERSON_EVENTS if e["person_id"] is not None else events.COUPLE_EVENTS).get(e["tag"], e["tag"])
+        label = gettext((events.PERSON_EVENTS if e["person_id"] is not None else events.COUPLE_EVENTS).get(
+            e["tag"], e["tag"]))
         if e["tag"] == "EVEN" and e["type"]:
             label = e["type"]
         what = _words(e["note"]) if e["tag"] not in events.ATTRIBUTES else said
         m = {"themes": keys, "event": e["id"], "label": label,
              "what": _short(what) if what and what.lower() != label.lower() else "",
-             "date": events.show_date(e["date"]), "sort": e["sort_date"], "year": _year(e["sort_date"]),
+             "date": events.say_date(e["date"]), "sort": e["sort_date"], "year": _year(e["sort_date"]),
              "place": e["place"] or "", "wedding": e["tag"] == "MARR", "directs": directs,
              "bloods": [r for r, kin in blood.items() if any(p in kin for p in pids)], **who(pids)}
         m["theme"] = keys[0] if keys else "weddings"

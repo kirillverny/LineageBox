@@ -20,7 +20,8 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from lineagebox import camera_clock, changes, face_ages
-from lineagebox.web.common import ADMIN, added_by, from_app
+from lineagebox.i18n import gettext, ngettext, number
+from lineagebox.web.common import ADMIN, added_by, from_app, said_photos
 from lineagebox.web.deps import con, page, site, viewer
 from lineagebox.web.site import Site
 
@@ -116,7 +117,8 @@ def new_stretch(body: NewStretch, v=Depends(viewer), c=Depends(con)):
     with changes.tracking(c, v, "dates", f"Put right {body.camera}'s clock", _specs(body.camera)) as kept:
         new_id = camera_clock.create(c, body.camera, body.first_id, body.last_id, body.image_id, body.day, body.time,
                                      added_by(v))
-    return {"message": f"Moved the dates of {_photos(_held(c, camera_clock.stretch(c, new_id)))}.", "undo": kept.id}
+    return {"message": gettext("Moved the dates of %(photos)s.") % {
+        "photos": said_photos(_held(c, camera_clock.stretch(c, new_id)))}, "undo": kept.id}
 
 
 @router.post("/api/camera-clock/{stretch_id}/pin", dependencies=[Depends(from_app)])
@@ -125,7 +127,8 @@ def pin(stretch_id: int, body: PinBody, v=Depends(viewer), c=Depends(con)):
     s = _stretch_or_404(c, stretch_id)
     with changes.tracking(c, v, "dates", f"Put right {s['camera']}'s clock", _specs(s["camera"])) as kept:
         camera_clock.pin(c, s, body.image_id, body.day, body.time)
-    return {"message": f"Dated. The {_photos(_held(c, s))} with it moved too.", "undo": kept.id, "reload": True}
+    said = gettext("Dated. The %(photos)s with it moved too.") % {"photos": said_photos(_held(c, s))}
+    return {"message": said, "undo": kept.id, "reload": True}
 
 
 @router.post("/api/camera-clock/{stretch_id}/unpin", dependencies=[Depends(from_app)])
@@ -133,7 +136,7 @@ def unpin(stretch_id: int, body: PhotoBody, v=Depends(viewer), c=Depends(con)):
     s = _stretch_or_404(c, stretch_id)
     with changes.tracking(c, v, "dates", f"Put right {s['camera']}'s clock", _specs(s["camera"])) as kept:
         camera_clock.unpin(c, s, body.image_id)
-    return {"message": "Forgotten: the other photos you dated say how far these move.", "undo": kept.id,
+    return {"message": gettext("Forgotten: the other photos you dated say how far these move."), "undo": kept.id,
             "reload": True}
 
 
@@ -143,10 +146,12 @@ def bounds(stretch_id: int, body: BoundsBody, v=Depends(viewer), c=Depends(con))
     s = _stretch_or_404(c, stretch_id)
     with changes.tracking(c, v, "dates", f"Put right {s['camera']}'s clock", _specs(s["camera"])) as kept:
         dropped = camera_clock.bounds(c, s, body.first_id, body.last_id, body.to_end)
-    held = _photos(_held(c, camera_clock.stretch(c, stretch_id)))
-    left = (f" {_photos(dropped)} you dated {'is' if dropped == 1 else 'are'} no longer in it, so "
-            f"{'its date is' if dropped == 1 else 'their dates are'} forgotten." if dropped else "")
-    return {"message": f"Now {held}.{left}", "undo": kept.id, "reload": True}
+    said = gettext("Now %(photos)s.") % {"photos": said_photos(_held(c, camera_clock.stretch(c, stretch_id)))}
+    if dropped:
+        said += " " + ngettext("%(n)s photo you dated is no longer in it, so its date is forgotten.",
+                               "%(n)s photos you dated are no longer in it, so their dates are forgotten.",
+                               dropped) % {"n": number(dropped)}
+    return {"message": said, "undo": kept.id, "reload": True}
 
 
 @router.post("/api/camera-clock/{stretch_id}/remove", dependencies=[Depends(from_app)])
@@ -155,5 +160,6 @@ def remove(stretch_id: int, v=Depends(viewer), c=Depends(con)):
     held = _held(c, s)
     with changes.tracking(c, v, "dates", f"Put back {s['camera']}'s dates", _specs(s["camera"])) as kept:
         camera_clock.remove(c, s)
-    return {"message": f"Put back: {_photos(held)} {'has' if held == 1 else 'have'} the camera's dates again.",
+    return {"message": ngettext("Put back: %(n)s photo has the camera's dates again.",
+                                "Put back: %(n)s photos have the camera's dates again.", held) % {"n": number(held)},
             "undo": kept.id, "reload": True}

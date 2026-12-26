@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from lineagebox import apps, i18n, passkeys
+from lineagebox.i18n import gettext
 from lineagebox.web.common import MEMBER, PUBLIC, client_ip, from_app, recently_signed_in, tries_from
 from lineagebox.web.deps import page, site, viewer
 from lineagebox.web.site import Site
@@ -232,4 +233,4 @@ def remove(grant_id: int, v=Depends(viewer), s: Site = Depends(site)):
         if g is None or (g["account_id"] != v.account_id and not v.admin):
             raise HTTPException(404, "No such app")
         apps.revoke(c, grant_id)
-    return {"message": "Taken back: it can't reach LineageBox any more.", "reload": True}
+    return {"message": gettext("Taken back: it can't reach LineageBox any more."), "reload": True}

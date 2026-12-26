@@ -267,8 +267,8 @@ def existing_person_id(con: sqlite3.Connection, name: str, pid: int | None = Non
     if len(found) == 1:
         return found[0]
     if found:
-        raise Problem(f"{len(found)} people are called {name}: pick the one you mean from the names suggested as you "
-                      "type.")
+        raise Problem("%(n)s people are called %(name)s: pick the one you mean from the names suggested as you type.",
+                      n=len(found), name=name)
     return None
 
 
@@ -283,7 +283,7 @@ def person_from_box(con: sqlite3.Connection, value) -> int:
         return int(value)
     found = existing_person_id(con, value)
     if found is None:
-        raise Problem(f"Nobody in the tree is called {' '.join(value.split())}.")
+        raise Problem("Nobody in the tree is called %(name)s.", name=" ".join(value.split()))
     return found
 
 

@@ -8,7 +8,9 @@ import json
 import re
 
 from lineagebox import albums, catalog, changes, journeys, places, towns, writeback
-from lineagebox.web.common import ADMIN, MEMBER, ImageIds, PlaceBody, PlaceConfirmBody, from_app, images_or_404
+from lineagebox.i18n import gettext
+from lineagebox.web.common import (ADMIN, MEMBER, ImageIds, PlaceBody, PlaceConfirmBody, from_app, images_or_404,
+                                   said_photos)
 from lineagebox.web.deps import con, page, site, viewer, writer
 from lineagebox.web.site import Site
 
@@ -196,7 +198,7 @@ def place_image(image_id: int, body: SpotBody, v=Depends(viewer), c=Depends(con)
         raise HTTPException(400, str(e)) from None
     where = places.photo_place(c, image_id, catalog.image(c, image_id))
     return {"undo": kept.id, "label": where["label"] if where else None,
-            "message": "Taken off the map." if body.clear else "Saved where it was taken."}
+            "message": gettext("Taken off the map.") if body.clear else gettext("Saved where it was taken.")}
 
 
 @router.post("/api/selection/place", dependencies=[Depends(from_app)])
@@ -221,9 +223,11 @@ def place_selection(body: SpotsBody, v=Depends(viewer), c=Depends(con), w=Depend
     except places.Problem as e:
         raise HTTPException(400, str(e)) from None
     label = None if body.clear else places.place_name(body.name) or places.HandPlaces(c).label(body.lat, body.lon)
-    message = (f"Took {_photos(len(ids))} off the map." if body.clear else
-               f"Saved {_photos(len(ids))}" + (f" at {label}." if label else " where they were taken."))
-    return {"undo": kept.id, "label": label, "message": message}
+    message = (gettext("Took %(photos)s off the map.") if body.clear else
+               gettext("Saved %(photos)s at %(place)s.") if label else
+               gettext("Saved %(photos)s where they were taken."))
+    return {"undo": kept.id, "label": label,
+            "message": message % {"photos": said_photos(len(ids)), "place": label}}
 
 
 @router.post("/api/folders/{folder_id}/place", dependencies=[Depends(from_app)])
@@ -241,7 +245,8 @@ def place_folder(folder_id: int, body: SpotBody, v=Depends(viewer), c=Depends(co
                 places.place_folder(c, folder_id, body.lat, body.lon, v.account_id, body.name)
     except places.Problem as e:
         raise HTTPException(400, str(e)) from None
-    return {"undo": kept.id, "message": "Taken off the map." if body.clear else "Saved where its photos were taken."}
+    return {"undo": kept.id, "message": gettext("Taken off the map.") if body.clear else
+            gettext("Saved where its photos were taken.")}
 
 
 @router.post("/api/images/{image_id}/write-file", dependencies=[Depends(from_app)])
@@ -250,4 +255,4 @@ def write_file(image_id: int, c=Depends(con), s: Site = Depends(site)):
     if catalog.image(c, image_id) is None:
         raise HTTPException(404, "No such photo")
     writeback.write_family(c, s.cfg, image_id)  # its Problem is answered as a 409 with its words
-    return {"message": "Written into the file.", "reload": True}
+    return {"message": gettext("Written into the file."), "reload": True}

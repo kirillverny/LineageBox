@@ -119,7 +119,7 @@ they are, and <a href="/cleanup/changes">Recent changes</a> can undo it.{% endtr
         {%- if p.flagged %}<span class="clock-mark warn" aria-label="{{ _('Someone in it not born yet') }}">⚠</span>{% endif %}
         {%- if p.pinned %}<span class="clock-mark pin" aria-label="{{ _('You said when it was really taken') }}">📌</span>{% endif %}
         {%- if p.media == "video" %}<span class="clock-mark video" aria-label="{{ _('A video') }}">▶</span>{% endif %}
-        <span class="when">{{ p.own[11:16] }}{% if p.taken_at != p.own %} <b>→ {{ p.date_text if p.by_hand and p.date_text else p.taken_at|date(false) }}</b>{% endif %}</span>
+        <span class="when">{{ p.own[11:16] }}{% if p.taken_at != p.own %} <b>→ {{ p.date_text|photo_date if p.by_hand and p.date_text else p.taken_at|date(false) }}</b>{% endif %}</span>
       </a>
       {%- endfor %}
     </div>
@@ -158,7 +158,7 @@ they are, and <a href="/cleanup/changes">Recent changes</a> can undo it.{% endtr
       <dl class="clock-facts">
         <dt>{% trans %}The camera dated it{% endtrans %}</dt><dd>{{ x.own|date }}</dd>
         {%- if x.taken_at != x.own %}
-        <dt>{% trans %}Dated now{% endtrans %}</dt><dd>{{ x.date_text if x.by_hand and x.date_text else x.taken_at|date }}{% if x.by_hand %} <span class="hint inline">{% trans %}set by hand: stays{% endtrans %}</span>{% endif %}</dd>
+        <dt>{% trans %}Dated now{% endtrans %}</dt><dd>{{ x.date_text|photo_date if x.by_hand and x.date_text else x.taken_at|date }}{% if x.by_hand %} <span class="hint inline">{% trans %}set by hand: stays{% endtrans %}</span>{% endif %}</dd>
         {%- endif %}
         {%- if x.people %}
         <dt>{% trans %}In it{% endtrans %}</dt>

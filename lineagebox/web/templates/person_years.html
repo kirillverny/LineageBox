@@ -38,14 +38,14 @@
         <option value="0.6">{% trans %}Fast{% endtrans %}</option>
       </select></label>
   </div>
-  <p class="years-photo"><span data-years-date>{{ first.date_text or first.taken_at|date(false) }}</span> ·
+  <p class="years-photo"><span data-years-date>{{ first.date_text|photo_date or first.taken_at|date(false) }}</span> ·
     <a data-years-open href="/image/{{ first.image_id }}?ctx={{ ctx|urlencode }}">{% trans %}Open the photo{% endtrans %}</a>
     <button type="button" class="quiet" data-years-other{% if years[0].faces|length < 2 %} hidden{% endif %} title="{{ _("This year's next clearest face (remembered in this browser)") }}">{% trans %}Another from this year{% endtrans %}</button></p>
   {#- a button for each year: its face, and its best faces for the player (the first shown, Another the next) #}
   <ol class="years-strip">
     {%- for y in years %}
     {%- set fs = namespace(faces=[]) %}
-    {%- for f in y.faces %}{% set fs.faces = fs.faces + [{"id": f.id, "image": f.image_id, "when": f.date_text or f.taken_at|date(false), "age": _("age %(age)s", age=f.age) if f.age else ""}] %}{% endfor %}
+    {%- for f in y.faces %}{% set fs.faces = fs.faces + [{"id": f.id, "image": f.image_id, "when": f.date_text|photo_date or f.taken_at|date(false), "age": _("age %(age)s", age=f.age) if f.age else ""}] %}{% endfor %}
     <li><button type="button" data-years-go="{{ loop.index0 }}" data-year="{{ y.year }}" data-alt="{{ _('%(name)s in %(year)s', name=person.name, year=y.year) }}" data-faces='{{ fs.faces|tojson }}'{% if loop.first %} aria-current="true"{% endif %}>
       <img src="/face/{{ y.faces[0].id }}" alt="" loading="lazy" width="56" height="56"><span>{{ y.year }}</span></button></li>
     {%- endfor %}

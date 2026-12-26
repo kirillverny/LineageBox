@@ -43,7 +43,7 @@
   <p><label>{% trans %}Name{% endtrans %} <input name="name" maxlength="80" required placeholder="{{ _('Kitchen tablet') }}"></label>
     <span class="hint">{% trans %}So you know which link is which: where the frame is, or whose it is.{% endtrans %}</span></p>
   <p><label>{% trans %}Shows{% endtrans %} <select name="view">
-      {%- for key, label in views.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+      {%- for key, label in views.items() %}<option value="{{ key }}">{{ label|label }}</option>{% endfor %}
     </select></label></p>
   <p data-show-if="view=memories"><label>{% trans %}Memories as{% endtrans %} <select name="account_id">
       <option value="all">{% trans %}the whole library sees them (everything){% endtrans %}</option>

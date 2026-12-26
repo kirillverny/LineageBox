@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
-{% block title %}{{ img.date_text if img.taken_at_source == "user" else img.taken_at|date(false) }}{% endblock %}
+{% block title %}{{ img.date_text|photo_date if img.taken_at_source == "user" else img.taken_at|date(false) }}{% endblock %}
 {%- set cap = words.caption %}
 {%- set said = cap.text if cap else (ai.caption if ai else "") %}
 {%- set boxed = faces|selectattr("frame", "none")|list if not is_video and not img.error else [] %}
@@ -76,7 +76,7 @@
   <aside class="info" data-sheet>
     <button type="button" class="sheet-handle" data-sheet-toggle aria-expanded="false" aria-label="{{ _('Show the details') }}">
       <span class="grip" aria-hidden="true"></span>
-      <span class="sheet-peek">{% if put_away %}{% trans %}In the Removed folder{% endtrans %} · {% endif %}{{ img.date_text if img.taken_at_source == "user" else img.taken_at|date(false) }}{% if place and place.label %} · {{ place.label[:1]|upper }}{{ place.label[1:] }}{% endif %}{% if said %} — {{ said|truncate(60) }}{% endif %}</span>
+      <span class="sheet-peek">{% if put_away %}{% trans %}In the Removed folder{% endtrans %} · {% endif %}{{ img.date_text|photo_date if img.taken_at_source == "user" else img.taken_at|date(false) }}{% if place and place.label %} · {{ place.label[:1]|upper }}{{ place.label[1:] }}{% endif %}{% if said %} — {{ said|truncate(60) }}{% endif %}</span>
     </button>
 
     {%- if put_away %}
@@ -92,7 +92,7 @@
       <div class="when-head">
         <div class="when-main">
           <h2 class="vh">{% trans %}Taken{% endtrans %}</h2>
-          <p class="when-date">{% if img.taken_at_source == "user" %}{{ img.date_text }}{% else %}{{ img.taken_at|date }}{% endif %}</p>
+          <p class="when-date">{% if img.taken_at_source == "user" %}{{ img.date_text|photo_date }}{% else %}{{ img.taken_at|date }}{% endif %}</p>
           {%- if img.taken_at_source == "user" %}
           <p class="hint">{% trans auto_taken_at=img.auto_taken_at|date(false) %}set by hand · automatic date {{ auto_taken_at }}{% endtrans %}{% if date_source_label[img.auto_taken_at_source] %}, {{ date_source_label[img.auto_taken_at_source] }}{% endif %}</p>
           {%- elif date_source_label[img.taken_at_source] %}
@@ -194,7 +194,7 @@
         {% else %}
         <span class="face-who"><a href="/person/{{ f.person_id }}">{{ f.name }}</a>
           {%- if ages.get(f.person_id) %} <span class="age">{{ ages[f.person_id] }}</span>{% endif %}
-          {%- if kin.get(f.person_id) %} <span class="hint inline">{{ kin[f.person_id] }}</span>{% endif %}
+          {%- if kin.get(f.person_id) %} <span class="hint inline">{{ kin[f.person_id]|kinship }}</span>{% endif %}
           {%- if f.assigned_by == "auto" %} <span class="hint inline">{% trans %}recognized{% endtrans %}</span>{% endif %}</span>
         <span class="face-tools">
           {%- if portraits.get(f.person_id) == f.id %}
@@ -220,7 +220,7 @@
           {%- if p.outside %}<span title="{{ _('Not in your part of the family') }}">{{ p.name }}</span>
           {%- else %}<a href="/person/{{ p.id }}">{{ p.name }}</a>{% endif %}
           {%- if ages.get(p.id) %} <span class="age">{{ ages[p.id] }}</span>{% endif %}
-          {%- if kin.get(p.id) %} <span class="hint inline">{{ kin[p.id] }}</span>{% endif %}
+          {%- if kin.get(p.id) %} <span class="hint inline">{{ kin[p.id]|kinship }}</span>{% endif %}
           <span class="hint inline" title="{{ _("Added by hand: their face wasn't found in this photo") }}">{% trans %}added{% endtrans %}</span></span>
         {%- if not p.outside %}
         <span class="face-tools"><button type="button" class="quiet" data-api="/api/images/{{ img.id }}/people/{{ p.id }}/remove" data-remove="#in{{ p.id }}" title="{{ _("%(name)s isn't in this photo", name=p.name) }}">{% trans %}not here{% endtrans %}</button></span>
@@ -384,7 +384,7 @@
       <summary><h2>{% if doc %}{% trans title=doc.title %}Document: {{ title }}{% endtrans %}{% else %}{% trans %}Is this a document?{% endtrans %}{% endif %}</h2></summary>
       <form class="inline-facts" data-api="/api/images/{{ img.id }}/document" data-settings data-reload>
         <select name="kind" aria-label="{{ _('Kind of document') }}" data-key="d" data-key-label="{{ _('Mark as a document') }}">
-          {%- for k in doc_kinds %}<option{% if doc and doc.kind == k %} selected{% endif %}>{{ k }}</option>{% endfor %}
+          {%- for k in doc_kinds %}<option value="{{ k }}"{% if doc and doc.kind == k %} selected{% endif %}>{{ k|label }}</option>{% endfor %}
           {%- if doc and doc.kind not in doc_kinds %}<option selected>{{ doc.kind }}</option>{% endif %}
         </select>
         <input name="title" value="{{ doc_title if doc else '' }}" placeholder="{{ _("Grandpa's birth certificate") }}" aria-label="{{ _('Title') }}">

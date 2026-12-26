@@ -36,7 +36,7 @@
     {%- if timeline.born and timeline.died %}{{ timeline.born }}–{{ timeline.died }}
     {%- elif timeline.born %}{{ _("%(year)s–?", year=timeline.born) if person.deceased else _("born %(year)s", year=timeline.born) }}
     {%- else %}{{ _("died %(year)s", year=timeline.died) }}{% endif %}</span>{% endif %}
-  {%- if ego == person.id %}<span class="kin-badge">{% trans %}you{% endtrans %}</span>{% elif kin %}<span class="kin-badge">{% trans label=kin.label %}your {{ label }}{% endtrans %}</span>{% endif %}</nav>
+  {%- if ego == person.id %}<span class="kin-badge">{% trans %}you{% endtrans %}</span>{% elif kin %}<span class="kin-badge">{% trans label=kin.label|kinship %}your {{ label }}{% endtrans %}</span>{% endif %}</nav>
 {#- every way to add to their page, in one list: each opens its form in its place #}
 <details class="add-menu" id="add-menu">
   <summary class="button primary">{% trans name=first %}+ Add to {{ name }}'s page{% endtrans %}</summary>
@@ -99,12 +99,12 @@
       {%- endif %}
       {%- if person.given_name or person.surname %}
       <dt>{% trans %}Name{% endtrans %}</dt><dd>{{ person.given_name or "" }} {{ person.surname or "" }}
-        {%- if person.name_type in name_types %} <span class="hint inline">{{ name_types[person.name_type]|lower }}</span>{% endif %}
+        {%- if person.name_type in name_types %} <span class="hint inline">{{ name_types[person.name_type]|label|lower }}</span>{% endif %}
         {%- if not person.names_checked %} <span class="hint inline">{% trans %}split at the last word: check it under Edit{% endtrans %}</span>{% endif %}</dd>
       {%- endif %}
       {%- if other_names %}
       <dt>{% trans %}Also known as{% endtrans %}</dt><dd>
-        {%- for n in other_names %}{{ n.name }} <span class="hint inline">{{ name_types[n.type]|lower }}</span>{{ ", " if not loop.last }}{% endfor %}</dd>
+        {%- for n in other_names %}{{ n.name }} <span class="hint inline">{{ name_types[n.type]|label|lower }}</span>{{ ", " if not loop.last }}{% endfor %}</dd>
       {%- endif %}
       {%- if circles %}
       <dt>{% trans %}Groups{% endtrans %}</dt><dd>{{ circles|join(", ") }}</dd>
@@ -120,7 +120,7 @@
     <div class="gaps">
       <span class="gaps-lead">{% trans name=first %}Help fill in {{ name }}'s page:{% endtrans %}</span>
       {%- for text, target, focus, word in gaps[:3] %}
-      <button type="button" class="gap" data-open="{{ target }}"{% if focus %} data-focus="{{ focus }}"{% endif %}{% if word %} data-word="{{ word }}"{% endif %}>{{ text }}</button>
+      <button type="button" class="gap" data-open="{{ target }}"{% if focus %} data-focus="{{ focus }}"{% endif %}{% if word %} data-word="{{ word|kinship }}"{% endif %}>{{ text }}</button>
       {%- endfor %}
       <button type="button" class="link more-ways" data-open="#add-menu">{% trans %}more ways to add…{% endtrans %}</button>
     </div>
@@ -166,7 +166,7 @@
         </span>
         <span class="label">{% trans %}Born{% endtrans %}</span>
         <form class="inline-facts" data-api="/api/people/{{ person.id }}/details" data-settings data-reload>
-          <input name="birth_date" value="{{ birth.date|gdate if birth else '' }}" placeholder="{{ _('1984-06-12, June 1984, about 1950') }}" aria-label="{{ _('Birth date') }}" data-key="b" data-key-label="{{ _('Birth date (Enter saves)') }}">
+          <input name="birth_date" value="{{ birth.date|gdate_box if birth else '' }}" placeholder="{{ _('1984-06-12, June 1984, about 1950') }}" aria-label="{{ _('Birth date') }}" data-key="b" data-key-label="{{ _('Birth date (Enter saves)') }}">
           <label><input type="checkbox" name="deceased[]" value="yes"{% if person.deceased %} checked{% endif %} data-key="d" data-key-label="{{ _('Passed away (Space ticks, Enter saves)') }}"> {% trans %}passed away{% endtrans %}</label>
           <button type="submit">{% trans %}Save{% endtrans %}</button><span class="hint inline" id="details-saved">{% trans %}Ages come from the birth date. Places and other events: ✎ beside them in their life, below.{% endtrans %}</span>
           {%- if born_hint and not birth %}{# face_ages.birth_hint: they look like a young child in photos of those years #}
@@ -178,7 +178,7 @@
           <input name="given" value="{{ person.given_name or '' }}" placeholder="{{ _('given names') }}" aria-label="{{ _('Given names') }}" data-key="s" data-key-label="{{ _('Given names and surname') }}">
           <input name="surname" value="{{ person.surname or '' }}" placeholder="{{ _('surname') }}" aria-label="{{ _('Surname') }}">
           <select name="type" aria-label="{{ _('Kind of name') }}">
-            {%- for value in ("birth", "married", "aka") %}<option value="{{ value }}"{% if person.name_type == value %} selected{% endif %}>{{ name_types[value]|lower }}</option>{% endfor %}
+            {%- for value in ("birth", "married", "aka") %}<option value="{{ value }}"{% if person.name_type == value %} selected{% endif %}>{{ name_types[value]|label|lower }}</option>{% endfor %}
           </select>
           <button type="submit">{% trans %}Save{% endtrans %}</button><span class="hint inline" id="name-saved">{% if not person.names_checked %}{% trans %}Split at the last word: check it.{% endtrans %}{% else %}{% trans %}As family tree programs get it.{% endtrans %}{% endif %}</span>
         </form>
@@ -195,11 +195,11 @@
         </span>
         <span class="label">{% trans %}Other names{% endtrans %}</span>
         <span>
-          {%- for n in other_names %}<span class="link">{{ n.name }} <span class="hint inline">{{ name_types[n.type]|lower }}</span>
+          {%- for n in other_names %}<span class="link">{{ n.name }} <span class="hint inline">{{ name_types[n.type]|label|lower }}</span>
             <button type="button" class="x" title="{{ _('Remove this name') }}" aria-label="{{ _('Remove this name') }}" data-api="/api/names/{{ n.id }}/delete" data-reload>×</button></span>{% endfor %}
           <form class="inline-facts" data-api="/api/people/{{ person.id }}/names" data-reload data-refocus="o">
             <input name="name" required placeholder="{{ _('maiden name, nickname…') }}" aria-label="{{ _('Another name') }}" data-key="o" data-key-label="{{ _('Add another name (maiden name, nickname)') }}">
-            <select name="type" aria-label="{{ _('Kind of name') }}">{% for value, label in name_types.items() %}<option value="{{ value }}">{{ label|lower }}</option>{% endfor %}</select>
+            <select name="type" aria-label="{{ _('Kind of name') }}">{% for value, label in name_types.items() %}<option value="{{ value }}">{{ label|label|lower }}</option>{% endfor %}</select>
             <button type="submit">{% trans %}Add{% endtrans %}</button>
           </form>
         </span>
@@ -273,7 +273,7 @@
     {%- endif %}
   </span>
 {%- endmacro %}
-{% macro ghost(word, shown) %}<span class="fcard-holder"><button type="button" class="fcard ghost" data-open="#add-relative" data-word="{{ word }}" title="{{ _("Add %(name)s's %(word)s", name=first, word=shown) }}"><span class="ph">+</span><span class="name">{{ shown }}</span><span class="kin">{% trans %}not entered yet{% endtrans %}</span></button></span>{% endmacro %}
+{% macro ghost(word, shown) %}<span class="fcard-holder"><button type="button" class="fcard ghost" data-open="#add-relative" data-word="{{ word|kinship }}" title="{{ _("Add %(name)s's %(word)s", name=first, word=shown) }}"><span class="ph">+</span><span class="name">{{ shown }}</span><span class="kin">{% trans %}not entered yet{% endtrans %}</span></button></span>{% endmacro %}
 {%- set word_of = {"male": 0, "female": 1} %}
 <section class="panel family-panel" id="family">
   <div class="panel-head"><h2>{% trans %}Family{% endtrans %}</h2>
@@ -329,7 +329,7 @@
     </div>
     {%- endif %}
     {%- for o in fam.others %}
-    <span class="kin-row-label">{{ o.label }}</span>
+    <span class="kin-row-label">{{ o.label|kinship }}</span>
     <div class="kin-cards">
       {%- for other in o.ids %}{% call kcard(other, "") %}{{ remove("relation", person.id if o.is_kind else other, other if o.is_kind else person.id, o.kind) }}{% endcall %}{% endfor %}
     </div>
@@ -341,15 +341,15 @@
   <h3 class="worked-out">{% trans %}Also in the family{% endtrans %} <small>{% trans %}worked out from these{% endtrans %}</small></h3>
   {%- if theirs %}
   <dl class="links">
-    {%- for group, kin_here in theirs %}<dt>{{ group|capitalize }}</dt><dd>
-      {%- for pid, label in kin_here %}<span class="link">{{ who(pid) }}<span class="hint inline">{{ label }}</span></span>{% endfor %}</dd>
+    {%- for group, kin_here in theirs %}<dt>{{ group|capitalize|kinship }}</dt><dd>
+      {%- for pid, label in kin_here %}<span class="link">{{ who(pid) }}<span class="hint inline">{{ label|kinship }}</span></span>{% endfor %}</dd>
     {%- endfor %}
   </dl>
   {%- endif %}
   {%- if rest.count %}
   <details class="all-kin">
     <summary>{% trans count=rest.count, n=rest.count|number %}The rest of the family: {{ n }} more{% pluralize %}The rest of the family: {{ n }} more{% endtrans %}
-      <span class="hint inline">{{ rest.groups|join(", ") }}</span></summary>
+      <span class="hint inline">{{ rest.groups|map("kinship")|join(", ") }}</span></summary>
     <div data-on-open="/person/{{ person.id }}/relatives"><p class="hint loading">{% trans %}Working out the rest of the family…{% endtrans %}</p></div>
   </details>
   {%- endif %}
@@ -359,11 +359,11 @@
 
   <details class="adder bare" id="add-relative">
     <summary>{% trans %}Add a relative or friend{% endtrans %}</summary>
-    <datalist id="relation-words">{% for w in family_words %}<option value="{{ w }}">{% endfor %}{% for w in other_words %}<option value="{{ w }}">{% endfor %}</datalist>
+    <datalist id="relation-words">{% for w in family_words %}<option value="{{ w|kinship }}">{% endfor %}{% for w in other_words %}<option value="{{ w|kinship }}">{% endfor %}</datalist>
     <form class="add-link" data-api="/api/people/{{ person.id }}/link" data-reload data-refocus="r">
       <label>{% trans %}Add{% endtrans %} <input name="name" data-names autocomplete="off" required placeholder="{{ _('name') }}" aria-label="{{ _('Who') }}" data-key="r" data-key-label="{{ _('Add a relative or friend (then Tab to what they are)') }}"></label>
       <label>{% trans name=person.name %}as {{ name }}'s{% endtrans %} <input name="word" list="relation-words" required placeholder="{{ _('brother, son, friend…') }}" aria-label="{{ _('What they are') }}"></label>
-      <label data-show-if="word=son,daughter,child,adopted son,adopted daughter,adopted child,foster son,foster daughter,foster child">{% trans %}with{% endtrans %}
+      <label data-show-if="word={{ ('son', 'daughter', 'child', 'adopted son', 'adopted daughter', 'adopted child', 'foster son', 'foster daughter', 'foster child')|map('kinship')|join(',') }}">{% trans %}with{% endtrans %}
         <select name="with_parent" aria-label="{{ _("The child's other parent") }}">
           <option value="" selected>{% trans %}no one else{% endtrans %}</option>
           {%- for q in fam.partners %}<option value="{{ q.id }}">{{ g.name(q.id) }}</option>{% endfor %}
@@ -389,7 +389,7 @@
     <form class="event-form" data-api="/api/people/{{ person.id }}/events" data-settings data-reload>
       <input type="hidden" name="id" value="{{ ev.id }}"><input type="hidden" name="tag" value="{{ ev.tag }}">
       <input type="hidden" name="partner" value="{{ (ev.couple_b if ev.couple_a == person.id else ev.couple_a) if ev.partner else '' }}">
-      <label>{% trans %}Date{% endtrans %} <input name="date" value="{{ ev.date|gdate }}" placeholder="{{ _('1984-06-12, June 1984, about 1950') }}"
+      <label>{% trans %}Date{% endtrans %} <input name="date" value="{{ ev.date|gdate_box }}" placeholder="{{ _('1984-06-12, June 1984, about 1950') }}"
         {%- if idx <= 9 %} data-key="{{ idx }}" data-key-label="{{ _('Change a life event, by its place in the list') }}"{% endif %}></label>
       <label>{% trans %}Place{% endtrans %} <input name="place" value="{{ ev.place or '' }}" placeholder="{{ _('Portland, Oregon, USA') }}" class="wide"></label>
       {%- if ev.tag == "EVEN" or ev.tag in attributes %}<label>{% trans %}What{% endtrans %} <input name="type" value="{{ ev.type or '' }}"{% if ev.tag == "EVEN" %} required{% endif %}></label>{% endif %}
@@ -422,10 +422,10 @@
                        |rejectattr("0", "equalto", "EVEN")|list + [("EVEN", _("Other event"))])|sort(attribute="1") %}
       <label>{% trans %}Add{% endtrans %} <select name="tag" aria-label="{{ _('Kind of event') }}" data-key="e" data-key-label="{{ _('Add a life event (type to pick the kind, Tab to the date, Enter adds)') }}">
         <optgroup label="{{ _('Most often') }}">
-          {%- for tag, label in kinds if tag in ("BIRT", "DEAT", "MARR") %}<option value="{{ tag }}">{{ label }}</option>{% endfor %}
+          {%- for tag, label in kinds if tag in ("BIRT", "DEAT", "MARR") %}<option value="{{ tag }}">{{ label|label }}</option>{% endfor %}
         </optgroup>
         <optgroup label="{{ _('Every kind, A to Z') }}">
-          {%- for tag, label in kinds %}<option value="{{ tag }}">{{ label }}</option>{% endfor %}
+          {%- for tag, label in kinds %}<option value="{{ tag }}">{{ label|label }}</option>{% endfor %}
         </optgroup>
       </select></label>
       {%- if fam.partners %}

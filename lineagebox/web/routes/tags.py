@@ -8,7 +8,8 @@ from pydantic import BaseModel, Field
 
 from lineagebox import changes, tagging, wording
 from lineagebox.catalog import tag_name
-from lineagebox.web.common import ADMIN, from_app, photos_text
+from lineagebox.i18n import gettext
+from lineagebox.web.common import ADMIN, from_app, said_photos
 from lineagebox.web.deps import site, viewer, writer
 from lineagebox.web.site import Site
 
@@ -58,8 +59,9 @@ def rename_tag(body: RenameBody, v=Depends(viewer), w=Depends(writer), s: Site =
     later = len(ids) > tagging.REINDEX_AT_ONCE
     if later:
         s.ask_worker()
-    return {"message": f"“{old}” is “{name}” now, on {photos_text(len(ids))}."
-                       + (" Search finds them by it in a few minutes." if later else ""),
+    said = gettext("“%(old)s” is “%(new)s” now, on %(photos)s.") % {
+        "old": old, "new": name, "photos": said_photos(len(ids))}
+    return {"message": said + (" " + gettext("Search finds them by it in a few minutes.") if later else ""),
             "undo": kept.id, "go": f"/tag/{quote(name)}", "wait": 1.5}
 
 
@@ -71,5 +73,6 @@ def remove_tag_everywhere(body: TagBody, v=Depends(viewer), w=Depends(writer), s
         ids = tagging.remove_everywhere(w, old)
     if len(ids) > tagging.REINDEX_AT_ONCE:
         s.ask_worker()
-    return {"message": f"“{old}” is off {photos_text(len(ids))} for good, and the AI won't give it again.",
+    return {"message": gettext("“%(tag)s” is off %(photos)s for good, and the AI won't give it again.") % {
+                "tag": old, "photos": said_photos(len(ids))},
             "undo": kept.id, "go": "/tags", "wait": 1.5}

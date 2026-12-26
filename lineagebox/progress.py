@@ -9,6 +9,7 @@ from lineagebox.catalog import ON_SHARE, UNREAD, VISIBLE
 from lineagebox.config import Config
 from lineagebox.describe import count_pending
 from lineagebox.faces import STAGE_FACES, count_due as faces_due
+from lineagebox.i18n import N_
 from lineagebox.video import LONG_VIDEO
 
 STAGES = {"scan": "Looking for new and changed files", "back up the catalog": "Backing up the catalog",
@@ -57,39 +58,39 @@ def counts(con: sqlite3.Connection, cfg: Config) -> dict:
         "total": total,
         "left": left,
         "waiting": [
-            row("files", "New or changed files to read", one(f"""SELECT count(*) FROM file f
+            row("files", N_("New or changed files to read"), one(f"""SELECT count(*) FROM file f
                 JOIN folder d ON d.id = f.folder_id WHERE {UNREAD} AND NOT f.missing AND NOT d.ignored"""), files),
-            row("folders", "Folder names to read (AI)", one("""SELECT count(*) FROM folder WHERE kind IS NULL
+            row("folders", N_("Folder names to read (AI)"), one("""SELECT count(*) FROM folder WHERE kind IS NULL
                 AND source = 'auto' AND NOT ignored AND path != ''"""),
                 one("SELECT count(*) FROM folder WHERE source = 'auto' AND NOT ignored AND path != ''")),
-            row("faces", "Photos and videos to check for faces",
+            row("faces", N_("Photos and videos to check for faces"),
                 one(f"SELECT count(*) FROM image i WHERE NOT (i.stage & {STAGE_FACES}) AND {VISIBLE}"), visible),
-            row("closely", "Photos to look at closely for faces (Settings → Faces)", faces_due(con),
+            row("closely", N_("Photos to look at closely for faces (Settings → Faces)"), faces_due(con),
                 one(f"""SELECT count(*) FROM image i WHERE i.media = 'photo' AND (i.stage & {STAGE_FACES})
                         AND {VISIBLE}""")),
-            row("sharpness", "Photos to measure for sharpness",
+            row("sharpness", N_("Photos to measure for sharpness"),
                 one(f"SELECT count(*) FROM image i WHERE i.sharpness IS NULL AND i.media = 'photo' AND {VISIBLE}"),
                 photos),
-            row("check", "Files to read whole for damage (Cleanup → Damaged files)",
+            row("check", N_("Files to read whole for damage (Cleanup → Damaged files)"),
                 one(f"{checked} AND f.checked_at IS NULL"), one(checked)),
-            row("search", "Photos to add to the search", one(f"""SELECT count(*) FROM image i WHERE {VISIBLE}
+            row("search", N_("Photos to add to the search"), one(f"""SELECT count(*) FROM image i WHERE {VISIBLE}
                 AND i.id NOT IN (SELECT rowid FROM search_fts)"""), visible),
-            row("describe", "Photos and videos to describe (AI)", left, total),
-            row("describe again", "Photos asked to be described again (AI)", describe.count_requests(con)),
-            row("headcount", "Photos whose faces don't add up, to count the people in (AI)",
+            row("describe", N_("Photos and videos to describe (AI)"), left, total),
+            row("describe again", N_("Photos asked to be described again (AI)"), describe.count_requests(con)),
+            row("headcount", N_("Photos whose faces don't add up, to count the people in (AI)"),
                 len(headcount.waiting(con, cfg.ollama_model))),
-            row("papers", "Pages of documents to read (AI, Historical)", len(paper_reading.pages_waiting(con)),
+            row("papers", N_("Pages of documents to read (AI, Historical)"), len(paper_reading.pages_waiting(con)),
                 one("SELECT count(*) FROM paper_page")),
-            row("paper checks", "Photos described as documents, to look at for letters and other papers (AI)",
+            row("paper checks", N_("Photos described as documents, to look at for letters and other papers (AI)"),
                 len(paper_reading.candidates(con))),
-            row("meaning", "Descriptions to read for search by meaning (AI)", meaning,
+            row("meaning", N_("Descriptions to read for search by meaning (AI)"), meaning,
                 embedded + meaning if cfg.ollama_embed_model else None),
-            row("transcribe", "Videos, recordings and stories to transcribe (Whisper)", speech.count_pending(con),
+            row("transcribe", N_("Videos, recordings and stories to transcribe (Whisper)"), speech.count_pending(con),
                 sound + one("SELECT count(*) FROM story WHERE removed_at IS NULL")),
-            row("chapters", "Long videos to find chapters in", chapters.count_pending(con),
+            row("chapters", N_("Long videos to find chapters in"), chapters.count_pending(con),
                 one(f"""SELECT count(*) FROM image i WHERE i.media = 'video' AND i.duration >= {LONG_VIDEO}
                         AND {VISIBLE}""")),
-            row("copies", "Videos to make a 720p copy of", copies.count_pending(con),
+            row("copies", N_("Videos to make a 720p copy of"), copies.count_pending(con),
                 one(f"SELECT count(*) FROM image i WHERE i.playable IN ('copy', 'needed') AND {ON_SHARE}")),
         ],
     }

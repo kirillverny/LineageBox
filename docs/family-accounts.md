@@ -50,9 +50,9 @@ them, Timeline, Map, Tags), Collections, People and Tidy up; only Admin isn't th
 plainly: no file formats, programs or background work, which admins still see on the same pages (a video's codecs,
 the AI model, why a file can't be read). The first steps of a new LineageBox, on Home, are for admins only.
 
-Once a translation is installed ([translating](translating.md)), each relative sees the site in their browser's
-language, or the one they pick under the round button → Language, kept in that browser; a photo frame follows its own browser's.
-Sign-in pages follow the browser. What the family wrote (names, captions, comments, stories) is shown as written.
+Each relative sees the site in their browser's language, where LineageBox has it (English, Japanese, Korean, Russian, or
+[another translation](translating.md)), or the one they pick under the round button → Language, kept with their account
+for every phone and computer they sign in on. A photo frame and the sign-in pages follow the browser. What the family wrote (names, captions, comments, stories) is shown as written.
 
 ## Before you start
 

@@ -16,10 +16,11 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
-from lineagebox import (access, albums, catalog, changes, cleanup, events, family, https, paper_cards, passkeys, people,
-                        sharing, tours)
+from lineagebox import (access, albums, catalog, changes, cleanup, events, family, https, kin_words, paper_cards,
+                        passkeys, people, sharing, tours)
 from lineagebox import face_years
 from lineagebox.config import Config
+from lineagebox.i18n import N_, gettext, ngettext, number
 
 HERE = Path(__file__).resolve().parent
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -31,9 +32,9 @@ ZIP_MOST, ZIP_BYTES = 2000, 10 * 2**30  # the most one download holds: files, an
 IN_DOCKER = Path("/.dockerenv").exists()  # for the Status page's update steps
 EVERYTHING = 1_000_000_000  # "all" as a page size: more than any list holds
 LAN_ONLY = (".lan", ".local", ".home", ".home.arpa", ".internal", ".localdomain", ".localhost")  # never public names
-DATE_SOURCE_LABEL = {"exif": None, "camera": None, "filename": "date from file name", "folder": "date from folder",
-                     "mtime": "date from file time", "user": None, "copy": "camera date of a copy",
-                     "import": "date from another app"}  # imports.py
+DATE_SOURCE_LABEL = {"exif": None, "camera": None, "filename": N_("date from file name"),
+                     "folder": N_("date from folder"), "mtime": N_("date from file time"), "user": None,
+                     "copy": N_("camera date of a copy"), "import": N_("date from another app")}  # imports.py
 
 
 def fmt_date(iso: str | None, with_time: bool = True) -> str:
@@ -316,7 +317,7 @@ def own_folder(c, v: access.Viewer, folder_id: int):
     or one in it. Others are refused as not there."""
     row = c.execute("SELECT id, path, name, parent_id FROM folder WHERE id = ?", (folder_id,)).fetchone()
     if row is None or v.limited and not within(row["path"], v.account["upload_folder"]):
-        raise HTTPException(404, "No such folder among your uploads" if v.limited else "No such folder")
+        raise HTTPException(404, N_("No such folder among your uploads") if v.limited else N_("No such folder"))
     return row
 
 
@@ -340,7 +341,7 @@ def share_panel(w, v: access.Viewer, kind: str, item_id: int) -> dict:
     shares = []
     for s in sharing.of(w, kind, item_id):
         if v.admin or s["by_id"] == v.account_id:
-            shares.append({**s, "with": sharing.EVERYONE if s["with_id"] is None else
+            shares.append({**s, "with": gettext(sharing.EVERYONE) if s["with_id"] is None else
                            sharing.who(v, s["with_person"], s["with_name"], s["with_email"]),
                            "by": None if s["by_id"] == v.account_id else
                            sharing.who(v, s["by_person"], s["by_name"], s["by_email"])})
@@ -389,8 +390,8 @@ def person_named(c, name: str, pid: int | None) -> int:
     which never add anyone (people.existing_person_id; several of that name: people.Problem)."""
     found = people.existing_person_id(c, name, pid)
     if found is None:
-        raise HTTPException(400, f"Nobody in the family tree is called {' '.join(name.split())}. Add them on the "
-                                 f"Family page first.")
+        raise HTTPException(400, gettext("Nobody in the family tree is called %(name)s. Add them on the Family page "
+                                         "first.") % {"name": " ".join(name.split())})
     return found
 
 
@@ -645,6 +646,11 @@ def photos_text(n: int) -> str:
     return f"{n:,} photo" + ("" if n == 1 else "s")
 
 
+def said_photos(n: int) -> str:
+    """photos_text in the viewer's language, for what a page says; what Recent changes keeps is photos_text's."""
+    return ngettext("%(n)s photo", "%(n)s photos", n) % {"n": number(n)}
+
+
 def name_choices(c) -> list[dict]:
     """Everyone with a name, for the boxes names are typed in (app.js suggests from it): with their face, photos,
     years, relationship and other names, so that two people of the same name can be told apart."""
@@ -688,7 +694,8 @@ def others_by_whose(g) -> list[tuple[str, list[int]]]:
     groups: dict[tuple[str, int], list[int]] = {}
     for p, of, kind in g.relations:
         groups.setdefault((kind, of), []).append(p)
-    return [(f"{g.name(of)}'s {family.plural(kind)}", sorted(ids, key=g.name))
+    return [(gettext("%(name)s's %(kin)s") % {"name": g.name(of), "kin": kin_words.say(family.plural(kind))},
+             sorted(ids, key=g.name))
             for (kind, of), ids in sorted(groups.items(), key=lambda kv: (kv[0][0], g.name(kv[0][1])))]
 
 
@@ -1008,14 +1015,18 @@ def moved_answer(result: cleanup.Moved, v: access.Viewer | None = None, files: b
     out = {"moved": result.moved, "errors": result.errors[:50], "more_errors": max(0, len(result.errors) - 50)}
     if not result.moved:
         return out
-    n = f"{result.moved:,} file{'' if result.moved == 1 else 's'}"
+    one = result.moved == 1
+    n = ngettext("%(n)s file", "%(n)s files", result.moved) % {"n": number(result.moved)}
     if not files:
-        n = photos_text(len(result.photos)) + (f" ({n})" if result.moved != len(result.photos) else "")
+        n = said_photos(len(result.photos)) + (f" ({n})" if result.moved != len(result.photos) else "")
     if back:
-        return out | {"message": f"Put {n} back where {'it was' if result.moved == 1 else 'they were'}."}
-    them = "it" if result.moved == 1 else "them"
-    who = f"An admin can put {them} back." if v and v.limited else f"Cleanup → Removed puts {them} back."
-    return out | {"message": f"Moved {n} to Removed. {who}"}
+        return out | {"message": (gettext("Put %(what)s back where it was.") if one else
+                                  gettext("Put %(what)s back where they were.")) % {"what": n}}
+    if v and v.limited:
+        who = gettext("An admin can put it back.") if one else gettext("An admin can put them back.")
+    else:
+        who = gettext("Cleanup → Removed puts it back.") if one else gettext("Cleanup → Removed puts them back.")
+    return out | {"message": gettext("Moved %(what)s to Removed.") % {"what": n} + f" {who}"}
 
 
 def attachment(name: str) -> str:
@@ -1028,22 +1039,25 @@ def attachment(name: str) -> str:
 def plain_error(errors) -> str:
     """The first thing FastAPI found wrong with a request, as a sentence for the person who sent it."""
     if not errors:
-        return "Something sent with that didn't fit. Reload the page and try again."
+        return gettext("Something sent with that didn't fit. Reload the page and try again.")
     e = errors[0]
     field = next((p for p in reversed(e.get("loc") or ()) if isinstance(p, str) and p not in ("body", "query",
                                                                                               "path", "header")), "")
-    what = field.replace("_", " ").capitalize() or "What was sent"
+    what = field.replace("_", " ").capitalize() or gettext("What was sent")
     limits, kind = e.get("ctx") or {}, e.get("type", "")
     if kind == "string_too_long":
-        return f"{what} is too long: at most {limits.get('max_length')} characters."
+        return gettext("%(what)s is too long: at most %(most)s characters.") % {
+            "what": what, "most": limits.get("max_length")}
     if kind == "string_too_short":
-        return f"{what} is too short: at least {limits.get('min_length')} characters."
+        return gettext("%(what)s is too short: at least %(least)s characters.") % {
+            "what": what, "least": limits.get("min_length")}
     if kind == "too_long":
-        return f"That's too many at once: at most {limits.get('max_length'):,}. Do it in parts."
+        return gettext("That's too many at once: at most %(most)s. Do it in parts.") % {
+            "most": number(limits.get("max_length"))}
     if kind == "missing":
-        return f"{what} is missing."
+        return gettext("%(what)s is missing.") % {"what": what}
     if kind.startswith(("int_", "float_")):
-        return f"{what} should be a number."
+        return gettext("%(what)s should be a number.") % {"what": what}
     return f"{what}: {e.get('msg', 'not right')}."
 
 
@@ -1051,12 +1065,12 @@ def catalog_trouble(e: sqlite3.OperationalError) -> str | None:
     """What to say when the catalog can't be used just now: it stayed locked past the busy timeout, the disk did not
     answer, or it belongs to another user than the one LineageBox runs as. None for anything else, a real error."""
     if "locked" in str(e):
-        return "The catalog is busy saving other changes. Try again in a moment."
+        return N_("The catalog is busy saving other changes. Try again in a moment.")
     if "disk I/O" in str(e):
-        return "The photo disk did not answer (it may be busy with a big copy). Try again in a moment."
+        return N_("The photo disk did not answer (it may be busy with a big copy). Try again in a moment.")
     if "readonly" in str(e):
-        return ("The catalog can't be saved: its folder belongs to another user than the one LineageBox runs "
-                "as. See Users and permissions in docs/install.md.")
+        return N_("The catalog can't be saved: its folder belongs to another user than the one LineageBox runs "
+                  "as. See Users and permissions in docs/install.md.")
     return None
 
 
