@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from lineagebox import (changes, cli, comments, dates, i18n, imports, places, search, sheets, tagging, word_table,
-                        wording, xmp)
+from lineagebox import (changes, cli, comments, dates, historical, i18n, imports, paper_cards, paper_search, places,
+                        search, sheets, tagging, word_table, wording, xmp)
 from lineagebox.ingest import ingest
 from lineagebox.scan import scan
 from tests.conftest import write_jpeg
@@ -209,6 +209,88 @@ def test_the_table_goes_before_a_caption_from_the_photos_file(con, archive):
     assert "scan" in {t["name"] for t in tagging.for_image(con, one)}
 
 
+PAPER_HEAD = "file,kind,title,title:ru,title:ja,caption,caption:ru,tags,date"
+
+
+def papers_table(tmp_path, *rows) -> Path:
+    path = tmp_path / "papers.csv"
+    path.write_text("\n".join([PAPER_HEAD, *rows]), encoding="utf-8")
+    return path
+
+
+def test_a_documents_row_says_what_the_document_is(con, archive, tmp_path):
+    one, two, four = archive["one"], archive["two"], archive["four"]
+    historical.make(con, one, "Other", "T-0001", text="Dear Anna, it rained.")  # as the AI, or a PDF by itself, is one
+    historical.add_pages(con, one, [four])
+    con.commit()
+    before = everything(con) | {"document": [tuple(r) for r in con.execute("SELECT * FROM document")]}
+    table = papers_table(tmp_path, "T-0001_лицо.jpg,letter,Letter to Anna,Письмо Анне,アンナへの手紙,It rained.,Шёл дождь.,"
+                                   "rain,3 June 1931",
+                         "T-00002.jpg,Letter,A letter,,,Not a document yet,,mail,1932")
+    paper, photo = look_plain(con, table)
+    assert paper.changes == ["kind", "title", "caption", "other languages", "tags", "date"] and not paper.problems
+    assert photo.problems == ["not a document here: say on its page that it is one"] and not photo.changes
+    change = word_table.save(con, [paper, photo], "papers.csv")
+    d = historical.get(con, one)
+    assert (d["kind"], d["title"], d["summary"], d["written"], d["written_from"], d["source"]) == \
+           ("Letter", "Letter to Anna", "It rained.", "3 June 1931", "1931-06-03", "user")
+    assert wording.of(con, "paper", one) == {"title": {"": "Letter to Anna", "ru": "Письмо Анне", "ja": "アンナへの手紙"},
+                                             "summary": {"": "It rained.", "ru": "Шёл дождь."}}
+    assert comments.caption(con, one) is None and d["taken_at_source"] != "user"  # nor what a photo has
+    assert [p["id"] for p in paper_search.query(con, "Анне")] == [one]
+    assert len(historical.pages(con, one)) == 2 and historical.pages(con, one)[0]["text"] == "Dear Anna, it rained."
+    paper_cards.keep(con, one, {"kind": "Recipe", "title": "Soup", "written": "1999", "summary": "Soup."}, "m")
+    d = historical.get(con, one)
+    assert (d["kind"], d["title"], d["summary"], d["written"]) == \
+           ("Letter", "Letter to Anna", "It rained.", "3 June 1931")
+    con.execute("UPDATE document SET places = NULL, card_model = NULL, card_version = NULL, card_at = NULL")
+    con.commit()
+    assert not look_plain(con, table)[0].changes  # again: nothing left to do
+    changes.undo(con, change)
+    assert everything(con) | {"document": [tuple(r) for r in con.execute("SELECT * FROM document")]} == before
+
+
+def look_plain(con, table, **how):
+    return word_table.look(con, table, word_table.Columns.read(None), **how)
+
+
+def test_what_someone_said_of_a_document_stays_unless_replaced(con, archive, tmp_path):
+    one = archive["one"]
+    historical.mark(con, one, "Diary or journal", "Anna's diary")
+    con.commit()
+    table = papers_table(tmp_path, "T-0001_лицо.jpg,Letter,A letter,Письмо,,It rained.,,,1931")
+    (row,) = look_plain(con, table)
+    assert row.kept == ["kind", "title"] and row.changes == ["caption", "date"]  # those nobody said yet
+    (row,) = look_plain(con, table, replace=True)
+    assert row.kept == [] and row.changes == ["kind", "title", "caption", "other languages", "date"]
+    word_table.save(con, [row], "papers.csv")
+    assert historical.get(con, one)["title"] == "A letter"
+    long = papers_table(tmp_path, f"T-0001_лицо.jpg,,,Письмо,,{'word ' * 300},,,")
+    (row,) = look_plain(con, long)
+    assert row.changes == [] and row.problems == [
+        "title: only in other languages, so there is nothing to put them beside",
+        "caption: a document's is at most 1000 characters"]
+
+
+def test_a_kind_of_document_in_the_sites_languages(monkeypatch):
+    monkeypatch.setattr(i18n, "installed", lambda: ("en", "ru"))  # as the site comes with them
+    assert [word_table._kind(k) for k in ("письмо", "LETTER", "Визитка", "")] == ["Letter", "Letter", "Визитка", ""]
+
+
+@pytest.mark.parametrize("said, precision, wanted", [
+    ("около 1932", "", "около 1932"), ("01.07.1932", "год", "1932"), ("неизвестна", "неизвестно", None),
+    ("about 1932", "", "about 1932")])
+def test_when_a_document_was_written(con, archive, said, precision, wanted):
+    historical.make(con, archive["one"], "Letter", "A letter")
+    con.execute("UPDATE document SET written = 'June 1900', written_from = '1900-06-01', written_to = '1900-06-30'")
+    row = word_table.Row(2, "T-0001", archive["one"])
+    word_table._paper(con, row, historical.get(con, archive["one"]), archive["columns"],
+                      {"Дата": said, "Точность": precision}, False)
+    word_table.save(con, [row], "list.xlsx")
+    d = historical.get(con, archive["one"])
+    assert d["written"] == wanted and bool(d["written_from"]) == bool(wanted)
+
+
 def test_two_rows_for_one_photo_and_two_photos_of_one_name(con, cfg, archive, library, tmp_path):
     write_jpeg(library / "Other" / "T-0004_лицо.jpg", size=(77, 30))
     scan(con, cfg)
@@ -274,7 +356,7 @@ def test_tables_and_columns_that_cant_be_used(con, archive, tmp_path):
     assert "is empty" in why(lambda: sheets.read(archive["table"]))  # its first sheet
     (tmp_path / "old.csv").write_bytes("файл".encode("cp1251"))
     assert "isn't UTF-8" in why(lambda: sheets.read(tmp_path / "old.csv"))
-    assert "no field 'title'" in why(lambda: columns('[columns]\nfile = "{a}"\ntitle = "{b}"'))
+    assert "no field 'titel'" in why(lambda: columns('[columns]\nfile = "{a}"\ntitel = "{b}"'))
     assert "a language this LineageBox doesn't have" in why(lambda: columns('[columns]\n"caption:ko" = "{a}"'))
     assert "which column has the photo's file name" in why(lambda: columns('[columns]\ncaption = "{a}"'))
     c = columns('sheet = "Список"\n[columns]\nfile = "{Фаил}"')

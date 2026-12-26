@@ -62,7 +62,7 @@ failures are recorded per photo without stopping the run.
 | `demo reset` | Puts a demo back as `demo save` kept it, deleting every account, change and upload made since. Only with `[demo] enabled` on, and with the web app and the worker stopped. |
 | `backup --check <file>` | Reads a copy of the catalog whole and says what it holds: its catalog version, and how many photos, people and named faces. It needs no config or catalog, so it works before a copy is [put back](install.md#backups). |
 | `export <file>` | Writes the family tree and what the family said about every photo as one zip, for other programs ([the export format](export.md)). Given a folder, it writes `lineagebox-export-<date>.zip` in it. |
-| `table <file> [--columns <file>] [--replace] [--report <file>] [--save]` | Captions, tags, dates and places from a [table of your own](#a-table-of-your-own), Excel or CSV. Says what would change; `--save` changes it. |
+| `table <file> [--columns <file>] [--replace] [--report <file>] [--save]` | Captions, tags, dates and places, and what documents are, from a [table of your own](#a-table-of-your-own), Excel or CSV. Says what would change; `--save` changes it. |
 
 ## A table of your own
 
@@ -109,6 +109,12 @@ unknown = "not known"                      # no date at all, whatever day the fi
 - What is in brackets isn't part of a tag: "city (by the shop's sign)" is the tag "city".
 - A place needs its coordinates: a name alone isn't looked up. What it is called in another language is said once for
   all its photos: a row that says it otherwise than an earlier one is listed.
+- A row whose photo is a [document](user-guide.md#historical-papers) says what the document is, as **What it is** on its
+  page does: `caption` is its summary (up to 1,000 characters), `date` is when it was written, and two more fields say
+  its `kind` ("Letter", in any language the site has) and its `title` (up to 200 characters, `title:ru` in another
+  language). They give way only to what a person said there. A document of several scans is found by its first page's
+  file. A PDF or a Word file is a document by itself; a scan is one once the AI or someone on its page says so, and until
+  then a row with a kind or a title is listed and left out.
 - The table is read where the command runs. In Docker, put it and `columns.toml` in the data folder:
   `docker compose exec worker python -m lineagebox table /data/list.xlsx --columns /data/columns.toml`.
 
