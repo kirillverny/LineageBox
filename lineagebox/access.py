@@ -61,6 +61,9 @@ SCOPED = {
     "paper_seen": "account_id = {account}",
     "paper_offer": "account_id = {account}",
     "comment": "image_id IN temp.seen_image",
+    # the family's words in other languages (wording.py): of whom and what they see; tags are everyone's
+    "wording": "person_id IN temp.seen_person OR comment_id IN (SELECT id FROM temp.comment) OR tag_id IS NOT NULL "
+               "OR album_id IN (SELECT id FROM temp.album) OR paper_id IN temp.seen_image",
     "video_chapters": "image_id IN temp.seen_image",
     "image_place": "image_id IN temp.seen_image",  # placed on the map by hand (places.py)
     "folder_place": "folder_id IN temp.seen_folder",
@@ -563,16 +566,20 @@ class Viewers:
 
 # ---- a member's connection -----------------------------------------------------------------------------------------
 
-def scope(con: sqlite3.Connection, viewer: Viewer) -> sqlite3.Connection:
-    """Make a connection the viewer's: "me" is them, and for a member only what they may see is there to read."""
+def scope(con: sqlite3.Connection, viewer: Viewer, said: dict[str, str] | None = None) -> sqlite3.Connection:
+    """Make a connection the viewer's: "me" is them, and for a member only what they may see is there to read. said:
+    the tables some of whose words are read in the viewer's language, with their columns (wording.columns)."""
     con.me = viewer.me
+    said = said or {}
     if viewer.admin:
+        for table, columns in said.items():
+            con.execute(f"CREATE TEMP VIEW {table} AS SELECT {columns} FROM main.{table}")
         return con
     for name in ("person", "image", "folder", "tour", "album"):
         con.execute(f"CREATE TEMP TABLE seen_{name}(id INTEGER PRIMARY KEY)")
         con.execute(f"INSERT INTO temp.seen_{name} SELECT value FROM json_each(?)", (viewer.lists.get(name, "[]"),))
     for table, where in SCOPED.items():
-        columns = "rowid AS rowid, *" if table in WITH_ROWID else "*"
+        columns = "rowid AS rowid, *" if table in WITH_ROWID else said.get(table, "*")
         where = CHECK_ONLY.sub(r"+\1 IN temp.seen_", where).replace("{account}", str(int(viewer.account_id or 0)))
         con.execute(f"CREATE TEMP VIEW {table} AS SELECT {columns} FROM main.{table} WHERE {where}")
     return con

@@ -164,6 +164,7 @@ The main tables:
 | `describe_request` | Photos someone asked to have described again, with the model asked for (NULL: the Settings page's), for the worker. |
 | `tag_alias` | Tags renamed, merged or taken off every photo (`tagging.rename`, `remove_everywhere`): the AI's old word, and the tag it means now (NULL: none). |
 | `comment` | The family's words on a photo: its caption and the comments under it (`comments.py`). |
+| `wording` | The family's words in other languages (`wording.py`): a person's name, a caption, a tag, an album's name and words, a document's title and summary, one row for each language and field, beside the words as first written. |
 | `transcript`, `video_frame`, `video_chapters` | Videos and recordings: what is said (with the lines people corrected, `transcript.edits`), the frames looked at, long videos' chapters. |
 | `story` | Recorded stories (`stories.py`): a voice note about a photo, or a person or one of their life events. The sound is a file in the data folder's `stories/`, never on the photo share. |
 | `album`, `album_photo`, `album_passed` | Albums picked by hand (`albums.py`): who made each (NULL: the admins'), its cover and words; its photos in order, each with the album's own caption; and, of a shared album, the photos its maker may pass on (as `tour_photo` for a tour). |
@@ -360,6 +361,12 @@ translation is a catalog added under `lineagebox/locale/<language>/LC_MESSAGES/`
   0-199, worked out from the catalog's rule, since the pages' scripts can't evaluate one (no `eval` under the
   Content-Security-Policy). English pages carry nothing.
 - **The help** (`web/help.py`) marks its texts `N_()` and translates them as it hands them to `_help.html`.
+- **The family's words** (`wording.py`, the table `wording`): a name or caption said in several languages. For a GET,
+  `deps.con` has `access.scope` read `person`, `comment`, `album` and `document` through temporary views whose words are
+  those in the request's language, where there are any, so no query for a page asks for them. Changes, the worker, apps'
+  tokens and the pages of `wording.AS_WRITTEN` read the tables as they are, and a query that names `main.person` does
+  too. A form that changes the words fills its box from `wording.of`, never from what the page shows. A tag's name is
+  its address: templates show `tag_word(name)`. What `Site.keep` keeps, it keeps for each language.
 - **Not yet**: the messages the Python code makes (`errors.Problem`, answers' `message`, activity lines, kinship and
   GEDCOM date words) are English; [development](development.md#text-people-read) says how they would be wrapped.
 
@@ -382,7 +389,7 @@ translation is a catalog added under `lineagebox/locale/<language>/LC_MESSAGES/`
 | Accounts | `accounts.py`, `passkeys.py`, `access.py`, `sharing.py`, `changes.py`, `uploads.py`, `https.py` (certificates), `address.py` (a free address, `acme.py` its certificate), `serving.py` (the web server following them) |
 | Status | `progress.py`, `downloads.py`, `storage.py` (how full the disks are), `activity.py` (activity lines, services' problems), `retry.py`, `updates.py` (new releases), `first_run.py` (the first steps on a new LineageBox), `telemetry.py` (the daily usage report, [usage reports](telemetry.md)) |
 | Telling the family | `outbox.py` (New for you: events, who may see each, admins' alerts), `devices.py` (photo frames' device links), `web/frames.py` |
-| Shared | `errors.py` (`Problem`: what can't be done, in words for the person), `i18n.py` (other languages: the request's language, the templates' and help's gettext, the formats of dates and numbers; `web/routes/language.py` keeps a browser's choice), `tools.py` (running ffmpeg and ExifTool), `power.py` (keeps Windows awake through a long stage) |
+| Shared | `errors.py` (`Problem`: what can't be done, in words for the person), `wording.py` (the family's words in other languages), `i18n.py` (other languages: the request's language, the templates' and help's gettext, the formats of dates and numbers; `web/routes/language.py` keeps a browser's choice), `tools.py` (running ffmpeg and ExifTool), `power.py` (keeps Windows awake through a long stage) |
 | Whisper service | `whisper_service/` (FastAPI in front of whisper.cpp; its own image) |
 | The project's services | `names/` (the free-address service, ourplace.here: `lineagebox names serve`), `telemetry_service/` (the usage report service, telemetry.lineagebox.com: `lineagebox telemetry serve`); each its own small app, with no catalog |
 

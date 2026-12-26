@@ -18,7 +18,7 @@ import sqlite3
 from collections import Counter
 from html import escape
 
-from lineagebox import search
+from lineagebox import search, wording
 from lineagebox.catalog import ORIGIN, VISIBLE
 
 PAGE_ID = 10_000      # rowid = paper id * PAGE_ID + page number (papers.MOST_PAGES is below it)
@@ -47,23 +47,25 @@ def index_paper(con: sqlite3.Connection, image_id: int) -> None:
 
 def _index_pages(con: sqlite3.Connection, image_id: int, most: int = PAGE_ID) -> None:
     """The rows of a paper's pages, up to page most, put in the index (they are not in it)."""
-    paper = con.execute(f"""SELECT d.* FROM document d JOIN image i ON i.id = d.image_id
+    paper = con.execute(f"""SELECT d.*, {wording.with_others("paper", "title", "d")} AS titles
+                            FROM document d JOIN image i ON i.id = d.image_id
                             WHERE d.image_id = ? AND {VISIBLE}""", (image_id,)).fetchone()
     if paper is None:
         return
     folder = con.execute(f"""SELECT d.name FROM file f JOIN folder d ON d.id = {ORIGIN}
                              WHERE f.image_id = ? AND NOT f.missing ORDER BY f.id LIMIT 1""", (image_id,)).fetchone()
-    about = " ".join(filter(None, (paper["title"], paper["kind"], paper["written"], paper["sender"],
+    about = " ".join(filter(None, (paper["titles"], paper["kind"], paper["written"], paper["sender"],
                                    paper["recipient"], search.folder_words(folder[0]) if folder else None)))
-    people = [r[0] for r in con.execute("""
+    called = wording.with_others("person", "name", "p")
+    people = [r[0] for r in con.execute(f"""
         WITH scan AS (SELECT :i AS id UNION SELECT image_id FROM paper_page WHERE paper_id = :i
                                                                               AND image_id IS NOT NULL)
-        SELECT p.name FROM face f JOIN person p ON p.id = f.person_id
+        SELECT {called} FROM face f JOIN person p ON p.id = f.person_id
         WHERE f.assigned_by IN ('user', 'auto') AND f.image_id IN (SELECT id FROM scan)
-        UNION SELECT p.name FROM image_person l JOIN person p ON p.id = l.person_id
+        UNION SELECT {called} FROM image_person l JOIN person p ON p.id = l.person_id
         WHERE l.image_id IN (SELECT id FROM scan)
-        UNION SELECT p.name FROM citation c JOIN person p ON p.id = c.person_id WHERE c.image_id = :i
-        UNION SELECT p.name FROM paper_person x JOIN person p ON p.id = x.person_id
+        UNION SELECT {called} FROM citation c JOIN person p ON p.id = c.person_id WHERE c.image_id = :i
+        UNION SELECT {called} FROM paper_person x JOIN person p ON p.id = x.person_id
         WHERE x.paper_id = :i AND x.state IN ('auto', 'user')""", {"i": image_id})]
     pages = con.execute("SELECT n, text FROM paper_page WHERE paper_id = ? AND n <= ? ORDER BY n",
                         (image_id, most)).fetchall() or [{"n": 1, "text": None}]

@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from lineagebox import (access, catalog, changes, documents, family, historical, introductions, life, moments,
-                        paper_cards, paper_reading, paper_search, papers, search)
+                        paper_cards, paper_reading, paper_search, papers, search, wording)
 from lineagebox.folders import FolderIndex
 from lineagebox.web.common import (MEMBER, derivative, from_app, images_or_404, kin_labels, paper_people_spec,
                                    paper_spec, people_or_404)
@@ -313,7 +313,8 @@ def paper_page(request: Request, paper_id: int, v=Depends(viewer), c=Depends(con
         p["people"] += [x for x in added if x["n"] == p["n"]]
     suggested = [p | {"years": paper_cards.life_years(p["birth_date"], p["death_date"])}
                  for p in named if p["state"] == "suggested"]
-    return page(request, "paper.html", nav="historical", paper=paper, pages=pages, kinds=documents.KINDS, many=MANY,
+    return page(request, "paper.html", nav="historical", paper=paper, pages=pages, kinds=documents.KINDS,
+                many=MANY, wordings=wording.of(c, "paper", paper_id),
                 download=files[0]["id"] if files else None, collection=collection, beside=beside,
                 citations=documents.citations(c, paper_id), can_regroup=paper["media"] == "photo",
                 file_paper=paper["media"] == "document", in_it=in_it, added=added, suggested=suggested,

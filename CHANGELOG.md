@@ -6,6 +6,17 @@ copies it there when the version is tagged ([releases](docs/development.md#relea
 A **catalog update** adds to the catalog's tables. LineageBox copies the catalog before it updates it, and earlier
 versions can't open the updated one.
 
+## Unreleased
+
+**Catalog update** (migration 061).
+
+### New
+
+- **Names, captions, tags, albums and documents in several languages.** Where the site speaks more than one language,
+  **In other languages…** beside each takes its words in the others. Everyone sees the words in the language they use
+  the site in, else as they were first written, and search and the name boxes find them in any
+  ([names and captions in other languages](docs/user-guide.md#names-and-captions-in-other-languages)).
+
 ## 1.17.0 (2026-12-24)
 
 **Catalog update** (migrations 052 to 059).

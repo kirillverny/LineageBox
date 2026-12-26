@@ -11,7 +11,7 @@ from scipy.sparse.csgraph import connected_components
 from sklearn.cluster import HDBSCAN
 from sklearn.decomposition import PCA
 
-from lineagebox import clock, errors, events, face_ages, family, search, settings, tours
+from lineagebox import clock, errors, events, face_ages, family, search, settings, tours, wording
 from lineagebox.catalog import VISIBLE
 from lineagebox.faces import MIN_QUALITY, usable_faces_sql
 from lineagebox.folders import FolderIndex
@@ -256,9 +256,13 @@ def existing_person_id(con: sqlite3.Connection, name: str, pid: int | None = Non
         raise Problem("Type a name.")
     if pid is not None and (among is None or pid in among):
         row = con.execute("SELECT name FROM person WHERE id = ?", (pid,)).fetchone()
-        if row and " ".join(row[0].split()).lower() == name.lower():
+        names = wording.of(con, "person", pid)["name"].values() if row else ()  # in any language
+        if any(" ".join(n.split()).lower() == name.lower() for n in names):
             return pid
-    found = [r[0] for r in con.execute("SELECT id FROM person WHERE lower(name) = lower(?) ORDER BY id", (name,))
+    found = [r[0] for r in con.execute("""SELECT id FROM person WHERE lower(name) = lower(:name)
+                                          UNION SELECT person_id FROM wording WHERE person_id IS NOT NULL
+                                                                              AND lower(text) = lower(:name)
+                                          ORDER BY 1""", {"name": name})
              if among is None or r[0] in among]
     if len(found) == 1:
         return found[0]
@@ -412,6 +416,8 @@ def merge(con: sqlite3.Connection, pid: int, into: int) -> int:
                   "source_citation", "tree_media", "access_rule", "account", "story", "imported"):
         con.execute(f"UPDATE OR IGNORE {table} SET person_id = ? WHERE person_id = ?", (into, pid))
     con.execute("DELETE FROM image_person WHERE person_id = ?", (pid,))  # photos into was already added to
+    if words := wording.move(con, "person", pid, into):  # their name in other languages: into's photos are found by it
+        added = {*added, *wording.photos(con, words)}
     _carry_papers(con, pid, into)
     # their UID from the tree they came in with, so a file that names them again finds into (gedcom_import.match)
     con.execute("""INSERT OR IGNORE INTO external_id(uid, person_id)
@@ -1440,7 +1446,7 @@ def maybe_same(con: sqlite3.Connection, different: set[str] = frozenset()) -> li
     other name, or the same first and last name with a middle name left out; with their birth years and how alike
     their hand-named faces are. A member who can't see someone types their name as someone new, so these are
     likely."""
-    persons = {r["id"]: r for r in con.execute("SELECT id, name, added_by FROM person")}
+    persons = {r["id"]: r for r in con.execute("SELECT id, name, added_by FROM main.person")}
 
     def keys(name: str):
         words = name.lower().split()

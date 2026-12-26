@@ -17,6 +17,7 @@ from lineagebox import chapters, speech, stories  # long videos' chapters, trans
 from lineagebox import embeddings  # search by meaning
 from lineagebox import albums, favorites  # the albums a photo is in, the viewer's heart on it
 from lineagebox import headcount  # how many people a photo shows, and how sure the AI is of it
+from lineagebox import i18n, wording  # names, captions and tags in other languages
 from lineagebox import removal  # whether a family member suggested removing a photo
 from lineagebox import changes  # the change undone last: what is kept from before it is worked out again
 from lineagebox.folders import FolderIndex
@@ -121,12 +122,16 @@ def folder_page(request: Request, folder_id: int, select: bool = False, v=Depend
 
 def _words(w, v, image_id: int) -> dict:
     """The photo's caption and comments. A member sees who wrote each only if that is someone in their part of the
-    family (or themselves); anyone else is "a family member"."""
+    family (or themselves); anyone else is "a family member". The caption comes in the visitor's language where it is
+    written in it, with its words in every language for the form (wording.py)."""
     words = comments.for_image(w, image_id)
     if v.limited:
         for item in [words["caption"], *words["comments"]]:
             if item and item["account_id"] != v.account_id and item["person_id"] not in v.people:
                 item["by"] = "a family member"
+    if words["caption"]:
+        words["caption"]["text"] = comments.caption(w, image_id)
+        words["caption"]["wordings"] = wording.of(w, "caption", words["caption"]["id"])
     return words
 
 
@@ -371,7 +376,8 @@ def image_page(request: Request, image_id: int, ctx: str = "", v=Depends(viewer)
                 date_hint=date_hints.suggest(c, image_id),  # a photo dated only by file time or folder: a year
                 faces=faces, kin=kin_labels(c), tags=tagging.for_image(c, image_id), linked=linked,
                 ages=events.ages(c, img, [f["person_id"] for f in faces] + [p["id"] for p in linked]),
-                doc=doc, doc_kinds=documents.KINDS, citations=documents.citations(c, image_id) if doc else [],
+                doc=doc, doc_title=wording.of(c, "paper", image_id)["title"][""], doc_kinds=documents.KINDS,
+                citations=documents.citations(c, image_id) if doc else [],
                 cite_targets=documents.targets(c) if doc else [], suggested=suggested,
                 print_back=photo_backs.back_of(c, image_id, v.limited),  # what is written on the back of the print
                 turn_problem=writeback.why_not(img, turn=True), write_problem=writeback.why_not(img),
@@ -404,7 +410,10 @@ def tags_page(request: Request, q: str = "", sort: str = "count", v=Depends(view
     sort = "name" if sort == "name" else "count"
     every = s.keep(v, ("tags", sort), COUNTS_FOR, lambda: catalog.tags(c, "", sort, limit=None)[0])
     wanted = q.strip().lower()
-    matching = [t for t in every if wanted in t["name"]] if wanted else every
+    called = wording.tag_words(c, i18n.language())  # tags are looked for and sorted as they are shown
+    matching = [t for t in every if wanted in t["name"] or wanted in called.get(t["name"], "")] if wanted else every
+    if called and sort == "name":
+        matching = sorted(matching, key=lambda t: called.get(t["name"], t["name"]))
     st = _stats(s, v, c)
     name = "_tag_list.html" if request.headers.get("x-requested-with") == "lineagebox" else "tags.html"
     return page(request, name, nav="tags", tags=matching[:400], total=len(matching), tag_q=q.strip(), sort=sort,
@@ -420,7 +429,9 @@ def tag_page(request: Request, name: str, select: bool = False, c=Depends(con)):
     photos = pieces.part(request, images, f"tag:{name}", select)  # a piece at a time (pieces.py)
     if photos["w"].piece:
         return page(request, "_piece.html", p=photos)
-    return page(request, "tag.html", nav="tags", tag=name, images=images, photos=photos, ctx=f"tag:{name}",
+    tag_id = c.execute("SELECT id FROM tag WHERE name = ?", (name,)).fetchone()[0]
+    return page(request, "tag.html", nav="tags", tag=name, tag_id=tag_id,
+                wordings=wording.of(c, "tag", tag_id), images=images, photos=photos, ctx=f"tag:{name}",
                 related=catalog.related_tags(c, name), select=select,
                 everything=[r["id"] for r in images] if select else None)
 
@@ -562,6 +573,7 @@ def person_page(request: Request, person_id: int, select: bool = False, v=Depend
     kin_ids = {k["id"] for part in ("parents", "partners", "siblings", "children") for k in fam[part]}
     kin_ids |= {k for other in fam["others"] for k in other["ids"]}
     return page(request, "person.html", nav="people", person=p, timeline=timeline, select=select,
+                wordings=wording.of(c, "person", person_id),
                 decades=life.by_decade(timeline.periods),
                 everything=[r["id"] for r in catalog.person_images(c, person_id)] if select else None,
                 photo_count=sum(x.photos for x in timeline.periods), portrait=life.portrait(c, person_id),

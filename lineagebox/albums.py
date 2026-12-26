@@ -69,14 +69,16 @@ def by_name(con: sqlite3.Connection, name: str, viewer) -> dict | None:
     """The album of this name the viewer may add to, whatever the case of its letters: a member's own; for an admin,
     their own first, then one that is nobody's own (made without accounts), then anyone's (as changeable lists
     them)."""
+    called = """(lower(name) = lower(:name) OR id IN (SELECT album_id FROM main.wording WHERE field = 'name'
+                                                      AND lower(text) = lower(:name)))"""  # in any language
+    args = {"name": _words(name, NAME), "me": viewer.account_id}
     if viewer.admin:
-        row = con.execute("""SELECT * FROM main.album WHERE lower(name) = lower(?)
-                             ORDER BY account_id IS NOT ?, account_id IS NOT NULL, changed_at DESC, id DESC LIMIT 1""",
-                          (_words(name, NAME), viewer.account_id)).fetchone()
+        row = con.execute(f"""SELECT * FROM main.album WHERE {called}
+                              ORDER BY account_id IS NOT :me, account_id IS NOT NULL, changed_at DESC, id DESC
+                              LIMIT 1""", args).fetchone()
     else:
-        row = con.execute("""SELECT * FROM main.album WHERE lower(name) = lower(?) AND account_id = ?
-                             ORDER BY changed_at DESC, id DESC LIMIT 1""",
-                          (_words(name, NAME), viewer.account_id)).fetchone()
+        row = con.execute(f"""SELECT * FROM main.album WHERE {called} AND account_id = :me
+                              ORDER BY changed_at DESC, id DESC LIMIT 1""", args).fetchone()
     return dict(row) if row else None
 
 
@@ -84,11 +86,11 @@ def changeable(con: sqlite3.Connection, viewer) -> list[dict]:
     """The albums the viewer may add photos to, newest changed first: an admin's are every album (their own
     first, then those made without accounts), a member's their own."""
     if viewer.admin:
-        rows = con.execute("""SELECT id, name, account_id FROM main.album
+        rows = con.execute("""SELECT id, name, account_id FROM album
                               ORDER BY account_id IS NOT ?, account_id IS NOT NULL, changed_at DESC, id DESC""",
                            (viewer.account_id,))
     else:
-        rows = con.execute("""SELECT id, name, account_id FROM main.album WHERE account_id = ?
+        rows = con.execute("""SELECT id, name, account_id FROM album WHERE account_id = ?
                               ORDER BY changed_at DESC, id DESC""", (viewer.account_id,))
     return [dict(r) for r in rows]
 

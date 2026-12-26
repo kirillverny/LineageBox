@@ -23,7 +23,9 @@ class WordsBody(BaseModel):
 
 
 def _spec(image_id: int):
-    return lambda new: [("comment", "image_id = ?", (image_id,))]
+    return lambda new: [("comment", "image_id = ?", (image_id,)),
+                        # a caption taken off takes along what it is in other languages (wording.py)
+                        ("wording", "comment_id IN (SELECT id FROM main.comment WHERE image_id = ?)", (image_id,))]
 
 
 def _indexed(w, image_id: int) -> None:

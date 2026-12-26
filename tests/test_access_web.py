@@ -479,7 +479,7 @@ def _snapshot(con):
               "face_question", "face_not_person", "file", "share", "album", "album_photo", "favourite",
               "slideshow_video", "comment", "story", "source", "source_citation", "image_place", "folder_place",
               "describe_request", "device_link", "outbox", "tag_alias", "camera_clock", "scan_reading",
-              "paper_page", "paper_check")
+              "paper_page", "paper_check", "wording")
     out = {t: con.execute(f"SELECT * FROM {t} ORDER BY 1, 2").fetchall() for t in tables}
     out["image"] = con.execute("SELECT id, taken_at, taken_at_source, hidden, faces_again, page_of FROM image "
                                "ORDER BY id").fetchall()

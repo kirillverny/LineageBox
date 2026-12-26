@@ -137,10 +137,11 @@
           <button type="button" class="link" data-toggle="#caption-form" data-toggle-label="{{ _('cancel') }}" aria-expanded="false" aria-controls="caption-form">{% trans %}change{% endtrans %}</button></p>
       </div>
       <form class="words-form" id="caption-form" data-api="/api/images/{{ img.id }}/caption" hidden>
-        <textarea name="text" rows="2" maxlength="2000" placeholder="{{ _("Say what's happening here: who, where, the occasion…") }}" aria-label="{{ _("The photo's caption") }}" data-key="c" data-key-label="{{ _("Write the photo's caption") }}">{{ cap.text }}</textarea>
+        <textarea name="text" rows="2" maxlength="2000" placeholder="{{ _("Say what's happening here: who, where, the occasion…") }}" aria-label="{{ _("The photo's caption") }}" data-key="c" data-key-label="{{ _("Write the photo's caption") }}">{{ cap.wordings.text[''] }}</textarea>
         <button type="submit">{% trans %}Save{% endtrans %}</button>
         <button type="button" class="quiet" data-api="/api/images/{{ img.id }}/caption" data-body='{"text": ""}'>{% trans %}Take it off{% endtrans %}</button>
       </form>
+      {{- m.in_other_languages("/api/images/%d/caption/wording"|format(img.id), cap.wordings, [("text", none, 2000)]) }}
       {%- else %}
       <details class="caption-add">
         <summary class="quiet-trigger">{% trans %}+ Add a caption{% endtrans %}</summary>
@@ -251,7 +252,7 @@
       {% endif %}
       <div class="tags photo-tags">
         {%- for t in tags %}
-        <span class="tag-chip{% if t.mine %} mine{% endif %}" id="tag{{ loop.index }}"><a class="tag" href="/tag/{{ t.name|urlencode }}" title="{{ _('%(value)s; all photos tagged “%(name)s”', value=_('Added by you') if t.mine else _('Given by the AI'), name=t.name) }}">{{ t.name }}</a><button type="button" class="quiet" data-api="/api/images/{{ img.id }}/tags/remove" data-body='{{ {"tag": t.name}|tojson }}' data-remove="#tag{{ loop.index }}" title="{{ _('Take “%(name)s” off this photo', name=t.name) }}" aria-label="{{ _('Take %(name)s off', name=t.name) }}">×</button></span>
+        <span class="tag-chip{% if t.mine %} mine{% endif %}" id="tag{{ loop.index }}"><a class="tag" href="/tag/{{ t.name|urlencode }}" title="{{ _('%(value)s; all photos tagged “%(name)s”', value=_('Added by you') if t.mine else _('Given by the AI'), name=tag_word(t.name)) }}">{{ tag_word(t.name) }}</a><button type="button" class="quiet" data-api="/api/images/{{ img.id }}/tags/remove" data-body='{{ {"tag": t.name}|tojson }}' data-remove="#tag{{ loop.index }}" title="{{ _('Take “%(name)s” off this photo', name=tag_word(t.name)) }}" aria-label="{{ _('Take %(name)s off', name=tag_word(t.name)) }}">×</button></span>
         {%- endfor %}
         <form class="tag-form" data-api="/api/images/{{ img.id }}/tags" data-reload data-refocus="t">
           <input name="tag" list="tag-names" required maxlength="40" placeholder="{{ _('+ tag') }}" aria-label="{{ _('Add a tag') }}" title="{{ _('Type a tag and press Enter') }}" data-suggest="/api/tags/names" data-key="t">
@@ -377,7 +378,7 @@
           {%- for k in doc_kinds %}<option{% if doc and doc.kind == k %} selected{% endif %}>{{ k }}</option>{% endfor %}
           {%- if doc and doc.kind not in doc_kinds %}<option selected>{{ doc.kind }}</option>{% endif %}
         </select>
-        <input name="title" value="{{ doc.title if doc else '' }}" placeholder="{{ _("Grandpa's birth certificate") }}" aria-label="{{ _('Title') }}">
+        <input name="title" value="{{ doc_title if doc else '' }}" placeholder="{{ _("Grandpa's birth certificate") }}" aria-label="{{ _('Title') }}">
         <button type="submit">{{ _("Save") if doc else _("Mark as a document") }}</button>
         {%- if doc %}<button type="button" class="quiet" data-api="/api/images/{{ img.id }}/document/remove" data-reload>{% trans %}Not a document{% endtrans %}</button>{% endif %}
       </form>

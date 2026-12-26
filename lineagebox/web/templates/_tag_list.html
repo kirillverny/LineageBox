@@ -5,7 +5,7 @@
 {%- if total > tags|length %}{% trans tags=tags|length|number %}; the first {{ tags }} shown, type to narrow it down{% endtrans %}{% endif %}.</p>
 <ul class="tag-list">
   {%- for t in tags %}
-  <li><a href="/tag/{{ t.name|urlencode }}"><span class="name">{{ t.name }}</span><span class="count">{{ t.photos|number }}</span>
+  <li><a href="/tag/{{ t.name|urlencode }}"><span class="name">{{ tag_word(t.name) }}</span><span class="count">{{ t.photos|number }}</span>
     <i style="width: {{ (t.photos / top * 100)|round(1) }}%"></i></a></li>
   {%- endfor %}
 </ul>

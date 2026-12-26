@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_macros.html" as m %}
 {% block title %}{{ paper.title }}{% endblock %}
 {% block main %}
 <p class="crumbs"><a href="/historical">{% trans %}Historical{% endtrans %}</a>
@@ -60,15 +61,16 @@
       {%- for k in kinds %}<option{% if paper.kind == k %} selected{% endif %}>{{ k }}</option>{% endfor %}
       {%- if paper.kind not in kinds %}<option selected>{{ paper.kind }}</option>{% endif %}
     </select></label>
-    <label>{% trans %}Title{% endtrans %} <input name="title" value="{{ paper.title }}" maxlength="200" class="wide"></label>
+    <label>{% trans %}Title{% endtrans %} <input name="title" value="{{ wordings.title[''] }}" maxlength="200" class="wide"></label>
     <label>{% trans %}Written{% endtrans %} <input name="written" value="{{ paper.written or '' }}" maxlength="120" placeholder="{{ _('June 3, 1931, or about 1930') }}"></label>
     <label>{% trans %}From{% endtrans %} <input name="sender" value="{{ paper.sender or '' }}" maxlength="200" placeholder="{{ _('who wrote it') }}"></label>
     <label>{% trans %}To{% endtrans %} <input name="recipient" value="{{ paper.recipient or '' }}" maxlength="200" placeholder="{{ _('whom it was written to') }}"></label>
-    <label class="paper-summary-box">{% trans %}What it says{% endtrans %} <textarea name="summary" rows="2" maxlength="1000" placeholder="{{ _('A sentence or two for someone who has not read it') }}">{{ paper.summary or '' }}</textarea></label>
+    <label class="paper-summary-box">{% trans %}What it says{% endtrans %} <textarea name="summary" rows="2" maxlength="1000" placeholder="{{ _('A sentence or two for someone who has not read it') }}">{{ wordings.summary[''] }}</textarea></label>
     <button type="submit">{% trans %}Save{% endtrans %}</button>
   </form>
   <p class="hint">{% if paper.source == "auto" %}{% trans %}The AI said what it is from its first page. What is saved here is
   kept as it is.{% endtrans %}{% else %}{% trans %}Said by someone of the family: the AI leaves it as it is.{% endtrans %}{% endif %}</p>
+  {{- m.in_other_languages("/api/historical/%d/wording"|format(paper.image_id), wordings, [("title", _("Title"), 200), ("summary", _("What it says"), 1000)]) }}
 </details>
 
 <div class="paper-pages">

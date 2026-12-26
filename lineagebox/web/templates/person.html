@@ -136,10 +136,14 @@
         <div class="facts">
         <span class="label">{% trans %}Shown as{% endtrans %}</span>
         <form class="inline-facts" data-api="/api/people/{{ person.id }}/rename" data-go="/person/">
-          <input name="name" value="{{ person.name }}" required aria-label="{{ _('Name') }}" data-key="n" data-key-label="{{ _('Rename') }}">
+          <input name="name" value="{{ wordings.name[''] }}" required aria-label="{{ _('Name') }}" data-key="n" data-key-label="{{ _('Rename') }}">
           <button type="submit">{% trans %}Rename{% endtrans %}</button>
           <span class="hint inline">{% if viewer.admin %}{% trans %}Renaming to someone else's name merges the two.{% endtrans %}{% else %}{% trans %}Two people may have the same name.{% endtrans %}{% endif %}</span>
         </form>
+        {%- if languages()|length > 1 %}
+        <span class="label"></span>
+        {{ m.in_other_languages("/api/people/%d/wording"|format(person.id), wordings, [("name", none, 200)]) }}
+        {%- endif %}
         {%- if others and viewer.admin %}
         <span class="label">{% trans %}Merge into{% endtrans %}</span>
         <form class="inline-facts" data-api="/api/people/{{ person.id }}/merge" data-go="/person/"

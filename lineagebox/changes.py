@@ -18,7 +18,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 
-from lineagebox import access, dates, errors, family, search
+from lineagebox import access, dates, errors, family, search, wording
 from lineagebox.folders import FolderIndex, reflow
 
 KEYS = {"face": ("id",), "image": ("id",), "image_tag": ("image_id", "tag_id"), "tag": ("id",),
@@ -84,9 +84,12 @@ ORDER.insert(ORDER.index("tag") + 1, "tag_alias")
 # Photos a family member suggested for removal (removal.py)
 KEYS["removal_suggestion"] = ("image_id", "account_id")
 ORDER.append("removal_suggestion")
+# The family's words in other languages (wording.py)
+KEYS["wording"] = ("id",)
+ORDER.append("wording")
 # the tables whose rows are numbered as they come: one a change added has a number above the largest before it
 NUMBERED = ("person", "tag", "event", "person_name", "citation", "share", "comment", "source", "source_citation",
-            "tree_media", "story", "album", "camera_clock")
+            "tree_media", "story", "album", "camera_clock", "wording")
 # rows that needn't keep what they point at from going: the faces recognized as someone (see _unrecognize; one a person
 # named does keep it, by the catalog's own rules), who they are not, what an album passes on (worked out again), and the
 # photos of a tag (it stays while one has it: _tag_in_use)
@@ -273,6 +276,9 @@ def undo(con: sqlite3.Connection, change_id: int) -> str:
     if (tags := renamed("tag")) != "[]":  # a tag's name put back: the photos with it are found by it again
         touched_images |= {r[0] for r in con.execute("""SELECT image_id FROM main.image_tag WHERE tag_id IN
                                                         (SELECT value FROM json_each(?))""", (tags,))}
+    words = [w for side in (before, after) for w in side.get("wording", {}).values()]
+    if words:  # and what is found by those words in another language
+        touched_images |= wording.photos(con, words)
     for key, was in sorted(before.get("folder", {}).items()):  # what a folder means, put back (not when it was hidden)
         if _but(was, {"hidden"}) != _but(after["folder"][key], {"hidden"}):
             reflow(con, was["id"])

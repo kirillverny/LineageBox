@@ -16,7 +16,7 @@ import json
 import sqlite3
 from datetime import datetime
 
-from lineagebox import catalog, dates, errors, events, people, search
+from lineagebox import catalog, dates, errors, events, people, search, wording
 from lineagebox.catalog import tag_name
 from lineagebox.folders import FolderIndex
 
@@ -225,6 +225,7 @@ def rename(con: sqlite3.Connection, name: str, to: str, merge: bool = False) -> 
                        AND image_id NOT IN (SELECT image_id FROM image_tag WHERE tag_id = :b)""", args)
         con.execute("DELETE FROM image_tag WHERE tag_id = :a", args)
         con.execute("UPDATE tag_alias SET tag_id = :b WHERE tag_id = :a", args)  # merged before into this one
+        wording.move(con, "tag", a, target)  # what it is called in other languages
         con.execute("DELETE FROM tag WHERE id = :a", args)
     con.execute("DELETE FROM tag_alias WHERE name = ?", (new,))  # wanted again, if it was taken off everywhere
     con.execute("INSERT OR REPLACE INTO tag_alias(name, tag_id) VALUES (?, ?)", (old, target))

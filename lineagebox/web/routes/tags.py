@@ -6,7 +6,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from lineagebox import changes, tagging
+from lineagebox import changes, tagging, wording
 from lineagebox.catalog import tag_name
 from lineagebox.web.common import ADMIN, from_app, photos_text
 from lineagebox.web.deps import site, viewer, writer
@@ -37,7 +37,7 @@ def _spec(w, *names: str):
                                               (json.dumps(names),))])
     among = "IN (SELECT value FROM json_each(?))"
     return lambda new: [("tag", f"id {among} OR (id > ? AND name {among})", (ids, new["tag"], json.dumps(names))),
-                        ("image_tag", f"tag_id {among}", (ids,)),
+                        ("image_tag", f"tag_id {among}", (ids,)), ("wording", f"tag_id {among}", (ids,)),
                         ("tag_alias", f"name {among} OR tag_id {among}", (json.dumps(names), ids))]
 
 
@@ -46,6 +46,8 @@ def rename_tag(body: RenameBody, v=Depends(viewer), w=Depends(writer), s: Site =
     """Rename a tag on every photo. A name another tag has is answered with a question first (app.js asks it, then
     sends merge)."""
     old, new = tag_name(body.tag), tag_name(body.to)
+    if (meant := wording.tag_meant(w, new)) != old:  # another tag, picked by what it is called in another language
+        new = meant
     try:
         with changes.tracking(w, v, "tags", f"Renamed the tag “{old}” to “{new}”" if not body.merge else
                               f"Put the tag “{old}” into “{new}”", _spec(w, old, new)) as kept:

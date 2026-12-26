@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from lineagebox import access, accounts, albums, catalog, changes, favorites, journeys, sharing, slideshow, tours
+from lineagebox import access, accounts, albums, catalog, changes, favorites, journeys, sharing, slideshow, tours, wording
 from lineagebox.catalog import VISIBLE
 from lineagebox.web.common import MEMBER, from_app, images_or_404, share_panel
 from lineagebox.web.deps import con, page, site, viewer, writer
@@ -171,7 +171,8 @@ def _track(w, v: access.Viewer, summary: str, album_ids):
         ("album", "id IN (SELECT value FROM json_each(?))", (ids,)),
         ("album_photo", "album_id IN (SELECT value FROM json_each(?))", (ids,)),
         ("album_passed", "album_id IN (SELECT value FROM json_each(?))", (ids,)),
-        ("share", "album_id IN (SELECT value FROM json_each(?))", (ids,))])
+        ("share", "album_id IN (SELECT value FROM json_each(?))", (ids,)),
+        ("wording", "album_id IN (SELECT value FROM json_each(?))", (ids,))])
 
 
 # ---- pages ---------------------------------------------------------------------------------------------------------
@@ -260,7 +261,8 @@ def album_page(request: Request, album_id: int, select: bool = False, facts: str
     response = page(request, "album.html", nav="tours", album=a, photos=photos, slides=slides, mine=mine,
                     select=select, from_whom=from_whom, ctx=f"album:{album_id}", seconds=SECONDS, cover=cover,
                     stops=journeys.how_many(c, [album_id])[album_id], least=journeys.LEAST, facts=shown,
-                    facts_on=facts == "1", categories=albums.known_categories(c) if mine else [],
+                    facts_on=facts == "1", wordings=wording.of(c, "album", album_id) if mine else None,
+                    categories=albums.known_categories(c) if mine else [],
                     sharing=share_panel(w, v, "album", album_id) if mine and signed_in else None,
                     video=video_part("album", album_id, slideshow.latest(w, v.account_id, "album", album_id)))
     return _keep(request, response, FACTS, facts) if chose else response

@@ -313,3 +313,29 @@
 {%- endfor %}
 </div>
 {% endmacro %}
+
+{#- The family's words in other languages (wording.py): a name, a caption, a tag... said again for those who use the
+    site in another. Only where more than one language is installed. words: wording.of; fields: (field, its label or
+    none, the most characters), written in a box of several lines when that is over 200. #}
+{% macro in_other_languages(api, words, fields) %}
+{%- if languages()|length > 1 %}
+<details class="wordings">
+  <summary class="quiet-trigger">{% trans %}In other languages…{% endtrans %}</summary>
+  <form class="words-form" data-api="{{ api }}" data-reload>
+    {%- for lang in languages() %}
+    {%- for field, label, most in fields %}
+    {%- set said = words[field].get(lang, "") %}
+    <label>{{ language_name(lang) }}{% if label %} · {{ label }}{% endif %}
+      {%- if most > 200 %}
+      <textarea name="{{ field }}:{{ lang }}" lang="{{ lang }}" rows="2" maxlength="{{ most }}" placeholder="{{ words[field][''] }}">{{ said }}</textarea>
+      {%- else %}
+      <input name="{{ field }}:{{ lang }}" lang="{{ lang }}" value="{{ said }}" maxlength="{{ most }}" placeholder="{{ words[field][''] }}" autocomplete="off">
+      {%- endif %}</label>
+    {%- endfor %}
+    {%- endfor %}
+    <button type="submit">{% trans %}Save{% endtrans %}</button>
+    <span class="hint">{% trans %}Shown to whoever uses the site in that language. Left empty, they see it as it was first written.{% endtrans %}</span>
+  </form>
+</details>
+{%- endif %}
+{% endmacro %}
