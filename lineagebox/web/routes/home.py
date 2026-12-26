@@ -7,7 +7,8 @@ from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from lineagebox import access, catalog, clock, family, first_run, memories, outbox, storage, tours
+from lineagebox import access, catalog, clock, family, first_run, i18n, memories, outbox, storage, tours
+from lineagebox.i18n import gettext
 from lineagebox.web.common import (MEMBER, TogetherBody, from_app, people_or_404, shared_with_me, together_faces,
                                    years_of)
 from lineagebox.web.deps import con, page, site, viewer, writer
@@ -202,12 +203,14 @@ def by_day(rows, today: date, month: tuple[int, int] | None = None, above: date 
         if not out or out[-1]["day"] != day:
             ago, heading = (today - day).days, None
             if ago < RECENT_DAYS:
-                label = "Today" if ago == 0 else "Yesterday" if ago == 1 else f"{day:%A}"
+                label = (gettext("Today") if ago == 0 else gettext("Yesterday") if ago == 1 else
+                         i18n.weekday_name(day.weekday(), long=True))
             else:
-                label = f"{day:%a}, {day:%b} {day.day}" + ("" if day.year == today.year else f", {day.year}")
+                label = i18n.weekday_and_day(day, with_year=day.year != today.year)
                 if (day.year, day.month) != month:
                     month = (day.year, day.month)
-                    heading = f"{day:%B}" + ("" if day.year == today.year else f" {day.year}")
+                    heading = (i18n.month_name(day.month) if day.year == today.year else
+                               i18n.month_year(day.isoformat(), heading=True))
             out.append({"day": day, "label": None if day == above else label, "month": heading, "photos": []})
         w, h = r["width"], r["height"]
         ratio = round(min(2.5, max(0.4, w / h)), 3) if w and h else 1.0  # panoramas and slivers kept in bounds
@@ -293,31 +296,34 @@ def kept_memories(s: Site, v: access.Viewer, c, formers: bool) -> list[dict]:
     now, cfg = clock.now_datetime(), s.live(c)
     if (memories.due(found["made_at"], now, cfg.memories_keep, cfg.memories_unit)
             or seen != found["photos"] and (now - found["made_at"]).total_seconds() >= REMAKE_AFTER):
-        s.later(("memories", v.account_id, formers), lambda: _remake(s, v, formers))
+        lang = i18n.language()  # the later thread has no request to take it from
+        s.later(("memories", v.account_id, formers), lambda: _remake(s, v, formers, lang))
     covers = {r[0] for r in c.execute(f"""SELECT i.sha256 FROM image i WHERE {catalog.VISIBLE} AND {catalog.NOT_PAPER}
                                           AND i.sha256 IN (SELECT value FROM json_each(?))""",
                                       (json.dumps([x["cover"] for x in found["cards"]]),))}
     return [x for x in found["cards"] if x["cover"] in covers]  # a photo gone since: its memory waits for the new ones
 
 
-def _remake(s: Site, v: access.Viewer, formers: bool) -> None:
+def _remake(s: Site, v: access.Viewer, formers: bool, lang: str) -> None:
     """New memories for the viewer, made after the page that asked for them (Site.later), on a connection of their
     own: a member's sees only what they see (memories of what is theirs, not derived data for everyone)."""
-    with s.own_con() as c:
+    with s.own_con() as c, i18n.speaking(lang):
         access.scope(c, v)
         seen, cards = seen_photos(v, c), memory_cards(s, v, c, date.today(), formers)
     with s.own_con() as w:
         memories.keep(w, v.account_id, formers, clock.now(), seen, cards)
 
 
-def seen_photos(v: access.Viewer, c) -> list[int]:
-    """[how many photos, the newest one's id, who they are in the tree]: what the viewer's memories are made from,
-    which tells kept_memories when photos were added or taken away. A member's from what they see, with a number that
-    stands for the people they see; an admin's from every photo, as cheaply as can be (a photo that went is left out
-    when its memory is shown)."""
+def seen_photos(v: access.Viewer, c) -> list[int | str]:
+    """[how many photos, the newest one's id, who they are in the tree, and their language if not English]: what the
+    viewer's memories are made from, which tells kept_memories when photos were added or taken away. A member's from
+    what they see, with a number that stands for the people they see; an admin's from every photo, as cheaply as can
+    be (a photo that went is left out when its memory is shown)."""
+    lang = [] if i18n.language() == i18n.ENGLISH else [i18n.language()]
     if v.limited:
-        return [len(v.images), max(v.images, default=0), v.me or 0, zlib.crc32(json.dumps(sorted(v.people)).encode())]
-    return [*c.execute("SELECT count(*), coalesce(max(id), 0) FROM main.image").fetchone(), v.me or 0]
+        return [len(v.images), max(v.images, default=0), v.me or 0, zlib.crc32(json.dumps(sorted(v.people)).encode()),
+                *lang]
+    return [*c.execute("SELECT count(*), coalesce(max(id), 0) FROM main.image").fetchone(), v.me or 0, *lang]
 
 
 def memory_cards(s: Site, v: access.Viewer, c, today: date, formers: bool) -> list[dict]:
@@ -378,7 +384,7 @@ def ask_who(face_id: int, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
     if asked:  # and on New for you, for everyone who sees the photo (outbox.py)
         outbox.asked(w, face_id, v.account_id)
     w.commit()
-    return {"message": "Asked: it is on Home for everyone who sees this photo."}
+    return {"message": gettext("Asked: it is on Home for everyone who sees this photo.")}
 
 
 @router.post("/api/faces/{face_id}/skip", dependencies=[Depends(from_app)])

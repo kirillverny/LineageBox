@@ -2,13 +2,14 @@
 so that a translation can be added without changing the code: the pages' text through Jinja's i18n extension
 (`{% trans %}` and `_()` in web/templates/, set up by install()), the scripts' through `t()` in web/static/ (fed by
 script_catalog(), which base.html puts in the page), and the help (web/help.py) and the formats of dates, numbers and
-sizes through this module. No translation is shipped: with English only, every one of them gives back its text as it
-is written, and the pages are exactly as they were.
+sizes through this module. In English every one of them gives back its text as it is written. Japanese, Korean and
+Russian come with LineageBox.
 
 A language is a folder under locale/: `locale/<language>/LC_MESSAGES/lineagebox.mo` (the pages, help and formats) and
 `lineagebox-js.mo` (the scripts), compiled from .po files with Babel's pybabel, a tool for developers that the app
-doesn't need to run. Each visitor gets the language they picked in this browser (More → Language, a cookie), else
-the first their browser asks for that is installed, else `[web] language`, else English.
+doesn't need to run. Each visitor gets the language they picked (the round button → Language), kept with their account
+or, where there are no accounts, in this browser (a cookie); else the first their browser asks for that is installed,
+else `[web] language`, else English.
 
 Two kinds of text, kept apart because they are escaped differently:
 - HTML, written in a template (`{% trans %}` blocks): its translation is HTML too, put in the page as it is. Quotes
@@ -92,7 +93,7 @@ def _match(tag: str, have: tuple[str, ...]) -> str | None:
 
 
 def choose(accept_language: str = "", chosen: str | None = None, default: str = "") -> str:
-    """The language for one visitor: picked in this browser, else asked for by it, else the install's default."""
+    """The language for one visitor: picked by them, else asked for by it, else the install's default."""
     have = installed()
     if len(have) == 1:
         return ENGLISH
@@ -204,6 +205,8 @@ def install(env) -> None:
     env.filters["date"] = date
     env.filters["number"] = number
     env.filters["size"] = size
+    env.filters["label"] = label
+    env.filters["joined"] = joined
 
 
 # The scripts' catalog (app.js t() and tn()).
@@ -275,6 +278,52 @@ def month_name(m: int, long: bool = True) -> str:
             pgettext("month, short", "Apr"), pgettext("month, short", "May"), pgettext("month, short", "Jun"),
             pgettext("month, short", "Jul"), pgettext("month, short", "Aug"), pgettext("month, short", "Sep"),
             pgettext("month, short", "Oct"), pgettext("month, short", "Nov"), pgettext("month, short", "Dec"))[m - 1]
+
+
+def month_year(iso: str, heading: bool = False) -> str:
+    """June 2012 for 2012-06, in the viewer's language: in a line, or as a heading of its own."""
+    month = {"month": month_name(int(iso[5:7])), "short": month_name(int(iso[5:7]), long=False), "year": int(iso[:4])}
+    if heading:
+        return pgettext("a month of a year as a heading, as June 2012 ({short}: Jun)", "{month} {year}").format(**month)
+    return pgettext("a month of a year, as June 2012 ({short}: Jun, {lower}: june)", "{month} {year}").format(
+        lower=month["month"].lower(), **month)
+
+
+def long_date(day) -> str:
+    """June 3, 2012."""
+    said = pgettext("a date with the month's whole name, as June 3, 2012 ({short}: Jun)", "{month} {day}, {year}")
+    return said.format(month=month_name(day.month), short=month_name(day.month, long=False), day=day.day,
+                       year=day.year)
+
+
+def weekday_and_day(day, with_year: bool) -> str:
+    """Sat, Oct 31, or Sat, Oct 31, 2020."""
+    said = {"weekday": weekday_name(day.weekday()), "month": month_name(day.month, long=False), "day": day.day}
+    if with_year:
+        return pgettext("a day, as Sat, Oct 31, 2020", "{weekday}, {month} {day}, {year}").format(**said, year=day.year)
+    return pgettext("a day of this year, as Sat, Oct 31", "{weekday}, {month} {day}").format(**said)
+
+
+def days(first, last) -> str:
+    """The days something spans, "Jun 3, 2012 to Jul 5, 2012", for what English says shorter itself (tours.py)."""
+    if first == last:
+        return date(first.isoformat())
+    return pgettext("the first and last day of a time", "{first} to {last}").format(
+        first=date(first.isoformat()), last=date(last.isoformat()))
+
+
+def joined(words: list[str]) -> str:
+    """'Emma', 'Emma and Jack', 'Emma, Jack and Lily'."""
+    if len(words) < 2:
+        return "".join(words)
+    return pgettext("a list's last two, as Emma, Jack and Lily", "{first} and {last}").format(
+        first=pgettext("between the words of a list", ", ").join(words[:-1]), last=words[-1])
+
+
+def label(message: str | None) -> str:
+    """Text marked with N_ where it is written down, in the viewer's language; a name someone gave, or none, as it is
+    (the templates' `label` filter)."""
+    return gettext(message) if message else ""
 
 
 def weekday_name(d: int, long: bool = False) -> str:

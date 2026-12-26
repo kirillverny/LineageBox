@@ -13,7 +13,7 @@ from starlette.background import BackgroundTask
 from lineagebox import address, backup, db, export, https, llm, passkeys, serving, settings, speech, tours
 from lineagebox import faces, imports, scan, sidecars, writeback
 from lineagebox.llm import Ollama
-from lineagebox.storage import fmt_size
+from lineagebox.i18n import gettext, size
 from lineagebox.web.common import (ADMIN, PRIVATE, AddressBody, FolderBody, attachment, cert_name, from_app,
                                    host_allowed, net_folders, photos_per_watched)
 from lineagebox.web.deps import con, page, site
@@ -90,7 +90,7 @@ def _home_guess(request: Request) -> str:
 def save_settings(body: dict, c=Depends(con), s: Site = Depends(site)):
     settings.save(c, s.cfg, body)
     s.shared["at"] = -1e9
-    return {"message": "Saved."}
+    return {"message": gettext("Saved.")}
 
 
 @router.post("/api/settings/network-paths", dependencies=[Depends(from_app)])
@@ -99,7 +99,7 @@ def save_network_paths(body: dict, c=Depends(con), s: Site = Depends(site)):
     paths = {k[4:]: v for k, v in body.items() if k.startswith("net:")}
     settings.save(c, s.cfg, {"network_paths": paths})
     s.shared["at"] = -1e9
-    return {"message": "Saved."}
+    return {"message": gettext("Saved.")}
 
 
 @router.post("/api/settings/address", dependencies=[Depends(from_app)])
@@ -115,7 +115,7 @@ def save_address(request: Request, body: dict, c=Depends(con), s: Site = Depends
         settings.save(c, s.cfg, {"allowed_hosts": hosts, "trusted_proxies": body.get("trusted_proxies", "")})
     save()
     s.shared["at"] = -1e9
-    return {"message": "Saved."}
+    return {"message": gettext("Saved.")}
 
 
 def switch_https(s: Site, request: Request, c, on: bool, files) -> dict:
@@ -241,7 +241,7 @@ def make_free_address_main(request: Request, c=Depends(con), s: Site = Depends(s
     url = address.url(address.state(c))
     if switched:
         return _https_now(request, s, c, url)
-    return {"message": f"{url} is the address from outside now.", "reload": True}
+    return {"message": gettext("%(url)s is the address from outside now.") % {"url": url}, "reload": True}
 
 
 @router.post("/api/address/renew", dependencies=[Depends(from_app)])
@@ -250,7 +250,7 @@ def renew_free_address(request: Request, c=Depends(con), s: Site = Depends(site)
     s.shared["at"] = -1e9
     if got.get("serving"):
         return _https_now(request, s, c, address.url(got))
-    return {"message": "A new certificate is in place.", "reload": True}
+    return {"message": gettext("A new certificate is in place."), "reload": True}
 
 
 @router.post("/api/address/release", dependencies=[Depends(from_app)])
@@ -309,7 +309,7 @@ def pull_model(model: str = "", c=Depends(con), s: Site = Depends(site)):
     now = s.live(c)
     other = {"meaning": now.ollama_embed_model, "reading": now.ollama_read_model}.get(model)
     if not s.pulling.acquire(blocking=False):
-        return {"message": "Ollama is already downloading a model for LineageBox: see the Status page."}
+        return {"message": gettext("Ollama is already downloading a model for LineageBox: see the Status page.")}
 
     def run():
         try:
@@ -319,7 +319,8 @@ def pull_model(model: str = "", c=Depends(con), s: Site = Depends(site)):
             s.pulling.release()
 
     threading.Thread(target=run, daemon=True, name="ollama pull").start()
-    return {"message": f"Ollama is downloading {other or now.ollama_model}. The Status page shows how far it is."}
+    return {"message": gettext("Ollama is downloading %(model)s. The Status page shows how far it is.") % {
+        "model": other or now.ollama_model}}
 
 
 @router.post("/api/whisper/check", dependencies=[Depends(from_app)])
@@ -333,11 +334,12 @@ def back_up_now(c=Depends(con), s: Site = Depends(site)):
     backlog of faces can take hours). The answer waits for it a while; a big catalog on a slow disk carries on."""
     done = backup.soon(s.live(c))
     if done is None:
-        return {"message": "Still copying: the result shows here in a minute or two."}
+        return {"message": gettext("Still copying: the result shows here in a minute or two.")}
     if "problem" in done:
         raise backup.Failed(done["problem"])
     last = done["last"]
-    return {"message": f"Backed up and checked: {last['file']}, {fmt_size(last['bytes'])}.", "reload": True}
+    return {"message": gettext("Backed up and checked: %(file)s, %(size)s.") % {
+        "file": last["file"], "size": size(last["bytes"])}, "reload": True}
 
 
 EXPORTS_LEFT = 3600  # seconds after which an export left in the data folder (the web app stopped while sending) goes

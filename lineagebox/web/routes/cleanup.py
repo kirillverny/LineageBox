@@ -13,6 +13,7 @@ from lineagebox import scan_dates  # Cleanup → Suggested dates' count
 from lineagebox import photo_backs  # Cleanup → Backs of prints' count
 from lineagebox import private  # Cleanup → Private papers' count
 from lineagebox import removal  # Cleanup → Suggested for removal's count
+from lineagebox.i18n import gettext, ngettext
 from lineagebox.web.common import ADMIN, MEMBER, ImageIds, SameBody, UndoSinceBody, from_app, merge_spec, moved_answer
 from lineagebox.web.deps import con, page, paging, site, viewer, writer
 from lineagebox.web.routes.albums import remember_undone
@@ -246,7 +247,7 @@ def undo_change(change_id: int, c=Depends(con), s: Site = Depends(site)):
     except changes.Conflict as e:
         raise HTTPException(409, str(e)) from None
     remember_undone(s, c, [change_id])
-    return {"message": f"Undone: {summary}", "reload": True}
+    return {"message": gettext("Undone: %(what)s") % {"what": summary}, "reload": True}
 
 
 @router.post("/api/changes/{change_id}/undo-own", dependencies=[Depends(from_app)])
@@ -257,7 +258,7 @@ def undo_own_change(change_id: int, v=Depends(viewer), w=Depends(writer), s: Sit
     except changes.Conflict as e:
         raise HTTPException(409, str(e)) from None
     remember_undone(s, w, [change_id])
-    return {"message": f"Undone: {summary}", "reload": True}
+    return {"message": gettext("Undone: %(what)s") % {"what": summary}, "reload": True}
 
 
 @router.post("/api/changes/undo-since", dependencies=[Depends(from_app)])
@@ -265,8 +266,8 @@ def undo_changes_since(body: UndoSinceBody, c=Depends(con), s: Site = Depends(si
     done, skipped = changes.undo_since(c, body.account_id, body.since)
     remember_undone(s, c, [r[0] for r in c.execute("SELECT id FROM change_log WHERE account_id = ? AND id >= ?",
                                                    (body.account_id, body.since))])
-    return {"message": f"Undid {done} change{'' if done == 1 else 's'}."
-                       + (f" {len(skipped)} were changed again since and left as they are." if skipped else ""),
+    left = gettext("%(n)s were changed again since and left as they are.") % {"n": len(skipped)} if skipped else ""
+    return {"message": f'{ngettext("Undid %(n)s change.", "Undid %(n)s changes.", done) % {"n": done}} {left}'.strip(),
             "reload": True}
 
 
@@ -381,7 +382,7 @@ def reference_page(request: Request, kind: str, pg: int = Query(1, alias="page",
     images = reference(c, v)[kind]
     p.total = len(images)
     s = catalog.stats(c)
-    return page(request, "cleanup_list.html", title=cleanup.REFERENCE_LABELS[kind],
+    return page(request, "cleanup_list.html", title=gettext(cleanup.REFERENCE_LABELS[kind]),
                 images=images[p.offset:p.offset + p.size], total=p.total, paging=p,
                 reason=cleanup.REFERENCE_LABELS[kind].lower(), kind=kind,
                 phrases=cleanup.REFERENCE[kind], described=s["described"], to_describe=s["to_describe"])

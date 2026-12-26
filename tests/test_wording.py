@@ -223,7 +223,10 @@ def test_only_words_and_languages_there_are(home, fam):
     assert "undo" not in post(home, url, {"name:ru": ""})  # nothing changed
 
 
-def test_with_one_language_pages_are_as_before(fam, cfg):
+def test_with_one_language_pages_are_as_before(fam, cfg, tmp_path, monkeypatch):
+    monkeypatch.setattr(i18n, "LOCALE", tmp_path / "locale")  # no translation installed
+    i18n.forget()
     c = TestClient(webapp.create_app(cfg), client=LAN)
     for url in (f"/person/{fam['cora']}", f"/image/{fam['photo']}", "/tag/lake"):
         assert "In other languages" not in c.get(url).text and 'class="wordings"' not in c.get(url).text
+    i18n.forget()

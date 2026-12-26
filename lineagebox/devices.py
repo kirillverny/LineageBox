@@ -13,9 +13,10 @@ import sqlite3
 
 from lineagebox import clock, errors
 from lineagebox.accounts import token_hash
+from lineagebox.i18n import N_
 
 # what a link can show; each has a picker for its photos in web/frames.PICKERS
-VIEWS = {"memories": "Memories", "tour": "A tour", "album": "An album"}
+VIEWS = {"memories": N_("Memories"), "tour": N_("A tour"), "album": N_("An album")}
 SECONDS = (8, 15, 20, 30, 60)  # how long each photo stays, as offered
 TOKEN_BYTES = 16  # 128 bits: as hard to guess as a session's, and short enough to type into a TV
 SEEN_EVERY = 600  # seconds between writing a link's last use: the frame asks for a picture every few seconds

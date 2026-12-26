@@ -20,10 +20,10 @@ says what: give its date to the suggested keep, or tick it if it can go anyway.{
 
 <nav class="filters" aria-label="{{ _('Kinds of similar shots') }}">
   {%- for k, label in kinds.items() %}
-  <a href="?kind={{ k }}"{% if k == kind %} aria-current="true"{% endif %}{% if not counts[k] %} class="empty"{% endif %}>{{ label }} <span>{{ counts[k]|number }}</span></a>
+  <a href="?kind={{ k }}"{% if k == kind %} aria-current="true"{% endif %}{% if not counts[k] %} class="empty"{% endif %}>{{ label|label }} <span>{{ counts[k]|number }}</span></a>
   {%- endfor %}
 </nav>
-<p class="hint">{{ hint }}</p>
+<p class="hint">{{ hint|label }}</p>
 {% if kind == "raw" %}
 <p class="filters small">{% trans %}Keep:{% endtrans %}
   <a href="?kind=raw&amp;keep=raw"{% if keep != "jpeg" %} aria-current="true"{% endif %}>{% trans %}the RAW file (the camera original){% endtrans %}</a>
@@ -45,7 +45,7 @@ says what: give its date to the suggested keep, or tick it if it can go anyway.{
                     "folder": _("from the folder name"), "mtime": _("file time")} %}
 {% macro held(p) -%}
 {%- set o = p.only -%}
-{{ [_("the date set by hand (%(date)s)", date=p.date_text) if o.date == "user",
+{{ [_("the date set by hand (%(date)s)", date=p.date_text|photo_date) if o.date == "user",
     _("the camera's date (%(date)s)", date=p.taken_at|date(false)) if o.date == "camera",
     _("a date from another app (%(date)s)", date=p.taken_at|date(false)) if o.date == "import",
     ngettext("%(names)s named", "%(names)s named", o.people|length, names=o.people|join(", ")) if o.people,
@@ -74,7 +74,7 @@ says what: give its date to the suggested keep, or tick it if it can go anyway.{
       {{ p.width }}×{{ p.height }}{% if p.raw %} · <b>{% trans %}RAW{% endtrans %}</b>{% endif %}
       {%- if p.sharpness is not none and p.sharpness >= 0 %} · {% trans sharpness=p.sharpness|round|int %}sharpness {{ sharpness }}{% endtrans %}{% endif %}
       <span class="when">
-      {%- if p.taken_at_source == "user" and p.date_text %}<b>{{ p.date_text }}</b> · {% trans %}set by hand{% endtrans %}
+      {%- if p.taken_at_source == "user" and p.date_text %}<b>{{ p.date_text|photo_date }}</b> · {% trans %}set by hand{% endtrans %}
       {%- elif not p.taken_at %}{% trans %}no date{% endtrans %}
       {%- else %}{{ p.taken_at|date(false) }}{% if date_from[p.taken_at_source] %} · {{ date_from[p.taken_at_source] }}{% endif %}
       {%- endif %}</span>

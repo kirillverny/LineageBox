@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 
 from lineagebox import changes, events, search, speech, stories
 from lineagebox.folders import FolderIndex
+from lineagebox.i18n import gettext
 from lineagebox.web.common import MEMBER, PRIVATE, from_app, image_or_404, people_or_404
 from lineagebox.web.deps import con, page, site, viewer, writer
 from lineagebox.web.site import Site
@@ -42,7 +43,7 @@ def about_person(c, person_id: int) -> dict:
     for e in events.for_person(c, person_id):
         label = events.label(e)
         if e["date"]:
-            label += f", {events.show_date(e['date'])}"
+            label += f", {events.say_date(e['date'])}"
         choices.append((e["id"], label))
     return {"kind": "person", "id": person_id, "name": name, "events": choices}
 
@@ -89,8 +90,9 @@ async def record_story(request: Request, image: int | None = None, person: int |
         raise HTTPException(400, "A story is about a photo, or about a person.")
     length = request.headers.get("content-length", "")
     if length.isdigit() and int(length) > stories.MOST_BYTES:
-        raise stories.TooBig(f"That recording is over {stories.MOST_BYTES >> 20} MB. Record it in parts, or keep the "
-                             "long recording in a photo folder: it is cataloged there.")
+        raise stories.TooBig("That recording is over %(n)s MB. Record it in parts, or keep the "
+                             "long recording in a photo folder: it is cataloged there.",
+                             n=stories.MOST_BYTES >> 20)
 
     def allowed():  # before anything is read: what it is about must be theirs to see, and not too many at once
         if image is not None:
@@ -110,7 +112,7 @@ async def record_story(request: Request, image: int | None = None, person: int |
         async for chunk in request.stream():
             data += chunk
             if len(data) > stories.MOST_BYTES:
-                raise stories.TooBig(f"That recording is over {stories.MOST_BYTES >> 20} MB.")
+                raise stories.TooBig("That recording is over %(n)s MB.", n=stories.MOST_BYTES >> 20)
         return await run_in_threadpool(keep_story, w, v, s, data, image, person, event, title, seconds)
 
 
@@ -122,7 +124,7 @@ def keep_story(w, v, s, data: bytes, image, person, event, title, seconds) -> di
                                 event_id=event, title=title, seconds=seconds)
     _indexed(w, image)
     return {"id": story_id, "undo": kept.id, "reload": True,
-            "message": "Your story is kept. Thank you for telling it."}
+            "message": gettext("Your story is kept. Thank you for telling it.")}
 
 
 def _story_to_change(c, v, story_id: int):
@@ -154,7 +156,7 @@ def remove_story(story_id: int, v=Depends(viewer), c=Depends(con), w=Depends(wri
     with changes.tracking(w, v, "story", "Took a recorded story away", _story_spec(story_id)) as kept:
         stories.remove(w, story_id)
     _indexed(w, row["image_id"])
-    return {"undo": kept.id, "message": "Taken away."}
+    return {"undo": kept.id, "message": gettext("Taken away.")}
 
 
 class LineBody(BaseModel):

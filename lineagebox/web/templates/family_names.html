@@ -16,7 +16,7 @@ another birth name is added. Fix what's wrong and press Save, or accept every on
       <input name="given" value="{{ r.given_name or '' }}" placeholder="{{ _('given names') }}" aria-label="{{ _('Given names') }}">
       <input name="surname" value="{{ r.surname or '' }}" placeholder="{{ _('surname') }}" aria-label="{{ _('Surname') }}">
       <select name="type" aria-label="{{ _('Kind of name') }}">
-        {%- for value in ("birth", "married", "aka") %}<option value="{{ value }}"{% if r.name_type == value %} selected{% endif %}>{{ name_types[value]|lower }}</option>{% endfor %}
+        {%- for value in ("birth", "married", "aka") %}<option value="{{ value }}"{% if r.name_type == value %} selected{% endif %}>{{ name_types[value]|label|lower }}</option>{% endfor %}
       </select>
       <button type="submit">{% trans %}Save{% endtrans %}</button>
     </form>

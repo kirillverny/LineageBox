@@ -37,7 +37,7 @@ country, serving in a war, holding an office, buying the land, honors, and the w
 
 {%- if eras|length > 1 %}
 <nav class="era-index" aria-label="{{ _('Centuries') }}">
-  {%- for era in eras %}<a href="#era-{{ era.century }}">{{ era.century * 100 }}s</a>{% endfor %}
+  {%- for era in eras %}<a href="#era-{{ era.century }}">{% trans d=era.century * 100 %}{{ d }}s{% endtrans %}</a>{% endfor %}
 </nav>
 {%- endif %}
 
@@ -46,7 +46,7 @@ country, serving in a war, holding an office, buying the land, honors, and the w
   <h2 id="era-{{ era.century }}-h">{% trans century=era.century * 100 %}The {{ century }}s{% endtrans %}</h2>
   {%- for d in era.decades %}
   <div class="decade">
-    <h3 class="decade-h">{{ d.decade }}s</h3>
+    <h3 class="decade-h">{% trans d=d.decade %}{{ d }}s{% endtrans %}</h3>
     <ol class="tl-moments">
       {%- for m in d.moments %}
       <li class="tl-moment">
@@ -54,7 +54,7 @@ country, serving in a war, holding an office, buying the land, honors, and the w
           <span class="tl-year">{{ m.year }}</span>
           <span class="tl-text"><b>{{ m.names|join(" & ") }}</b>
             {%- if m.kin == "you" %} <span class="meta">({% trans %}you{% endtrans %})</span>
-            {%- elif m.kin %} <span class="meta">({% trans kin=m.kin %}your {{ kin }}{% endtrans %})</span>{% endif %}:
+            {%- elif m.kin %} <span class="meta">({% trans kin=m.kin|kinship %}your {{ kin }}{% endtrans %})</span>{% endif %}:
             {{ m.label }}{% if m.war %} · {{ m.war }}{% endif %}{% if m.what %}: {{ m.what }}{% endif %}
             {%- if m.place %} <span class="meta">· {{ m.place }}</span>{% endif %}</span>
           {%- if m.paper %}<span class="tl-source" title="{% trans title=m.paper.title %}Told in {{ title }}{% endtrans %}">{% trans %}read{% endtrans %}</span>{% endif %}

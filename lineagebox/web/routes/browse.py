@@ -22,6 +22,7 @@ from lineagebox import i18n, wording  # names, captions and tags in other langua
 from lineagebox import removal  # whether a family member suggested removing a photo
 from lineagebox import changes  # the change undone last: what is kept from before it is worked out again
 from lineagebox.folders import FolderIndex
+from lineagebox.i18n import gettext
 from lineagebox.web.common import (ADMIN, MEMBER, cover_faces, kin_labels, name_choices, others_by_whose, share_panel,
                                    upload_labels, within, years_of)
 from lineagebox.web.deps import con, page, paging, site, viewer, writer
@@ -199,20 +200,23 @@ def _search_chips(text: str, f: search.Filters, names: dict[int, str]) -> list[d
         chips.append({"label": label, "without": without, "off": _search_href(text, without)})
 
     for pid in f.people:
-        chip(names.get(pid, "Someone"), dataclasses.replace(f, people=tuple(p for p in f.people if p != pid)))
+        chip(names.get(pid, gettext("Someone")), dataclasses.replace(f, people=tuple(p for p in f.people if p != pid)))
     if f.year_from or f.year_to:
         a, b = f.year_from, f.year_to
-        chip(str(a) if a == b else f"{a} to {b}" if a and b else f"From {a}" if a else f"Up to {b}",
+        years = {"first": a, "last": b}
+        chip(str(a) if a == b else gettext("%(first)s to %(last)s") % years if a and b else
+             gettext("From %(first)s") % years if a else gettext("Up to %(last)s") % years,
              dataclasses.replace(f, year_from=None, year_to=None))
     if f.place:
         chip(f.place, dataclasses.replace(f, place=""))
     if f.media:
-        chip({"photos": "Photos only", "recordings": "Recordings only"}.get(f.media, "Videos only"),
+        chip({"photos": gettext("Photos only"), "recordings": gettext("Recordings only")}.get(
+            f.media, gettext("Videos only")),
              dataclasses.replace(f, media=""))
     if f.unnamed:
-        chip("Faces to name", dataclasses.replace(f, unnamed=False))
+        chip(gettext("Faces to name"), dataclasses.replace(f, unnamed=False))
     if f.undated:
-        chip("No date", dataclasses.replace(f, undated=False))
+        chip(gettext("No date"), dataclasses.replace(f, undated=False))
     return chips
 
 
@@ -254,24 +258,26 @@ def search_page(request: Request, q: str = "", select: bool = False, pg: int = Q
         ideas = [{**i, "href": _search_href(i["q"], f)} for i in search.ideas(c, q, f, vocabulary)]
         for chip in chips:
             if n := search.count(c, q, chip["without"]):
-                ideas.append({"label": f"Without “{chip['label']}”", "href": chip["off"], "count": n})
+                ideas.append({"label": gettext("Without “%(label)s”") % chip, "href": chip["off"], "count": n})
     return page(request, "search.html", q=q, f=f, results=results[p.offset:p.offset + p.size], total=len(results),
                 limit=search.RESULTS, ctx=ctx, described=st["described"],
                 to_describe=st["to_describe"], select=select, paging=p,
                 page_query={**f.params(q), **({"select": 1} if select else {})}, here_query=f.params(q),
                 people_found=cards,
                 kin=kin_labels(c), asked=asked, chips=chips, kept=f.params(), ideas=ideas[:8],
-                heading=f"“{q}”" if q else ", ".join(chip["label"] for chip in chips) or "Search",
-                media=[("Photos and videos", href(media=""), not f.media), ("Photos", href(media="photos"),
-                        f.media == "photos"), ("Videos", href(media="videos"), f.media == "videos"),
-                       *([("Recordings", href(media="recordings"), True)] if f.media == "recordings" else [])],
-                toggles=[("Faces to name", href(unnamed=not f.unnamed), f.unnamed,
-                          "Photos with a face nobody has named yet"),
-                         ("No date", href(undated=not f.undated), f.undated,
-                          "Photos without a date of their own: the camera didn't record one, and nobody has set it")],
+                heading=f"“{q}”" if q else ", ".join(chip["label"] for chip in chips) or gettext("Search"),
+                media=[(gettext("Photos and videos"), href(media=""), not f.media),
+                       (gettext("Photos"), href(media="photos"), f.media == "photos"),
+                       (gettext("Videos"), href(media="videos"), f.media == "videos"),
+                       *([(gettext("Recordings"), href(media="recordings"), True)] if f.media == "recordings" else [])],
+                toggles=[(gettext("Faces to name"), href(unnamed=not f.unnamed), f.unnamed,
+                          gettext("Photos with a face nobody has named yet")),
+                         (gettext("No date"), href(undated=not f.undated), f.undated,
+                          gettext("Photos without a date of their own: the camera didn't record one, and nobody has "
+                                  "set it"))],
                 sorts=[(label, href(sort=key), f.sort == key or (key == "oldest" and f.sort == "best" and not q))
-                       for key, label in (("best", "Best match"), ("newest", "Newest first"),
-                                          ("oldest", "Oldest first")) if q or key != "best"],
+                       for key, label in (("best", gettext("Best match")), ("newest", gettext("Newest first")),
+                                          ("oldest", gettext("Oldest first"))) if q or key != "best"],
                 years=sorted(s.keep(v, ("search years",), COUNTS_FOR, lambda: search.years(c)), reverse=True),
                 place_names=[name for name, _ in places[:400]])
 
@@ -447,7 +453,7 @@ def undecodable_page(request: Request, pg: int = Query(1, alias="page", ge=1), p
     broken = catalog.undecodable(c)
     p = paging(request, "photos", pg, per, "100")
     p.total = len(broken)
-    return page(request, "photos.html", nav="status", title="Could not decode",
+    return page(request, "photos.html", nav="status", title=gettext("Could not decode"),
                 broken=broken[p.offset:p.offset + p.size], paging=p, page_query={})
 
 

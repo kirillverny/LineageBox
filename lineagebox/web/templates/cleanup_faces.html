@@ -13,7 +13,7 @@ bigger pictures and buttons, and also about the faces recognized automatically.{
   <a href="/cleanup/faces?show=groups"{% if show == "groups" %} aria-current="page"{% endif %}>{% trans %}Unnamed groups{% endtrans %}
     <small>{{ total_groups|number }}</small></a>
   {%- for key, label in (check_tabs or {}).items() %}
-  <a href="/cleanup/faces?show={{ key }}"{% if show == key %} aria-current="page"{% endif %}>{{ label }}
+  <a href="/cleanup/faces?show={{ key }}"{% if show == key %} aria-current="page"{% endif %}>{{ label|label }}
     {%- if check_counts and check_counts[key] is not none %} <small>{{ check_counts[key]|number }}</small>{% endif %}</a>
   {%- endfor %}
 </nav>

@@ -33,6 +33,7 @@ from lineagebox.catalog import VISIBLE, under
 from lineagebox.config import Config
 from lineagebox.faces import usable_faces_sql
 from lineagebox.folders import FolderIndex
+from lineagebox.i18n import N_
 from lineagebox.ingest import STAGE_INGEST
 
 CHUNK = 200  # files per write transaction
@@ -822,29 +823,29 @@ def copy_pairs(con: sqlite3.Connection, offset: int = 0, limit: int = 30) -> tup
 # a RAW file and its JPEG. Most groups are more than one kind. Each kind ticks only the photos it is about, so a
 # burst shot in the same group stays unticked.
 SIMILAR_KINDS = {
-    "all": "All groups",
-    "smaller": "Smaller copies",
-    "same": "Same-size copies",
-    "raw": "RAW + JPEG",
-    "undated": "Copies without the camera date",
-    "burst": "Burst shots",
-    "big": "4 or more photos",
+    "all": N_("All groups"),
+    "smaller": N_("Smaller copies"),
+    "same": N_("Same-size copies"),
+    "raw": N_("RAW + JPEG"),
+    "undated": N_("Copies without the camera date"),
+    "burst": N_("Burst shots"),
+    "big": N_("4 or more photos"),
 }
 SIMILAR_HINTS = {
-    "all": "Every group. The suggested photo to keep (the sharpest of the largest, with the best date) is unticked "
-           "and the rest are ticked.",
-    "smaller": "The same picture again at a lower resolution, such as copies from email, Facebook or a phone app. "
-               "The smaller copies are ticked; other shots in the group are not. Look at the folders: the small copy "
-               "is often the one filed in a named album (and folder names feed the search), while the original sits "
-               "in a camera or date folder.",
-    "same": "The same picture saved twice at the same size: re-saved, renamed or copied without its camera date. "
-            "One is kept (the one with the best date, then the sharpest); the others are ticked.",
-    "raw": "A camera's RAW file (such as .NEF, .CR2 or .ARW) and a JPEG of the same shot. Choose which to keep; the "
-           "other is ticked.",
-    "undated": "Copies that lost the camera's date (they are dated by folder, file name or file time) next to one "
-               "that has it. The undated copies are ticked, unless they are larger or dated by hand.",
-    "burst": "Shots taken seconds apart. The sharpest of the largest is suggested; look before you move.",
-    "big": "Groups of 4 or more photos, usually bursts.",
+    "all": N_("Every group. The suggested photo to keep (the sharpest of the largest, with the best date) is unticked "
+              "and the rest are ticked."),
+    "smaller": N_("The same picture again at a lower resolution, such as copies from email, Facebook or a phone app. "
+                  "The smaller copies are ticked; other shots in the group are not. Look at the folders: the small "
+                  "copy is often the one filed in a named album (and folder names feed the search), while the original "
+                  "sits in a camera or date folder."),
+    "same": N_("The same picture saved twice at the same size: re-saved, renamed or copied without its camera date. "
+               "One is kept (the one with the best date, then the sharpest); the others are ticked."),
+    "raw": N_("A camera's RAW file (such as .NEF, .CR2 or .ARW) and a JPEG of the same shot. Choose which to keep; the "
+              "other is ticked."),
+    "undated": N_("Copies that lost the camera's date (they are dated by folder, file name or file time) next to one "
+                  "that has it. The undated copies are ticked, unless they are larger or dated by hand."),
+    "burst": N_("Shots taken seconds apart. The sharpest of the largest is suggested; look before you move."),
+    "big": N_("Groups of 4 or more photos, usually bursts."),
 }
 COPY_KINDS = ("smaller", "same", "raw", "undated")  # copies of one picture: safe to clear on every page at once
 
@@ -1161,8 +1162,8 @@ REFERENCE = {
                 "model number", "barcode", "server rack", "water heater", "furnace", "thermostat", "plumbing",
                 "water damage", "disassembled", "internal components"],
 }
-REFERENCE_LABELS = {"papers": "Papers and documents", "screens": "Screens and screenshots",
-                    "repairs": "Wiring, parts and repairs"}
+REFERENCE_LABELS = {"papers": N_("Papers and documents"), "screens": N_("Screens and screenshots"),
+                    "repairs": N_("Wiring, parts and repairs")}
 _REFERENCE_RE = {k: re.compile(r"\b(" + "|".join(map(re.escape, v)) + r")\b") for k, v in REFERENCE.items()}
 
 

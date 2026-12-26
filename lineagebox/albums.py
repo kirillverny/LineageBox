@@ -24,6 +24,7 @@ import sqlite3
 
 from lineagebox import clock, errors, places
 from lineagebox.catalog import VISIBLE
+from lineagebox.i18n import gettext, number
 
 MOST = 2000      # photos in one album: a slideshow and a page that still open quickly
 NAME = 120       # characters in an album's name
@@ -104,7 +105,7 @@ def called(con: sqlite3.Connection, album, viewer) -> str:
     maker = con.execute("""SELECT coalesce(p.name, a.email) FROM main.account a
                            LEFT JOIN main.person p ON p.id = a.person_id WHERE a.id = ?""",
                         (album["account_id"],)).fetchone()
-    return f"{maker[0]}'s album {name}" if maker else name
+    return gettext("%(name)s's album %(album)s") % {"name": maker[0], "album": name} if maker else name
 
 
 def listing(con: sqlite3.Connection) -> list[dict]:
@@ -169,7 +170,8 @@ def add(con: sqlite3.Connection, album_id: int, image_ids) -> int:
     there = set(_all_ids(con, album_id))
     new = [i for i in dict.fromkeys(image_ids) if i not in there]
     if len(there) + len(new) > MOST:
-        raise Problem(f"An album holds up to {MOST:,} photos; this one has {len(there):,}.")
+        raise Problem("An album holds up to %(most)s photos; this one has %(n)s.", most=number(MOST),
+                      n=number(len(there)))
     start = con.execute("SELECT coalesce(max(position) + 1, 0) FROM main.album_photo WHERE album_id = ?",
                         (album_id,)).fetchone()[0]
     now = clock.now()

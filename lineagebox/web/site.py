@@ -22,8 +22,8 @@ import httpx
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
-from lineagebox import (__version__, access, accounts, activity, apps, cleanup, dates, db, events, i18n, settings,
-                        speech, telemetry, tours, updates)
+from lineagebox import (__version__, access, accounts, activity, apps, cleanup, dates, db, events, i18n, kin_words,
+                        settings, speech, telemetry, tours, updates)
 from lineagebox.config import Config
 from lineagebox.web import help as page_help
 from lineagebox.web import tiles
@@ -322,7 +322,10 @@ class Site:
         # {% trans %} and _() in each request's language, and the date, number and size filters (i18n.py)
         i18n.install(templates.env)
         templates.env.filters["duration"] = fmt_duration
-        templates.env.filters["gdate"] = events.show_date
+        templates.env.filters["gdate"] = events.say_date
+        templates.env.filters["gdate_box"] = events.show_date  # as a box holds it: read back by events.parse_date
+        templates.env.filters["photo_date"] = dates.say_date  # a photo's date set by hand
+        templates.env.filters["kinship"] = kin_words.say  # what someone is to someone else: "former sister-in-law"
         templates.env.filters["fill_ins"] = tours.fill_ins
         # a photo's date as a date box starts with it (Cleanup → Suggested dates, Backs of prints)
         templates.env.filters["date_box"] = lambda p: dates.box_text(p.get("taken_at"), p.get("taken_at_source"),

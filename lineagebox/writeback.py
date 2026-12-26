@@ -36,6 +36,7 @@ import numpy as np
 
 from lineagebox import errors, media, png_turn, tools
 from lineagebox.config import Config
+from lineagebox.i18n import N_
 
 WRITABLE = {"jpeg", "tiff", "nef"}
 PICTURE_TURNED = {"png"}  # turned by their picture (turn_picture), not by a tag
@@ -211,8 +212,8 @@ def _whole(cfg: Config, image: sqlite3.Row, files: list) -> dict[int, os.stat_re
             continue
     if not whole and not alike:
         there = any(_stamp(cfg.source_path(f["path"])) for f in files)
-        raise Problem("Its file was changed by another program and hasn't been read again yet. Try again once it has."
-                      if there else "Its file is no longer in the photo folders.")
+        raise Problem(N_("Its file was changed by another program and hasn't been read again yet. Try again once it "
+                         "has.") if there else N_("Its file is no longer in the photo folders."))
     return whole or alike
 
 

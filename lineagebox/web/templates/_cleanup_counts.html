@@ -48,7 +48,7 @@ black frames, lens caps, shaky shots.{% endtrans %}
 {%- if n and n.unmeasured %} {% trans unmeasured=n.unmeasured|number %}{{ unmeasured }} photos are still being measured.{% endtrans %}{% endif %}{% endcall %}
 {%- elif part == "reference" %}
 {%- for kind, label in labels.items() %}
-{% call card("/cleanup/reference/" ~ kind, label, n and n.reference[kind]) %}{% trans %}photos without people whose AI description
+{% call card("/cleanup/reference/" ~ kind, label|label, n and n.reference[kind]) %}{% trans %}photos without people whose AI description
 suggests a picture taken to remember something.{% endtrans %}{% endcall %}
 {%- endfor %}
 {%- elif part == "faces" %}

@@ -67,10 +67,12 @@ same way:
 - **Small**, **Medium** and **Large**: how big the tiles are. On a phone or tablet, pinch two fingers apart over the
   photos to make them larger, or together to make them smaller.
 
-**Language**, below Colors, is there only once a translation has been added ([translating](translating.md)):
-**Automatic** shows the site in the first language your browser asks for that LineageBox has, and picking one keeps it
-in this browser. Names, captions and what the family wrote stay as they were written, except where someone wrote them
-in other languages too.
+**Language**, below Colors, has English, Japanese, Korean and Russian, and any other translation that has been added
+([translating](translating.md)). **Automatic** shows the site in the first language your browser asks for that
+LineageBox has. Picking one keeps it for you, on every phone and computer you sign in on; without family accounts, it is
+kept in this browser. The AI describes photos in English, so search for what is in them in English, and
+type dates in English. Names, captions and what the family wrote stay as they were written, except where someone wrote
+them in other languages too.
 
 ### Names and captions in other languages
 

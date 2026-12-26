@@ -15,16 +15,19 @@ import uuid
 from datetime import datetime
 
 from lineagebox import errors, events
+from lineagebox.i18n import N_, gettext, joined
 
 SOURCE_LIMITS = {"title": 200, "author": 120, "publication": 200, "note": 4000, "page": 300}
 
 # Kinds of document, for choosing one (the photo page, the Historical page) and for the AI's reading of a paper
 # (paper_reading.py). The first ones were all there were until 2026-11-26, and GEDCOM files keep them as notes.
-KINDS = ("Birth certificate", "Death certificate", "Marriage certificate", "Obituary", "Newspaper clipping", "Letter",
-         "Census record", "Military record", "Diploma", "Passport or ID", "Photo record",
-         "Card or note", "Email", "Diary or journal", "Award or certificate", "School record", "Church record",
-         "Property record", "Will or legal paper", "Money or tax paper", "Work record", "Medical record",
-         "Family record", "Recipe", "Program or ticket", "Book or booklet", "Map or drawing", "Notes", "Other")
+KINDS = (N_("Birth certificate"), N_("Death certificate"), N_("Marriage certificate"), N_("Obituary"),
+         N_("Newspaper clipping"), N_("Letter"), N_("Census record"), N_("Military record"), N_("Diploma"),
+         N_("Passport or ID"), N_("Photo record"), N_("Card or note"), N_("Email"), N_("Diary or journal"),
+         N_("Award or certificate"), N_("School record"), N_("Church record"), N_("Property record"),
+         N_("Will or legal paper"), N_("Money or tax paper"), N_("Work record"), N_("Medical record"),
+         N_("Family record"), N_("Recipe"), N_("Program or ticket"), N_("Book or booklet"), N_("Map or drawing"),
+         N_("Notes"), N_("Other"))
 # What the AI may call a paper when none of KINDS fits it, for the kind it belongs to (kind_from), looked for in this
 # order, the most particular first ("Employment letter" is a work record, "Health insurance card" a medical one). The
 # AI is asked for one of KINDS but not held to them: held to the list, it began the word it meant and had to end it as
@@ -162,14 +165,14 @@ def for_person(con: sqlite3.Connection, pid: int) -> list[sqlite3.Row]:
 
 def _event_label(e) -> str:
     names = events.COUPLE_EVENTS if e["person_id"] is None else events.PERSON_EVENTS
-    label = e["type"] if e["tag"] == "EVEN" and e["type"] else names.get(e["tag"], e["tag"])
-    return label + (f" {events.show_date(e['date'])}" if e["date"] else "")
+    label = e["type"] if e["tag"] == "EVEN" and e["type"] else gettext(names.get(e["tag"], e["tag"]))
+    return label + (f" {events.say_date(e['date'])}" if e["date"] else "")
 
 
 def _whose(con, e) -> str:
     ids = [e["person_id"]] if e["person_id"] is not None else [e["couple_a"], e["couple_b"]]
     names = [con.execute("SELECT name FROM person WHERE id = ?", (i,)).fetchone()[0] for i in ids]
-    return " and ".join(names)
+    return joined(names)
 
 
 # ---- written sources -----------------------------------------------------------------------------------------------

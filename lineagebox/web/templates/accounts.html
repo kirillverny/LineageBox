@@ -120,7 +120,7 @@ Nothing here can be changed.{% endtrans %}</p>
   <form class="inline-facts" data-api="/api/accounts">
     <input name="email" type="email" required placeholder="{{ _('email address') }}" aria-label="{{ _('Email address') }}">
     <input name="name" data-names autocomplete="off" maxlength="80" placeholder="{{ _('who they are in the family tree') }}" aria-label="{{ _('Who they are') }}">
-    <select name="role" aria-label="{{ _('Role') }}">{% for r in roles %}<option{% if r == "member" %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <select name="role" aria-label="{{ _('Role') }}">{% for r in roles %}<option value="{{ r }}"{% if r == "member" %} selected{% endif %}>{{ r|label }}</option>{% endfor %}</select>
     <button type="submit">{% trans %}Add{% endtrans %}</button>
   </form>
   {%- if rows|length > 1 %}
@@ -133,7 +133,7 @@ Nothing here can be changed.{% endtrans %}</p>
   <details class="account-row" id="a{{ a.id }}" data-keep-open
     data-text="{{ a.person_name or '' }} {{ a.email }} {{ a.role }}{% if a.disabled_at %} switched off{% endif %}">
     <summary><b>{{ a.person_name or a.email }}</b>
-      <span class="hint inline">{% if a.person_name %}{{ a.email }} · {% endif %}{{ a.role }}
+      <span class="hint inline">{% if a.person_name %}{{ a.email }} · {% endif %}{{ a.role|label }}
       {%- if a.disabled_at %} · {% trans %}switched off{% endtrans %}{% endif %}{% if a.last_seen_at %} · {% trans last_seen_at=a.last_seen_at|date(false) %}last here {{ last_seen_at }}{% endtrans %}{% endif %}
       {%- if keys.get(a.id) %} · {% trans count=keys[a.id]|length %}{{ count }} passkey{% pluralize %}{{ count }} passkeys{% endtrans %}{% endif %}</span></summary>
     <div class="account-body">
@@ -166,7 +166,7 @@ Nothing here can be changed.{% endtrans %}</p>
     </div>
     <form class="inline-facts" data-api="/api/accounts/{{ a.id }}">
       <input name="name" data-names data-names-go autocomplete="off" maxlength="80" value="{{ a.person_name or '' }}" aria-label="{{ _('Who they are in the family tree') }}" placeholder="{{ _('who they are') }}">
-      <select name="role" aria-label="{{ _('Role') }}">{% for r in roles %}<option{% if r == a.role %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+      <select name="role" aria-label="{{ _('Role') }}">{% for r in roles %}<option value="{{ r }}"{% if r == a.role %} selected{% endif %}>{{ r|label }}</option>{% endfor %}</select>
       <button type="submit">{% trans %}Save{% endtrans %}</button>
     </form>
     <p class="actions">

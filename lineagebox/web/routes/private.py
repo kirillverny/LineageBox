@@ -8,7 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 
 from lineagebox import access, changes, private, settings
-from lineagebox.web.common import MEMBER, ImageIds, from_app, hiding
+from lineagebox.i18n import gettext
+from lineagebox.web.common import MEMBER, ImageIds, from_app, hiding, said_photos
 from lineagebox.web.deps import con, page, paging, site, viewer, writer
 from lineagebox.web.routes.cleanup import theirs as _theirs
 from lineagebox.web.routes.face_checks import in_catalog
@@ -73,7 +74,7 @@ def hide_private(body: ImageIds, v=Depends(viewer), c=Depends(con), w=Depends(wr
     with hiding(w, v, f"Hid {n} photo{'' if n == 1 else 's'} of private papers from family members", "image",
                 ids) as kept:
         w.executemany("UPDATE image SET hidden = 1 WHERE id = ?", ((i,) for i in ids))
-    return {"undo": kept.id, "message": f"Hidden from family members: {n} photo{'' if n == 1 else 's'}."}
+    return {"undo": kept.id, "message": gettext("Hidden from family members: %(photos)s.") % {"photos": said_photos(n)}}
 
 
 @router.post("/api/images/private-ok", dependencies=[Depends(from_app)])
@@ -85,4 +86,5 @@ def private_ok(body: ImageIds, v=Depends(viewer), c=Depends(con), w=Depends(writ
     with changes.tracking(w, v, "photos", f"Said {n} photo{'' if n == 1 else 's'} of papers were fine to show",
                           spec) as kept:
         settings.put(w, private.OK_KEY, sorted(set(settings.get(w, private.OK_KEY, [])) | set(ids)))
-    return {"undo": kept.id, "message": f"Fine to show: {n} photo{'' if n == 1 else 's'}, not listed again."}
+    return {"undo": kept.id,
+            "message": gettext("Fine to show: %(photos)s, not listed again.") % {"photos": said_photos(n)}}

@@ -47,7 +47,7 @@ Removed folder until it is emptied, and Cleanup → Removed puts them back.{% en
       {%- if b.handwritten %}<p>{% trans %}Written by hand:{% endtrans %} <b>{{ b.handwritten }}</b></p>{% endif %}
       {%- if b.printed %}<p class="hint">{% trans %}Printed:{% endtrans %} {{ b.printed }}</p>{% endif %}
       {%- if b.date_text %}
-      <p>{% trans written=b.written, when=b.date_text %}The date on the back, “{{ written }}”, reads as <b>{{ when }}</b>.{% endtrans %}
+      <p>{% trans written=b.written, when=b.date_text|photo_date %}The date on the back, “{{ written }}”, reads as <b>{{ when }}</b>.{% endtrans %}
         {%- if b.sure is not none and b.sure < 0.5 %} <span class="source-mark">{% trans %}the AI wasn't sure of it{% endtrans %}</span>{% endif %}</p>
       {%- elif b.handwritten %}
       <p class="hint">{% trans %}No date with its year could be read on it, so its photo keeps its own.{% endtrans %}</p>
@@ -61,8 +61,8 @@ Removed folder until it is emptied, and Cleanup → Removed puts them back.{% en
         {%- for front in b.fronts %}
         <a href="/image/{{ front.id }}" target="_blank" title="{{ _('Open the photo in a new tab') }}"><img src="/t/{{ front.sha256 }}" alt="{{ _('The photo it is the back of') }}" loading="lazy" width="72" height="72"></a>
         {%- endfor %}
-        {%- set dated = f|date_box %}
-        {%- set own = {"taken_at": f.auto_taken_at, "taken_at_source": f.auto_taken_at_source}|date_box %}
+        {%- set dated = f|date_box|photo_date %}
+        {%- set own = {"taken_at": f.auto_taken_at, "taken_at_source": f.auto_taken_at_source}|date_box|photo_date %}
         <span class="hint">
           {%- if f.dated and f.taken_at_source == "user" and f.date_text == f.dated %}{# dated by this back #}
           {%- if own %}{% trans when=dated, own=own %}The photo is dated {{ when }} from this back; its own date is {{ own }}.{% endtrans %}

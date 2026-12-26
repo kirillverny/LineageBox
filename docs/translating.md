@@ -1,6 +1,6 @@
 # Translating LineageBox
 
-LineageBox is written in English, and English is the only language it ships with. Everything the pages and their
+LineageBox is written in English, and comes with Japanese, Korean and Russian. Everything the pages and their
 scripts say goes through one function, so a family that wants LineageBox in another language can add a translation
 without changing the code, and send it back to be included for everyone.
 
@@ -14,11 +14,14 @@ This page is for translators. How to write new text so that it can be translated
   didn't work, the upload progress, the map's legend...).
 - **Dates, numbers and sizes**: the order of a date, the names of the months and days, the thousands separator and
   decimal mark, and the units of sizes (MB, GB) are messages of their own, so a translation sets them too.
+- **What the Python code says**: what a change did, or why it can't be made, life events, dates such as *about 1950* and *summer 1987*,
+  and the family's words such as *niece* or *former sister-in-law* (`lineagebox/kin_words.py`).
 
-Not yet: the messages that come from the Python code (what a change that can't be made says, the Status page's
-lines about the worker and the services, kinship words such as *niece*, dates such as *about 1950* in the family
-tree), the offline page of the phone app (`static/offline.html`) and these documents. Those stay in English in a
-translated LineageBox for now.
+Not yet: some of the Settings and Status pages' answers for admins (what the AI and the speech service say, addresses
+and certificates), Cleanup → Family tree's sentences, Recent changes and the activity list, the offline page of the
+phone app (`static/offline.html`) and these documents. Those stay in English in a translated LineageBox for now.
+The AI describes and tags photos in English, and dates typed into a box are read in English, in every language; the
+words for what someone is to someone else are read in the viewer's.
 
 ## The files
 
@@ -45,10 +48,16 @@ it to run. Any `.po` editor works for the translating itself, such as [Poedit](h
 1. **Extract** the text, from the repository's top folder:
 
    ```sh
-   pybabel extract -F lineagebox/locale/pages.cfg -o lineagebox/locale/lineagebox.pot --no-wrap --sort-by-file .
+   pybabel extract -F lineagebox/locale/pages.cfg -k Problem -k Invalid -k TooBig -k Failed -k Conflict -k Changed \
+       -k Away -k Stale -k TooLong -k NeedsMerge -k Refused:2 -k HTTPException:2 \
+       -o lineagebox/locale/lineagebox.pot --no-wrap --sort-by-file .
    pybabel extract -F lineagebox/locale/scripts.cfg --no-default-keywords -k t -k tn:1,2 \
        -o lineagebox/locale/lineagebox-js.pot --no-wrap .
    ```
+
+   (The `-k` ones are the errors a person is told of, which are written in plain English where they are raised.) It
+   warns of f-strings: those stay in English, and any piece of one that ends up in the catalog (`few minutes.`) is
+   left untranslated.
 
 2. **Start** the language (here German, `de`):
 
@@ -67,8 +76,8 @@ it to run. Any `.po` editor works for the translating itself, such as [Poedit](h
    ```
 
 5. **Try it**: restart LineageBox (`serve`, or the containers after building the image). With more than one language
-   installed, the round button at the top has **Language**, which each browser keeps for itself; until someone picks one there,
-   each visitor gets the first language their browser asks for that LineageBox has, else `[web] language`
+   installed, the round button at the top has **Language**, which each account keeps for itself (without family
+   accounts, each browser); until someone picks one there, each visitor gets the first language their browser asks for that LineageBox has, else `[web] language`
    ([configuration](configuration.md#web-and-network)), else English. A message left untranslated shows in English.
 
 ## Updating a translation
@@ -101,6 +110,11 @@ pybabel update -i lineagebox/locale/lineagebox-js.pot -d lineagebox/locale -D li
   - `a size, as 74.8 GB` (`{number} {unit}`) and the units (`kilobytes`: KB...).
 - **`the name of this language, in this language`**: write your language's own name (Deutsch, Français). It is how
   the Language menu lists it.
+- **The family's words** (the contexts that start with `kinship`) are translated one by one and put together: *former
+  {word}* and *sister-in-law*, *{whose}'s {word}* with *wife* and *brother*. A language with cases adds the form that
+  goes in *{whose}* after a `|`: Russian has `жена|жены`, so *wife's brother* is *брат жены*, and `бывший {word}|бывшего
+  {word}` for the phrases. The message whose context says `words people also type` is a list for your own language
+  of the everyday words and what they stand for: `мама=мать, папа=отец`.
 - **Short pieces.** Some sentences are in pieces around a number, a link or a choice: a card's count stands on its
   own, and *files are identical copies...* follows it. The `#:` lines above each message in the `.po` file name the
   template and line it comes from; open it to see a piece in its place.

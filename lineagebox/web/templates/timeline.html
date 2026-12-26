@@ -18,7 +18,7 @@
 {#- the months' names over the bars, in view while the years scroll by: no pointing at a bar to know its month #}
 <div class="month-scale" aria-hidden="true">
   <span>{% trans %}Year{% endtrans %}</span>
-  <span class="scale-months">{% for mo in range(1, 13) %}<span><b>{{ month_names[mo][:3] }}</b><i>{{ month_names[mo][:1] }}</i></span>{% endfor %}</span>
+  <span class="scale-months">{% for mo in range(1, 13) %}<span><b>{{ month_names[mo][:3] }}</b><i>{{ mo if month_names[mo][:1].isdigit() else month_names[mo][:1] }}</i></span>{% endfor %}</span>
   <span class="scale-n">{% trans %}Photos{% endtrans %}</span>
 </div>
 {%- for d, ys, total in decades %}

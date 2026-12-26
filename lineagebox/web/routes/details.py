@@ -5,7 +5,8 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from lineagebox import catalog, changes, documents, events, family, historical, people
+from lineagebox import catalog, changes, documents, events, family, historical, kin_words, people
+from lineagebox.i18n import gettext, ngettext
 from lineagebox.web.common import (MEMBER, CitationBody, DetailsBody, DocumentBody, EventBody, GroupBody, LinkBody,
                                    NamePartsBody, OtherNameBody, PortraitBody, SexBody, SourceBody, SourceEditBody,
                                    StoryBody, added_by, document_spec, family_spec, from_app, images_or_404,
@@ -45,14 +46,14 @@ def link_person(person_id: int, body: LinkBody, v=Depends(viewer), c=Depends(con
     family tree wouldn't have them."""
     if catalog.person(c, person_id) is None:
         raise HTTPException(404, "No such person")
-    word = " ".join(body.word.split())
+    word = kin_words.entered(" ".join(body.word.split()))
     if not body.checked and (near := family.near_word(word)):
         return {"choose": {
-            "title": f"Did you mean {near}?",
-            "text": f"“{word}” isn't a family word. Kept as it is, it is a label like coworker, and doesn't place "
-                    f"{body.name} in the family tree.",
-            "value": near, "keep": word, "field": "word", "again": {"checked": True},
-            "yes": "Add", "no": f"Keep {word}"}}
+            "title": gettext("Did you mean %(word)s?") % {"word": kin_words.say(near)},
+            "text": gettext("“%(word)s” isn't a family word. Kept as it is, it is a label like coworker, and "
+                            "doesn't place %(name)s in the family tree.") % {"word": word, "name": body.name},
+            "value": kin_words.say(near), "keep": word, "field": "word", "again": {"checked": True},
+            "yes": gettext("Add"), "no": gettext("Keep %(word)s") % {"word": word}}}
     with_parent = int(body.with_parent) if body.with_parent.isdecimal() else None
     if with_parent is not None and catalog.person(c, with_parent) is None:  # removed since the page was made
         raise HTTPException(404, "No such person: the other parent was merged or removed since. Reload the page.")
@@ -84,7 +85,7 @@ def save_document(image_id: int, body: DocumentBody, v=Depends(viewer), c=Depend
                                                                    row["sender"] or "", row["recipient"] or ""))
         else:
             historical.mark(w, image_id, body.kind, body.title)
-    return {"message": "Saved.", "undo": kept.id}
+    return {"message": gettext("Saved."), "undo": kept.id}
 
 
 @router.post("/api/images/{image_id}/document/remove", dependencies=[Depends(from_app)])
@@ -132,17 +133,22 @@ def add_to_group(person_id: int, body: GroupBody, v=Depends(viewer), c=Depends(c
     if body.also is None and kin:
         first = person["name"].split()[0] if person["name"].split() else person["name"]
         return {"choose": {
-            "title": f"Put {first}'s family in {group} too?",
-            "text": f"They are {person['name']}'s family and aren't in {group} yet. Untick anyone who isn't.",
-            "items": [{"id": k["id"], "label": k["name"], "detail": k["how"]} for k in kin],
-            "field": "also", "yes": "Add the ticked ones too", "no": f"Only {first}"}}
+            "title": gettext("Put %(name)s's family in %(group)s too?") % {"name": first, "group": group},
+            "text": gettext("They are %(name)s's family and aren't in %(group)s yet. Untick anyone who isn't.") % {
+                "name": person["name"], "group": group},
+            "items": [{"id": k["id"], "label": k["name"], "detail": kin_words.say(k["how"])} for k in kin],
+            "field": "also", "yes": gettext("Add the ticked ones too"),
+            "no": gettext("Only %(name)s") % {"name": first}}}
     also = [k["id"] for k in kin if k["id"] in set(body.also or ())]
     summary = f"Put {person['name']}" + (f" and {len(also)} of their family" if also else "") + f" in {group}"
     with changes.tracking(w, v, "person", summary, family_spec(v, person_id, *also)):
         group = people.add_to_group(w, person_id, body.name, added_by(v))
         for x in also:
             people.add_to_group(w, x, group, added_by(v))
-    return {"message": summary + "."}
+    said = (ngettext("Put %(name)s and %(n)s of their family in %(group)s.",
+                     "Put %(name)s and %(n)s of their family in %(group)s.", len(also)) if also else
+            gettext("Put %(name)s in %(group)s."))
+    return {"message": said % {"name": person["name"], "n": len(also), "group": group}}
 
 
 @router.post("/api/people/{person_id}/groups/remove", dependencies=[Depends(from_app)])
@@ -182,7 +188,7 @@ def save_details(person_id: int, body: DetailsBody, c, w):
         events.delete(w, birth["id"])
     events.set_deceased(w, person_id, bool(body.deceased))
     w.commit()
-    return {"message": "Saved."}
+    return {"message": gettext("Saved.")}
 
 
 @router.post("/api/people/{person_id}/events", dependencies=[Depends(from_app)])
@@ -209,7 +215,7 @@ def save_event(person_id: int, body: EventBody, v=Depends(viewer), c=Depends(con
                           family_spec(v, person_id, partner)):
         events.save(w, body.id, tag=body.tag, person_id=None if partner else person_id,
                     couple=(person_id, partner) if partner else None, **said)
-    return {"message": "Saved."}
+    return {"message": gettext("Saved.")}
 
 
 @router.post("/api/events/{event_id}/delete", dependencies=[Depends(from_app)])
@@ -229,7 +235,7 @@ def save_name_parts(person_id: int, body: NamePartsBody, v=Depends(viewer), c=De
     with changes.tracking(w, v, "person", f"Split {catalog.person(c, person_id)['name']}'s name",
                           family_spec(v, person_id)):
         events.set_name_parts(w, person_id, body.given, body.surname, body.type)
-    return {"message": "Saved."}
+    return {"message": gettext("Saved.")}
 
 
 @router.post("/api/people/{person_id}/names", dependencies=[Depends(from_app)])
@@ -244,21 +250,24 @@ def add_name(person_id: int, body: OtherNameBody, v=Depends(viewer), c=Depends(c
     if whole:
         word, first = body.name.strip(), person["name"].split()[0]
         return {"choose": {
-            "title": f"{first}'s whole {events.NAME_TYPES[body.type].lower()}?",
-            "text": f"Names are kept whole, with the first names, so that {word} is read as a surname. If {first} had "
-                    "other first names then, change them.",
+            "title": gettext("%(name)s's whole %(kind)s?") % {
+                "name": first, "kind": gettext(events.NAME_TYPES[body.type]).lower()},
+            "text": gettext("Names are kept whole, with the first names, so that %(word)s is read as a surname. If "
+                            "%(name)s had other first names then, change them.") % {"word": word, "name": first},
             "value": whole, "keep": word, "field": "name", "again": {"checked": True},
-            "yes": "Save", "no": f"Keep just {word}"}}
+            "yes": gettext("Save"), "no": gettext("Keep just %(word)s") % {"word": word}}}
     with changes.tracking(w, v, "person", f"Gave {person['name']} another name, {' '.join(body.name.split())}",
                           family_spec(v, person_id)) as kept:
         now = events.add_name(w, person_id, body.name, body.type)
     if now == "birth":  # said by hand, so theirs to change
-        return {"message": f"Saved. {person['name']} is entered as a birth name too. If it is their married name, say "
-                           "so beside Name, under Edit.", "undo": kept.id}
+        return {"message": gettext("Saved. %(name)s is entered as a birth name too. If it is their married name, say "
+                                   "so beside Name, under Edit.") % {"name": person["name"]}, "undo": kept.id}
     if now:  # worked out, so said, to put right if it's wrong
-        as_what = "their married name" if now == "married" else "a name they are also known as"
-        return {"message": f"Saved. {person['name']} counts as {as_what} from now on. If that's wrong, choose the kind "
-                           "of name beside Name, under Edit.", "undo": kept.id}
+        said = (gettext("Saved. %(name)s counts as their married name from now on. If that's wrong, choose the kind of "
+                        "name beside Name, under Edit.") if now == "married" else
+                gettext("Saved. %(name)s counts as a name they are also known as from now on. If that's wrong, choose "
+                        "the kind of name beside Name, under Edit."))
+        return {"message": said % {"name": person["name"]}, "undo": kept.id}
     return {}
 
 
@@ -307,7 +316,7 @@ def save_story(person_id: int, body: StoryBody, v=Depends(viewer), c=Depends(con
     with changes.tracking(w, v, "person", f"Wrote {p['name']}'s {what}", family_spec(v, person_id)) as kept:
         w.execute(f"UPDATE person SET {', '.join(f'{k} = ?' for k in fields)} WHERE id = ?",
                   (*fields.values(), person_id))
-    return {"message": "Saved.", "undo": kept.id}
+    return {"message": gettext("Saved."), "undo": kept.id}
 
 
 @router.post("/api/people/{person_id}/portrait", dependencies=[Depends(from_app)])
@@ -320,7 +329,7 @@ def set_portrait(person_id: int, body: PortraitBody, v=Depends(viewer), c=Depend
     if body.face_id is not None and not c.execute("""SELECT 1 FROM face WHERE id = ? AND person_id = ?
                                                      AND assigned_by IN ('user', 'auto')""",
                                                   (body.face_id, person_id)).fetchone():
-        raise HTTPException(404, f"That face isn't named {p['name']}.")
+        raise HTTPException(404, gettext("That face isn't named %(name)s.") % {"name": p["name"]})
     with changes.tracking(w, v, "person", f"Chose {p['name']}'s portrait", family_spec(v, person_id)) as kept:
         w.execute("UPDATE person SET cover_face_id = ? WHERE id = ?", (body.face_id, person_id))
     return {"undo": kept.id}
@@ -366,7 +375,7 @@ def edit_source(source_id: int, body: SourceEditBody, v=Depends(viewer), c=Depen
     with changes.tracking(w, v, "person", f"Changed the source {body.title}",
                           lambda new: [("source", "id = ?", (source_id,))]) as kept:
         documents.save_source(w, source_id, body.title, body.author, body.publication, body.note)
-    return {"message": "Saved.", "undo": kept.id}
+    return {"message": gettext("Saved."), "undo": kept.id}
 
 
 @router.post("/api/source-citations/{citation_id}/delete", dependencies=[Depends(from_app)])

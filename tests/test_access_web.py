@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from lineagebox import access, accounts, apps, catalog, devices, memories, outbox, settings, sharing, tours
-from lineagebox import back_scans
+from lineagebox import back_scans, i18n
 from lineagebox import albums, cleanup, comments, documents, face_ages, favorites, historical, life, places, stories
 from lineagebox.web import app as webapp
 from lineagebox.web import common
@@ -923,3 +923,21 @@ def test_new_for_you_shows_a_member_only_what_she_sees(site, cfg, con):
     shown = [i for i in site["photos"].values() if i not in papers]
     assert "3 files found damaged" in admin and f"{len(shown)} new photos" in admin
     assert "Sam asked who this is" not in admin  # his own question is no news to him
+
+
+def test_an_accounts_language_goes_with_them(site, cfg, con):
+    """The language someone picks is theirs in every browser they sign in with, whatever that browser asks for or
+    someone else picked in it; nobody else's changes, and Automatic goes back to the browser's own."""
+    def spoken(c, **headers):
+        return re.search(r'<html lang="(\w+)"', c.get("/home", headers=headers).text)[1]
+
+    cora, sam = (signed_in(cfg, con, site["who"][who]) for who in ("Cora", "Sam"))
+    assert cora.post("/api/language", json={"lang": "ko"}, headers=APP).status_code == 200
+    assert spoken(cora) == "ko" and spoken(sam) == "en"
+    phone = signed_in(cfg, con, site["who"]["Cora"])
+    phone.cookies.set(i18n.COOKIE, "ru")  # picked in this browser by someone else, or before she signed in
+    assert spoken(phone, **{"accept-language": "ja"}) == "ko"
+    assert cora.post("/api/language", json={"lang": "xx"}, headers=APP).status_code == 400
+    assert spoken(cora) == "ko"
+    assert cora.post("/api/language", json={"lang": ""}, headers=APP).status_code == 200
+    assert spoken(signed_in(cfg, con, site["who"]["Cora"]), **{"accept-language": "ja"}) == "ja"

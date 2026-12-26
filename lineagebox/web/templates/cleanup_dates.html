@@ -53,7 +53,7 @@ them (the AI reads it), the family tree (the event a certificate is for), and wh
       {%- set ns = namespace(first=true) %}
       {%- for sg in it.suggestions %}
       {%- if sg.text %}
-      <p class="scan-suggest"><button type="button"{% if ns.first %} class="primary"{% endif %} data-api="/api/images/{{ it.id }}/date" data-body='{{ {"date": sg.text}|tojson }}' data-remove="#sd{{ it.id }}">{% trans when=sg.label %}Date it {{ when }}{% endtrans %}</button>
+      <p class="scan-suggest"><button type="button"{% if ns.first %} class="primary"{% endif %} data-api="/api/images/{{ it.id }}/date" data-body='{{ {"date": sg.text}|tojson }}' data-remove="#sd{{ it.id }}">{% trans when=sg.label|photo_date %}Date it {{ when }}{% endtrans %}</button>
         <span class="hint inline">{{ sg.why }}</span></p>
       {%- set ns.first = false %}
       {%- else %}

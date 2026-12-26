@@ -58,7 +58,7 @@
   <summary><h2>{% trans %}What it is{% endtrans %}</h2></summary>
   <form class="inline-facts paper-form" data-api="/api/historical/{{ paper.image_id }}/details" data-settings data-reload>
     <label>{% trans %}Kind{% endtrans %} <select name="kind">
-      {%- for k in kinds %}<option{% if paper.kind == k %} selected{% endif %}>{{ k }}</option>{% endfor %}
+      {%- for k in kinds %}<option value="{{ k }}"{% if paper.kind == k %} selected{% endif %}>{{ k|label }}</option>{% endfor %}
       {%- if paper.kind not in kinds %}<option selected>{{ paper.kind }}</option>{% endif %}
     </select></label>
     <label>{% trans %}Title{% endtrans %} <input name="title" value="{{ wordings.title[''] }}" maxlength="200" class="wide"></label>

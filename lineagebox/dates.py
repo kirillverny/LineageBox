@@ -6,7 +6,9 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 
+from lineagebox import i18n
 from lineagebox.events import Problem, exact_date
+from lineagebox.i18n import N_, gettext, pgettext
 
 MIN_YEAR = 1800  # as dates.photo_date: old prints, scanned with their own date written in
 # The dates cameras and computers write when their clock was never set; a real photo on one of these days is rare
@@ -83,8 +85,8 @@ SEASONS = ("winter", "spring", "summer", "fall")
 _SEASON_START = {"spring": 3, "summer": 6, "fall": 9, "autumn": 9, "winter": 12}
 _THIRDS = {"early": 0, "mid": 1, "middle": 1, "late": 2}
 _ABOUT = {"about", "around", "circa", "ca", "c", "abt", "approximately", "approx", "~"}
-_SAY = ("Write it like 1987-08-14, June 1987, summer 1987, Christmas 1987, 1987, the 1980s, about 1987 or between 1986 "
-        "and 1988.")
+_UNREAD = N_("Can't read the date %(date)s. Write it like 1987-08-14, June 1987, summer 1987, Christmas 1987, 1987, "
+             "the 1980s, about 1987 or between 1986 and 1988.")
 
 
 def _easter(y: int) -> date:
@@ -189,7 +191,7 @@ def photo_date(text: str, south: bool = False, day_first: bool = False) -> Span 
     if span.first.year < 1800:
         raise Problem("Photos don't go back before 1800.")
     if span.first > date.today():
-        raise Problem(f"{span.text} hasn't come yet.")
+        raise Problem("%(date)s hasn't come yet.", date=span.text)
     return span
 
 
@@ -204,7 +206,8 @@ def _plainer(t: str) -> str:
     def in_full(m: re.Match) -> str:
         year, now = m[4], date.today().year
         if len(year) == 2 and int(year) <= now % 100:
-            raise Problem(f"Write the year in full: {m[1]}/{m[3]}/{now // 100}{year}, or {now // 100 - 1}{year}?")
+            raise Problem("Write the year in full: %(a)s, or %(b)s?", a=f"{m[1]}/{m[3]}/{now // 100}{year}",
+                          b=f"{now // 100 - 1}{year}")
         return f"{m[1]}/{m[3]}/{year if len(year) == 4 else f'{now // 100 - 1}{year}'}"
 
     if len(re.findall(r"\d+", t)) > 1:  # with its day: Wed 1952 is more likely a wedding's year
@@ -225,7 +228,7 @@ def _date_or_range(t: str, south: bool, day_first: bool) -> Span:
     except Problem:
         raise
     except (ValueError, OverflowError):  # days outside the calendar: winter 0000, about 9999
-        raise Problem(f"Can't read the date {t!r}. {_SAY}") from None
+        raise Problem(_UNREAD, date=repr(t)) from None
 
 
 def box_text(taken_at: str | None, source: str | None = None, date_text: str | None = None) -> str:
@@ -238,6 +241,40 @@ def box_text(taken_at: str | None, source: str | None = None, date_text: str | N
     except Problem:  # before 1800, or to come: nothing a person would keep
         return ""
     return span.text if span else ""
+
+
+# What a holiday's name in _HOLIDAYS says with its year
+_HOLIDAY_YEARS = (N_("Christmas {year}"), N_("Christmas Eve {year}"), N_("New Year's Eve {year}"),
+                  N_("New Year's Day {year}"), N_("Easter {year}"), N_("Thanksgiving {year}"), N_("Halloween {year}"),
+                  N_("Valentine's Day {year}"), N_("Fourth of July {year}"))
+
+
+def say_date(text: str | None) -> str:
+    """A photo's date set by hand (Span.text, image.date_text) in the viewer's language, to read only: what is stored
+    and what a date box holds stay in photo_date's words."""
+    if not text or i18n.language() == i18n.ENGLISH:
+        return text or ""
+    if m := re.fullmatch(r"between (.+) and (.+)", text):
+        return pgettext("a date", "between {first} and {last}").format(first=say_date(m[1]), last=say_date(m[2]))
+    word, _, rest = text.partition(" ")
+    if word == "about":
+        return pgettext("a date", "about {date}").format(date=say_date(rest))
+    if m := re.fullmatch(r"(?:(early|mid|late) )?(\d{4})(s?)", text):
+        said = {"early": pgettext("a date", "early {year}"), "mid": pgettext("a date", "mid {year}"),
+                "late": pgettext("a date", "late {year}"), "": pgettext("a date", "{year}"),
+                "earlys": pgettext("a date", "early {year}s"), "mids": pgettext("a date", "mid {year}s"),
+                "lates": pgettext("a date", "late {year}s"), "s": pgettext("a date", "{year}s")}
+        return said[(m[1] or "") + m[3]].format(year=m[2])
+    name, _, year = text.rpartition(" ")
+    if name in SEASONS:  # their names: tours.SEASON_NAMES
+        return gettext("{season} {year}").format(season=gettext(name.capitalize()).lower(), year=year)
+    if f"{name} {{year}}" in _HOLIDAY_YEARS:
+        return gettext(f"{name} {{year}}").format(year=year)
+    try:
+        sort = exact_date(text.replace(",", "")).sort
+    except Problem:  # not in photo_date's words
+        return text
+    return i18n.date(sort) if len(sort) == 10 else i18n.month_year(sort)
 
 
 def _range(body: str, south: bool = False, day_first: bool = False) -> Span:
@@ -255,9 +292,9 @@ def _range(body: str, south: bool = False, day_first: bool = False) -> Span:
         except Problem:
             continue
         if b.last < a.first:
-            raise Problem(f"{a.text} comes after {b.text}.")
+            raise Problem("%(a)s comes after %(b)s.", a=a.text, b=b.text)
         return Span(f"between {a.text} and {b.text}", a.first, b.last)
-    raise Problem(f"Can't read the date {body!r}. {_SAY}")
+    raise Problem(_UNREAD, date=repr(body))
 
 
 def _span(t: str, south: bool = False, day_first: bool = False) -> Span:
@@ -288,7 +325,7 @@ def _span(t: str, south: bool = False, day_first: bool = False) -> Span:
     try:
         sort = exact_date(t, day_first).sort  # "1987-08-14", "1987-08" or "1987"
     except Problem:
-        raise Problem(f"Can't read the date {t!r}. {_SAY}") from None
+        raise Problem(_UNREAD, date=repr(t)) from None
     y = int(sort[:4])
     if len(sort) == 10:
         day = date.fromisoformat(sort)

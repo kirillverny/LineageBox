@@ -3,6 +3,7 @@ for good. Home and the empty start page work the list out themselves (home.py, b
 from fastapi import APIRouter, Depends
 
 from lineagebox import first_run
+from lineagebox.i18n import gettext
 from lineagebox.web.common import ADMIN, from_app
 from lineagebox.web.deps import con
 
@@ -16,4 +17,4 @@ ACCESS = {
 def hide(c=Depends(con)):
     """Put away for good, for every admin: the steps are what any LineageBox needs once, not one person's to-do."""
     first_run.hide(c)
-    return {"message": "Put away. Settings has everything it pointed to."}
+    return {"message": gettext("Put away. Settings has everything it pointed to.")}

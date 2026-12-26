@@ -32,12 +32,12 @@ from PIL import Image
 
 from lineagebox import media
 from lineagebox.config import Config
+from lineagebox.i18n import N_, date, gettext, joined, ngettext
 from lineagebox.uploads import MARGIN
-from lineagebox.web.common import fmt_date
 
 READING: contextvars.ContextVar = contextvars.ContextVar("tiles_reading", default=None)
 MOST_NAMES = 4  # named in a tile's alt text; any more are "and 3 others"
-KINDS = {"video": "Video", "audio": "Sound recording"}
+KINDS = {"video": N_("Video"), "audio": N_("Sound recording")}
 
 # Sharp tiles made at the same time: each takes a moment of the router's CPU, and a phone asks for a screenful at once
 MAKING = threading.Semaphore(2)
@@ -80,8 +80,9 @@ def said(people: list[str]) -> str:
     """'Emma', 'Emma and Jack', 'Emma, Jack and Lily', 'Emma, Jack, Lily, Ann and 3 others'."""
     shown, rest = people[:MOST_NAMES], len(people) - MOST_NAMES
     if rest > 0:
-        return f"{', '.join(shown)} and {rest} other{'' if rest == 1 else 's'}"
-    return shown[0] if len(shown) == 1 else f"{', '.join(shown[:-1])} and {shown[-1]}"
+        return ngettext("%(names)s and %(n)s other", "%(names)s and %(n)s others", rest) % {
+            "names": ", ".join(shown), "n": rest}
+    return joined(shown)
 
 
 def _get(im, key: str):
@@ -94,15 +95,18 @@ def _get(im, key: str):
 
 def alt(im, people: list[str]) -> str:
     """A tile's alt text: 'Photo of Emma and Jack, Jun 3, 2012', or 'Video from Jun 3, 2012' with nobody named."""
-    kind = KINDS.get(_get(im, "media"), "Photo")
+    kind = gettext(KINDS.get(_get(im, "media"), N_("Photo")))
     taken = _get(im, "taken_at")
     try:
-        when = fmt_date(taken, False) if taken else ""
+        when = date(taken, False) if taken else ""
     except (TypeError, ValueError):  # not a date as the catalog keeps them
         when = ""
     if people:
-        return f"{kind} of {said(people)}" + (f", {when}" if when else "")
-    return f"{kind} from {when}" if when else f"{kind}, date not known"
+        shown = gettext("%(kind)s of %(people)s") % {"kind": kind, "people": said(people)}
+        return f"{shown}, {when}" if when else shown
+    if when:
+        return gettext("%(kind)s from %(when)s") % {"kind": kind, "when": when}
+    return gettext("%(kind)s, date not known") % {"kind": kind}
 
 
 def tile_alts(images) -> dict[int, str]:

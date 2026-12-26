@@ -16,6 +16,7 @@ from itertools import combinations
 
 from lineagebox import dates, family, tours
 from lineagebox.catalog import NOT_PAPER, VISIBLE
+from lineagebox.i18n import gettext, month_name, ngettext, number, pgettext
 
 LEAST = 12  # photos a suggested tour needs: fewer is hardly a slideshow
 SOON = 45   # days ahead that a birthday, anniversary or occasion counts as coming up
@@ -78,12 +79,17 @@ def suggest(con, blurry_below: float | None = None, today: date | None = None, m
                                "why": why, "spec": spec, "body": {"type": t["id"], **answers}})
     for i, (name, years, usual) in enumerate(_occasions(con, facts)[:8]):
         coming = _coming(_as_month_day(usual), facts.today)
-        spec = tours.clean({"title": f"{name[:1].upper()}{name[1:]} through the years", "words": f'"{name}"',
+        spec = tours.clean({"title": gettext("%(name)s through the years") % {
+            "name": f"{name[:1].upper()}{name[1:]}"}, "words": f'"{name}"',
                             "pick": {"mode": "per_year", "count": 5}})
         candidates.append({"rank": coming / SOON if coming <= SOON else 1.2 + i, "order": len(kinds),
                            "kind": "occasion", "people": set(), "year": None, "spec": spec, "body": {"spec": spec},
-                           "why": ("coming up: " if coming <= SOON else "") +
-                                  f"around {_month_day(_as_month_day(usual))}, in photos from {years} years"})
+                           "why": (ngettext("coming up: around %(day)s, in photos from %(n)s year",
+                                            "coming up: around %(day)s, in photos from %(n)s years", years)
+                                   if coming <= SOON else
+                                   ngettext("around %(day)s, in photos from %(n)s year",
+                                            "around %(day)s, in photos from %(n)s years", years)) % {
+                                                "day": _month_day(_as_month_day(usual)), "n": years}})
     candidates.sort(key=lambda c: (c["rank"], c["order"]))
 
     made = {_key(t["spec"]) for t in tours.tours(con)}
@@ -148,8 +154,8 @@ def _answers(con, facts: _Facts, spec: dict, asked: list[str]):
 def _who(con, facts: _Facts, spec: dict, asked: list[str]) -> list[tuple[dict, str, float | None, set[int]]]:
     """(answers, why, rank, people) for whose photos; one empty answer when it isn't asked."""
     if "people" in asked:
-        return [({"people": [a, b]}, "the two people most often in photos together" if i == 0 else
-                 "often in photos together", 1.1 + i, {a, b}) for i, (a, b) in enumerate(_pairs(facts))]
+        return [({"people": [a, b]}, gettext("the two people most often in photos together") if i == 0 else
+                 gettext("often in photos together"), 1.1 + i, {a, b}) for i, (a, b) in enumerate(_pairs(facts))]
     if "relation" in asked:
         return _relations(con, facts, spec)
     if "person" not in asked:
@@ -157,19 +163,21 @@ def _who(con, facts: _Facts, spec: dict, asked: list[str]) -> list[tuple[dict, s
     mode = spec["when"]["mode"]
     lots = {p for p, ids in facts.photos_of.items() if len(ids) >= facts.least}
     if mode in ("birthday", "anniversary"):
-        what = "birthday" if mode == "birthday" else "wedding anniversary"
         out = []
         for i, (coming, pid, month_day) in enumerate(sorted(_yearly_days(con, facts, mode, lots))):
-            when = ("today" if coming == 0 else "tomorrow" if coming == 1 else f"in {coming} days" if coming <= SOON
-                    else f"on {_month_day(month_day)}")
-            out.append(({"person": pid}, f"{what} {when}", coming / SOON if coming <= SOON else 3 + i, {pid}))
+            when = (gettext("today") if coming == 0 else gettext("tomorrow") if coming == 1 else
+                    ngettext("in %(n)s day", "in %(n)s days", coming) % {"n": coming} if coming <= SOON else
+                    pgettext("a day, as on June 3", "on %(day)s") % {"day": _month_day(month_day)})
+            why = (gettext("birthday %(when)s") if mode == "birthday" else gettext("wedding anniversary %(when)s"))
+            out.append(({"person": pid}, why % {"when": when}, coming / SOON if coming <= SOON else 3 + i, {pid}))
         return out
     if mode == "events":
         return _with_events(con, facts, lots)
     if spec["who"]["mode"] == "line":
         return _lines(con, facts, lots)
     ranked = sorted(lots, key=lambda p: (-len(facts.photos_of[p]), p))
-    return [({"person": p}, "the person in the most photos" if i == 0 else "one of the people in the most photos",
+    return [({"person": p}, gettext("the person in the most photos") if i == 0 else
+             gettext("one of the people in the most photos"),
              1.0 + i, {p}) for i, p in enumerate(ranked)]
 
 
@@ -196,8 +204,8 @@ def _relations(con, facts: _Facts, spec: dict) -> list[tuple[dict, str, float, s
         n = len(set().union(*(facts.photos_of.get(p, set()) for p in people)))
         if n >= facts.least:
             ranked.append((-n, key, people))
-    return [({"relation": key}, "the relatives in the most photos" if i == 0 else "relatives in many photos", 1.5 + i,
-             people) for i, (_, key, people) in enumerate(sorted(ranked, key=lambda r: r[:2]))]
+    return [({"relation": key}, gettext("the relatives in the most photos") if i == 0 else
+             gettext("relatives in many photos"), 1.5 + i, people) for i, (_, key, people) in enumerate(sorted(ranked, key=lambda r: r[:2]))]
 
 
 def _yearly_days(con, facts: _Facts, mode: str, people: set[int]) -> list[tuple[int, int, tuple[int, int]]]:
@@ -222,7 +230,7 @@ def _with_events(con, facts: _Facts, people: set[int]) -> list[tuple[dict, str, 
     for row in con.execute("SELECT person_id, couple_a, couple_b, sort_date FROM event WHERE sort_date IS NOT NULL"):
         if row[3][:4] in years:
             count.update({p for p in row[:3] if p in people})
-    return [({"person": p}, f"{n} life events with dates" if n > 1 else "a life event with a date", 1.7 + i, {p})
+    return [({"person": p}, ngettext("a life event with a date", "%(n)s life events with dates", n) % {"n": n}, 1.7 + i, {p})
             for i, (p, n) in enumerate(sorted(count.items(), key=lambda pn: (-pn[1], pn[0])))]
 
 
@@ -235,7 +243,8 @@ def _lines(con, facts: _Facts, people: set[int]) -> list[tuple[dict, str, float,
         generations = len(set(line.values()))
         if generations >= 2 and len(line) >= 3:
             ranked.append((-generations, -len(line), p))
-    return [({"person": p}, f"{-generations} generations in photos", 1.6 + i, {p})
+    return [({"person": p}, ngettext("%(n)s generation in photos", "%(n)s generations in photos",
+                                         -generations) % {"n": -generations}, 1.6 + i, {p})
             for i, (generations, _, p) in enumerate(sorted(ranked))]
 
 
@@ -244,10 +253,11 @@ def _when(facts: _Facts, spec: dict, asked: list[str], targets: set[int] | None)
     if not {"year", "season", "range"} & set(asked):
         return [({}, "", None, None)]
     days = facts.days(targets)
-    of = "" if targets is None else " of them"
+    anyone = targets is None
     if "range" in asked:
-        return [({"from": a.isoformat(), "to": b.isoformat()}, f"{n:,} photos{of} in {(b - a).days + 1} days",
-                 1.8 + i, None) for i, (n, a, b) in enumerate(_stretches(days))]
+        return [({"from": a.isoformat(), "to": b.isoformat()}, (
+            gettext("%(n)s photos in %(days)s days") if anyone else gettext("%(n)s photos of them in %(days)s days")) % {
+                "n": number(n), "days": (b - a).days + 1}, 1.8 + i, None) for i, (n, a, b) in enumerate(_stretches(days))]
     if spec["when"]["mode"] == "season":
         seasons = Counter()
         for d, n in days.items():
@@ -262,21 +272,29 @@ def _when(facts: _Facts, spec: dict, asked: list[str], targets: set[int] | None)
             ranked = [first] + [o for o in ranked if o != first]
         out = []
         for i, (s, y) in enumerate(ranked):
-            why = (f"this time of year: the {s} with the most photos{of}" if (s, y) == first
-                   else f"the {'season' if 'season' in asked else s} with the most photos{of}" if i == 0
-                   else f"a busy {s}")
+            if (s, y) == first:
+                why = (gettext("this time of year: the %(season)s with the most photos") if anyone else
+                       gettext("this time of year: the %(season)s with the most photos of them"))
+            elif i == 0:
+                why = (gettext("the %(season)s with the most photos") if anyone else
+                       gettext("the %(season)s with the most photos of them"))
+            else:
+                why = gettext("a busy %(season)s")
+            name = gettext(tours.SEASON_NAMES[dates.SEASONS.index(s)]).lower()
+            why %= {"season": gettext("season") if i == 0 and (s, y) != first and "season" in asked else name}
             out.append(({k: v for k, v in (("season", s), ("year", y)) if k in asked}, why, 1.3 + i, y))
         return out
     years = Counter()
     for d, n in days.items():
         years[int(d[:4])] += n
     ranked = [y for y, _ in years.most_common()]
-    out = [({"year": y}, f"the year with the most photos{of}" if i == 0
-            else "a busy year" + (" for them" if targets is not None else ""), 1.4 + 2 * i, y)
+    out = [({"year": y}, (gettext("the year with the most photos") if anyone else
+                           gettext("the year with the most photos of them")) if i == 0 else
+            gettext("a busy year") if anyone else gettext("a busy year for them"), 1.4 + 2 * i, y)
            for i, y in enumerate(ranked[:2])]
     last = facts.today.year - 1
     if years[last] >= facts.least and ranked[:1] != [last]:
-        out.insert(1, ({"year": last}, "last year", 1.9, last))
+        out.insert(1, ({"year": last}, gettext("last year"), 1.9, last))
     return out
 
 
@@ -342,4 +360,5 @@ def _as_month_day(day_of_year: float) -> tuple[int, int]:
 
 
 def _month_day(month_day: tuple[int, int]) -> str:
-    return f"{date(2000, *month_day):%B} {month_day[1]}"  # 2000 has a 29 February
+    said = pgettext("a day of any year, as June 3 ({short}: Jun)", "{month} {day}")
+    return said.format(month=month_name(month_day[0]), short=month_name(month_day[0], long=False), day=month_day[1])

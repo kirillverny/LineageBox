@@ -1,0 +1,810 @@
+# Japanese translation of LineageBox (the scripts' messages).
+# This file is distributed under the same license as LineageBox.
+msgid ""
+msgstr ""
+"Project-Id-Version: LineageBox 1.17.0\n"
+"Report-Msgid-Bugs-To: https://github.com/mutilator/LineageBox/issues\n"
+"POT-Creation-Date: 2026-12-26 11:57+0000\n"
+"PO-Revision-Date: 2026-12-26 11:57+0000\n"
+"Last-Translator: LineageBox contributors\n"
+"Language: ja\n"
+"Language-Team: Japanese\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: lineagebox/web/static/app.js:34
+msgid "LineageBox can't be reached. Check the connection and try again."
+msgstr "LineageBoxに接続できません。接続を確認して、もう一度お試しください。"
+
+#: lineagebox/web/static/app.js:46
+msgid "You have been signed out. Sign in and try again."
+msgstr "サインアウトされています。サインインして、もう一度お試しください。"
+
+#: lineagebox/web/static/app.js:47
+msgid "That is too large to send."
+msgstr "大きすぎて送れません。"
+
+#: lineagebox/web/static/app.js:49
+msgid "LineageBox isn't answering just now. Try again in a moment."
+msgstr "いまLineageBoxが応答していません。少し待ってからもう一度お試しください。"
+
+#: lineagebox/web/static/app.js:51
+#, python-brace-format
+msgid "LineageBox answered with an error ({status})."
+msgstr "LineageBoxがエラーを返しました（{status}）。"
+
+#: lineagebox/web/static/app.js:65
+#, python-brace-format
+msgid "That didn't work: {why}"
+msgstr "うまくいきませんでした：{why}"
+
+#: lineagebox/web/static/app.js:102 lineagebox/web/static/map.js:92
+msgid "Undo"
+msgstr "元に戻す"
+
+#: lineagebox/web/static/app.js:107
+msgid "Sign in"
+msgstr "サインイン"
+
+#: lineagebox/web/static/app.js:114 lineagebox/web/static/app.js:115
+msgid "Close"
+msgstr "閉じる"
+
+#: lineagebox/web/static/app.js:147
+msgid "Copy this path:"
+msgstr "このパスをコピーしてください："
+
+#: lineagebox/web/static/app.js:151
+msgid "Copied"
+msgstr "コピーしました"
+
+#: lineagebox/web/static/app.js:320
+#, python-brace-format
+msgid " …and {n} more"
+msgstr " …ほか{n}件"
+
+#: lineagebox/web/static/app.js:321
+#, python-brace-format
+msgid "{moved} done. Not these: {errors}"
+msgstr "{moved}件完了しました。できなかったもの：{errors}"
+
+#: lineagebox/web/static/app.js:326
+#, python-brace-format
+msgid "{done} This page shows it once your recording is kept."
+msgstr "{done} 録音を保存すると、このページに反映されます。"
+
+#: lineagebox/web/static/app.js:329 lineagebox/web/static/app.js:3388
+msgid "Done."
+msgstr "完了しました。"
+
+#: lineagebox/web/static/app.js:498 lineagebox/web/static/app.js:921
+msgid "Not saved yet."
+msgstr "まだ保存されていません。"
+
+#: lineagebox/web/static/app.js:530
+msgid "LineageBox is restarting with the new version…"
+msgstr "LineageBoxを新しいバージョンで再起動しています…"
+
+#: lineagebox/web/static/app.js:533
+msgid "The update is taking a long time: `docker compose logs updater` says what it is doing."
+msgstr "アップデートに時間がかかっています。`docker compose logs updater` で、いま何をしているかがわかります。"
+
+#: lineagebox/web/static/app.js:687
+#, python-brace-format
+msgid "Those ticks weren't kept: {why}"
+msgstr "選択を保存できませんでした：{why}"
+
+#: lineagebox/web/static/app.js:728
+#, python-brace-format
+msgid "{action}? {n} photos are ticked, and only {here} of them are on this page."
+msgstr "{action}？ 選択した写真は{n}枚ですが、このページにあるのはそのうち{here}枚だけです。"
+
+#: lineagebox/web/static/app.js:742
+#, python-brace-format
+msgid "A photo couldn't be read: {why}"
+msgstr "読み取れない写真がありました：{why}"
+
+#: lineagebox/web/static/app.js:897
+msgid "Couldn't load: point at it again to try again"
+msgstr "読み込めませんでした。もう一度ポインターを合わせると、読み込み直します"
+
+#: lineagebox/web/static/app.js:923
+msgid "Something you typed isn't saved yet. Press Save beside it, or Close again to leave it."
+msgstr "入力した内容がまだ保存されていません。横の「保存」を押してください。保存せずに閉じるには、もう一度「閉じる」を押します。"
+
+#: lineagebox/web/static/app.js:936 lineagebox/web/static/app.js:1518
+#, python-brace-format
+msgid "That didn't load: {why}"
+msgstr "読み込めませんでした：{why}"
+
+#: lineagebox/web/static/app.js:976
+msgid "Couldn't load"
+msgstr "読み込めませんでした"
+
+#: lineagebox/web/static/app.js:977
+msgid "Reload the page to try again"
+msgstr "ページを再読み込みして、もう一度お試しください"
+
+#: lineagebox/web/static/app.js:1008
+#, python-brace-format
+msgid "{n} shown"
+msgstr "{n}件を表示中"
+
+#: lineagebox/web/static/app.js:1012
+#, python-brace-format
+msgid "{n} more"
+msgstr "あと{n}件"
+
+#: lineagebox/web/static/app.js:1138
+msgid "The list of names didn't load: type on to try again."
+msgstr "名前の一覧を読み込めませんでした。続けて入力すると、もう一度読み込みます。"
+
+#: lineagebox/web/static/app.js:1147
+#, python-brace-format
+msgid "also {name}"
+msgstr "別名{name}"
+
+#: lineagebox/web/static/app.js:1148 lineagebox/web/static/journey.js:54
+#: lineagebox/web/static/map.js:76
+#, python-brace-format
+msgid "{n} photo"
+msgid_plural "{n} photos"
+msgstr[0] "写真{n}枚"
+
+#: lineagebox/web/static/app.js:1148
+msgid "no photos yet"
+msgstr "写真はまだありません"
+
+#: lineagebox/web/static/app.js:1383
+msgid "Music off"
+msgstr "音楽オフ"
+
+#: lineagebox/web/static/app.js:1383
+msgid "Music on"
+msgstr "音楽オン"
+
+#: lineagebox/web/static/app.js:1398
+#, python-brace-format
+msgid "Slideshow: {title}"
+msgstr "スライドショー：{title}"
+
+#: lineagebox/web/static/app.js:1398
+msgid "Slideshow"
+msgstr "スライドショー"
+
+#: lineagebox/web/static/app.js:1460
+msgid "Play"
+msgstr "再生"
+
+#: lineagebox/web/static/app.js:1460
+msgid "Pause"
+msgstr "一時停止"
+
+#: lineagebox/web/static/app.js:1665
+#, python-brace-format
+msgid "{label} (key {key})"
+msgstr "{label}（キー：{key}）"
+
+#: lineagebox/web/static/app.js:1755 lineagebox/web/static/app.js:1793
+msgid "Previous photo"
+msgstr "前の写真"
+
+#: lineagebox/web/static/app.js:1756 lineagebox/web/static/app.js:1793
+msgid "Next photo"
+msgstr "次の写真"
+
+#: lineagebox/web/static/app.js:1764
+#, python-brace-format
+msgid "{at} of {all}"
+msgstr "{at} / {all}"
+
+#: lineagebox/web/static/app.js:1858
+msgid "Hide the details"
+msgstr "詳細を隠す"
+
+#: lineagebox/web/static/app.js:1858
+msgid "Show the details"
+msgstr "詳細を表示"
+
+#: lineagebox/web/static/app.js:2104
+msgid "Tick the photos to download first."
+msgstr "先に、ダウンロードする写真を選択してください。"
+
+#: lineagebox/web/static/app.js:2108
+#, python-brace-format
+msgid "That's {n} photos: one download holds at most {most}. Tick fewer, and download them in parts."
+msgstr "{n}枚選択されています。一度にダウンロードできるのは{most}枚までです。枚数を減らして、何回かに分けてダウンロードしてください。"
+
+#: lineagebox/web/static/app.js:2128
+#, python-brace-format
+msgid ", {n} already here"
+msgstr "、{n}件はすでにあります"
+
+#: lineagebox/web/static/app.js:2129
+#, python-brace-format
+msgid ", {n} not taken"
+msgstr "、{n}件は受け付けられませんでした"
+
+#: lineagebox/web/static/app.js:2131
+#, python-brace-format
+msgid "{done} uploaded, {left} to go"
+msgstr "{done}件アップロード済み、残り{left}件"
+
+#: lineagebox/web/static/app.js:2132
+#, python-brace-format
+msgid "{done} uploaded"
+msgstr "{done}件アップロード済み"
+
+#: lineagebox/web/static/app.js:2132
+msgid ". They show here once the worker has read them."
+msgstr "。バックグラウンド処理（ワーカー）が読み取ると、ここに表示されます。"
+
+#: lineagebox/web/static/app.js:2152
+msgid "already here"
+msgstr "すでにあります"
+
+#: lineagebox/web/static/app.js:2154
+#, python-brace-format
+msgid "didn't work ({status})"
+msgstr "うまくいきませんでした（{status}）"
+
+#: lineagebox/web/static/app.js:2156
+msgid "the connection dropped"
+msgstr "接続が切れました"
+
+#: lineagebox/web/static/app.js:2167
+msgid "Try again"
+msgstr "もう一度試す"
+
+#: lineagebox/web/static/app.js:2182
+#, python-brace-format
+msgid "Sending {path}"
+msgstr "{path}を送信中"
+
+#: lineagebox/web/static/app.js:2221 lineagebox/web/static/app.js:2264
+msgid "Pick a file first."
+msgstr "先にファイルを選んでください。"
+
+#: lineagebox/web/static/app.js:2223
+#, python-brace-format
+msgid "Adding {name} ({n} of {count})…"
+msgstr "{name}を追加しています（{n}/{count}）…"
+
+#: lineagebox/web/static/app.js:2230 lineagebox/web/static/app.js:2272
+msgid "The file didn't get through: check the connection and try again."
+msgstr "ファイルを送れませんでした。接続を確認して、もう一度お試しください。"
+
+#: lineagebox/web/static/app.js:2233 lineagebox/web/static/app.js:2276
+#, python-brace-format
+msgid "That didn't work ({status})."
+msgstr "うまくいきませんでした（{status}）。"
+
+#: lineagebox/web/static/app.js:2246
+msgid "Sending it…"
+msgstr "送信しています…"
+
+#: lineagebox/web/static/app.js:2265
+msgid "Reading it and looking for who is who…"
+msgstr "読み取って、だれがだれかを調べています…"
+
+#: lineagebox/web/static/app.js:2596
+#, python-brace-format
+msgid "Open {name}'s page"
+msgstr "{name}のページを開く"
+
+#: lineagebox/web/static/app.js:2816
+msgid "Drawing the picture…"
+msgstr "画像を描いています…"
+
+#: lineagebox/web/static/app.js:2827
+#, python-brace-format
+msgid "The picture couldn't be made: {why}"
+msgstr "画像を作れませんでした：{why}"
+
+#: lineagebox/web/static/app.js:2885
+msgid "the tree is too large for this browser to draw as one picture"
+msgstr "家系図が大きすぎて、このブラウザーでは1枚の画像にできません"
+
+#: lineagebox/web/static/app.js:3090
+msgid "The passkey wasn't used: it was canceled, or took too long. Try again."
+msgstr "パスキーは使われませんでした。キャンセルされたか、時間がかかりすぎました。もう一度お試しください。"
+
+#: lineagebox/web/static/app.js:3092
+msgid "This phone or computer has a passkey for this account already."
+msgstr "このスマートフォンまたはパソコンには、このアカウントのパスキーがすでにあります。"
+
+#: lineagebox/web/static/app.js:3093
+msgid "Passkeys don't work on this address."
+msgstr "このアドレスではパスキーを使えません。"
+
+#: lineagebox/web/static/app.js:3094
+msgid "This phone or computer can't make the kind of passkey this site needs."
+msgstr "このスマートフォンまたはパソコンでは、このサイトに必要な種類のパスキーを作れません。"
+
+#: lineagebox/web/static/app.js:3141
+msgid "This link is missing its end. Open the whole link you were sent, or ask for it again."
+msgstr "リンクの終わりの部分が欠けています。送られてきたリンク全体を開くか、もう一度送ってもらってください。"
+
+#: lineagebox/web/static/app.js:3222
+msgid "Suggestions"
+msgstr "候補"
+
+#: lineagebox/web/static/app.js:3387
+#, python-brace-format
+msgid "Named {name}."
+msgstr "{name}と名前を付けました。"
+
+#: lineagebox/web/static/app.js:3471
+msgid "The photos you shared didn't come through: pick them here instead."
+msgstr "共有した写真を受け取れませんでした。代わりにここで選んでください。"
+
+#: lineagebox/web/static/app.js:3493
+#, python-brace-format
+msgid "Upload the {n} photo or video shared from this phone as {who}?"
+msgid_plural "Upload the {n} photos or videos shared from this phone as {who}?"
+msgstr[0] "このスマートフォンから共有された写真や動画{n}件を、{who}としてアップロードしますか？"
+
+#: lineagebox/web/static/app.js:3495
+#, python-brace-format
+msgid "Upload the {n} photo or video shared from this phone?"
+msgid_plural "Upload the {n} photos or videos shared from this phone?"
+msgstr[0] "このスマートフォンから共有された写真や動画{n}件をアップロードしますか？"
+
+#: lineagebox/web/static/app.js:3501
+#, python-brace-format
+msgid "{n} shared from your phone: uploading…"
+msgstr "スマートフォンから共有された{n}件をアップロードしています…"
+
+#: lineagebox/web/static/app.js:3550
+msgid "The recording on this page hasn't been kept yet. Leave the page without it?"
+msgstr "このページの録音はまだ保存されていません。保存せずにページを離れますか？"
+
+#: lineagebox/web/static/app.js:3596
+msgid "The microphone wasn't allowed. Allow it for this site in the browser, or pick a recording instead."
+msgstr "マイクの使用が許可されませんでした。ブラウザーでこのサイトに許可するか、代わりに録音ファイルを選んでください。"
+
+#: lineagebox/web/static/app.js:3597
+#, python-brace-format
+msgid "The microphone can't be used: {why}"
+msgstr "マイクを使えません：{why}"
+
+#: lineagebox/web/static/app.js:3614
+#, python-brace-format
+msgid "{time} recorded: listen to it, then keep it."
+msgstr "{time}録音しました。聞いて確かめてから保存してください。"
+
+#: lineagebox/web/static/app.js:3627
+#, python-brace-format
+msgid "Recording… {time} of {most}"
+msgstr "録音中… {time} / {most}"
+
+#: lineagebox/web/static/app.js:3656
+msgid "Record something first, or pick a recording."
+msgstr "先に録音するか、録音ファイルを選んでください。"
+
+#: lineagebox/web/static/app.js:3668
+msgid "Keeping it…"
+msgstr "保存しています…"
+
+#: lineagebox/web/static/app.js:3675
+msgid "Kept."
+msgstr "保存しました。"
+
+#: lineagebox/web/static/app.js:3712
+msgid "One of your favorites: press to take the heart off (h)"
+msgstr "お気に入りの写真です。押すとハートを外します（h）"
+
+#: lineagebox/web/static/app.js:3713
+msgid "A favorite of yours? Tours and memories show favorites first (h)"
+msgstr "お気に入りにしますか？ ツアーや思い出では、お気に入りが先に表示されます（h）"
+
+#: lineagebox/web/static/app.js:3714
+msgid "One of your favorites now."
+msgstr "お気に入りに追加しました。"
+
+#: lineagebox/web/static/app.js:3714
+msgid "No longer one of your favorites."
+msgstr "お気に入りから外しました。"
+
+#: lineagebox/web/static/app.js:3743
+#, python-brace-format
+msgid "The new order wasn't kept: {why}"
+msgstr "新しい順番を保存できませんでした：{why}"
+
+#: lineagebox/web/static/app.js:3767
+#, python-brace-format
+msgid "⚠ {n} photo is dated before the photo ahead of it: out of order, or its date is wrong."
+msgid_plural "⚠ {n} photos are dated before the photo ahead of them: out of order, or their dates are wrong."
+msgstr[0] "⚠ 前の写真より日付が古い写真が{n}枚あります。順番か日付が間違っています。"
+
+#: lineagebox/web/static/app.js:4253
+#, python-brace-format
+msgid "this photo"
+msgid_plural "these {n} photos"
+msgstr[0] "この写真{n}枚"
+
+#: lineagebox/web/static/app.js:4256 lineagebox/web/static/map.js:226
+#: lineagebox/web/static/map.js:481 lineagebox/web/static/map.js:530
+msgid "That didn't work."
+msgstr "うまくいきませんでした。"
+
+#: lineagebox/web/static/app.js:4301
+#, python-brace-format
+msgid "{n} ticked"
+msgstr "{n}件選択中"
+
+#: lineagebox/web/static/app.js:4302
+#, python-brace-format
+msgid " ({n} not shown here)"
+msgstr "（うち{n}件はここに表示されていません）"
+
+#: lineagebox/web/static/app.js:4370
+msgid "Loading…"
+msgstr "読み込み中…"
+
+#: lineagebox/web/static/app.js:4385
+#, python-brace-format
+msgid "More photos didn't load: {why}"
+msgstr "続きの写真を読み込めませんでした：{why}"
+
+#: lineagebox/web/static/app.js:4560
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: lineagebox/web/static/frame.js:77
+msgid "There are no photos to show here yet."
+msgstr "ここに表示する写真はまだありません。"
+
+#: lineagebox/web/static/frame.js:89
+msgid "This photo frame's link was turned off. Ask whoever set it up for a new one."
+msgstr "このフォトフレームのリンクは無効になりました。設定した人に、新しいリンクをもらってください。"
+
+#: lineagebox/web/static/frame.js:93
+msgid "The photos can't be reached just now. Trying again in a minute…"
+msgstr "いま写真に接続できません。1分後にもう一度試します…"
+
+#: lineagebox/web/static/frame.js:219
+msgid "Getting the photos…"
+msgstr "写真を読み込んでいます…"
+
+#: lineagebox/web/static/journey.js:52
+msgid "Where it started and ended"
+msgstr "旅の始まりと終わりの場所"
+
+#: lineagebox/web/static/journey.js:52
+msgid "Where it started"
+msgstr "旅の始まりの場所"
+
+#: lineagebox/web/static/journey.js:53
+msgid "Where it ended"
+msgstr "旅の終わりの場所"
+
+#: lineagebox/web/static/journey.js:63 lineagebox/web/static/map.js:80
+#, python-brace-format
+msgid "A photo at {place}"
+msgstr "{place}の写真"
+
+#: lineagebox/web/static/journey.js:141
+msgid "▶ Follow the journey"
+msgstr "▶ 旅をたどる"
+
+#: lineagebox/web/static/journey.js:149
+msgid "⏸ Stop following"
+msgstr "⏸ たどるのをやめる"
+
+#: lineagebox/web/static/map.js:18
+msgid "Placed by hand"
+msgstr "手動で置いた場所"
+
+#: lineagebox/web/static/map.js:19
+msgid "Photos with GPS"
+msgstr "GPS付きの写真"
+
+#: lineagebox/web/static/map.js:20
+msgid "Placed by folder name, confirmed"
+msgstr "フォルダー名からの場所（確認済み）"
+
+#: lineagebox/web/static/map.js:21
+msgid "Placed by folder name, not checked yet"
+msgstr "フォルダー名からの場所（未確認）"
+
+#: lineagebox/web/static/map.js:22
+msgid "Family events"
+msgstr "家族の出来事"
+
+#: lineagebox/web/static/map.js:23
+msgid "Journeys"
+msgstr "旅の記録"
+
+#: lineagebox/web/static/map.js:35
+msgid "Layers"
+msgstr "レイヤー"
+
+#: lineagebox/web/static/map.js:60
+msgid "All years"
+msgstr "すべての年"
+
+#: lineagebox/web/static/map.js:84 lineagebox/web/static/map.js:87
+msgid "Open the folder"
+msgstr "フォルダーを開く"
+
+#: lineagebox/web/static/map.js:85
+msgid "Move it"
+msgstr "移動する"
+
+#: lineagebox/web/static/map.js:90
+msgid "Confirmed as the right place."
+msgstr "正しい場所として確認済みです。"
+
+#: lineagebox/web/static/map.js:92
+msgid "Right place"
+msgstr "正しい場所"
+
+#: lineagebox/web/static/map.js:96
+msgid "look it up as…"
+msgstr "この名前で探す…"
+
+#: lineagebox/web/static/map.js:97
+msgid "Look up"
+msgstr "探す"
+
+#: lineagebox/web/static/map.js:98
+msgid "Not a place"
+msgstr "場所ではない"
+
+#: lineagebox/web/static/map.js:101
+msgid "Wrong place?"
+msgstr "場所が違う？"
+
+#: lineagebox/web/static/map.js:111
+#, python-brace-format
+msgid "{n} stop"
+msgid_plural "{n} stops"
+msgstr[0] "立ち寄り先{n}か所"
+
+#: lineagebox/web/static/map.js:112
+#, python-brace-format
+msgid "{n} km"
+msgstr "{n} km"
+
+#: lineagebox/web/static/map.js:113
+#, python-brace-format
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n}日間"
+
+#: lineagebox/web/static/map.js:116
+msgid "See the journey"
+msgstr "旅の記録を見る"
+
+#: lineagebox/web/static/map.js:153
+#, python-brace-format
+msgid "{name}: {n} stop"
+msgid_plural "{name}: {n} stops"
+msgstr[0] "{name}：立ち寄り先{n}か所"
+
+#: lineagebox/web/static/map.js:240
+#, python-brace-format
+msgid "{year}: {dated} dated, {undated} by file time only"
+msgstr "{year}年：日付あり{dated}件、ファイルの日時のみ{undated}件"
+
+#: lineagebox/web/static/map.js:282
+#, python-brace-format
+msgid "The map's photos didn't load ({status}): try the page again."
+msgstr "地図の写真を読み込めませんでした（{status}）。ページを開き直してください。"
+
+#: lineagebox/web/static/map.js:283
+msgid "The map's photos didn't load: check the connection and try again."
+msgstr "地図の写真を読み込めませんでした。接続を確認して、もう一度お試しください。"
+
+#: lineagebox/web/static/map.js:294
+#, python-brace-format
+msgid "{place}: {n} photo"
+msgid_plural "{place}: {n} photos"
+msgstr[0] "{place}：写真{n}枚"
+
+#: lineagebox/web/static/map.js:302
+#, python-brace-format
+msgid "{place}: {n} family event"
+msgid_plural "{place}: {n} family events"
+msgstr[0] "{place}：家族の出来事{n}件"
+
+#: lineagebox/web/static/map.js:313
+#, python-brace-format
+msgid "{n} place from folder names to check this year"
+msgid_plural "{n} places from folder names to check this year"
+msgstr[0] "この年の、フォルダー名からの場所で確認するもの{n}か所"
+
+#: lineagebox/web/static/map.js:315
+#, python-brace-format
+msgid "{n} place from folder names to check in these years"
+msgid_plural "{n} places from folder names to check in these years"
+msgstr[0] "この期間の、フォルダー名からの場所で確認するもの{n}か所"
+
+#: lineagebox/web/static/map.js:317
+#, python-brace-format
+msgid "{n} place from folder names to check"
+msgid_plural "{n} places from folder names to check"
+msgstr[0] "フォルダー名からの場所で確認するもの{n}か所"
+
+#: lineagebox/web/static/map.js:320
+#, python-brace-format
+msgid "{n} photo this year with no place yet"
+msgid_plural "{n} photos this year with no place yet"
+msgstr[0] "この年の、場所がまだない写真{n}枚"
+
+#: lineagebox/web/static/map.js:321
+#, python-brace-format
+msgid "{n} photo in these years with no place yet"
+msgid_plural "{n} photos in these years with no place yet"
+msgstr[0] "この期間の、場所がまだない写真{n}枚"
+
+#: lineagebox/web/static/map.js:323
+#, python-brace-format
+msgid "{n} photo with no place yet"
+msgid_plural "{n} photos with no place yet"
+msgstr[0] "場所がまだない写真{n}枚"
+
+#: lineagebox/web/static/map.js:325
+#, python-brace-format
+msgid "{n} journey"
+msgid_plural "{n} journeys"
+msgstr[0] "旅の記録{n}件"
+
+#: lineagebox/web/static/map.js:326
+#, python-brace-format
+msgid "{n} place name still to find"
+msgid_plural "{n} place names still to find"
+msgstr[0] "これから探す地名{n}件"
+
+#: lineagebox/web/static/map.js:327
+#, python-brace-format
+msgid "{n} OpenStreetMap didn't know"
+msgstr "OpenStreetMapで見つからなかった地名{n}件"
+
+#: lineagebox/web/static/map.js:351
+msgid "That can't be put on the map from here."
+msgstr "ここからは地図に載せられません。"
+
+#: lineagebox/web/static/map.js:354
+msgid "Tick the photos to place first."
+msgstr "先に、地図に載せる写真を選択してください。"
+
+#: lineagebox/web/static/map.js:361
+#, python-brace-format
+msgid "Where did “{name}” start?"
+msgstr "「{name}」はどこから始まりましたか？"
+
+#: lineagebox/web/static/map.js:362
+#, python-brace-format
+msgid "Where did “{name}” end?"
+msgstr "「{name}」はどこで終わりましたか？"
+
+#: lineagebox/web/static/map.js:363
+#, python-brace-format
+msgid "Where were {what} taken?"
+msgstr "{what}はどこで撮りましたか？"
+
+#: lineagebox/web/static/map.js:364
+#, python-brace-format
+msgid "Where was {what} taken?"
+msgstr "{what}はどこで撮りましたか？"
+
+#: lineagebox/web/static/map.js:367
+msgid "Click the map where the journey started, or type a town, an address or coordinates, then drag the pin to the spot. It needs no photos there: home, say."
+msgstr "旅が始まった場所を地図でクリックするか、町の名前、住所、座標を入力してから、ピンをその地点までドラッグしてください。そこで撮った写真がなくてもかまいません。たとえば自宅でも大丈夫です。"
+
+#: lineagebox/web/static/map.js:369
+msgid "Click the map where the journey ended, or type a town, an address or coordinates, then drag the pin to the spot. It needs no photos there: home, say."
+msgstr "旅が終わった場所を地図でクリックするか、町の名前、住所、座標を入力してから、ピンをその地点までドラッグしてください。そこで撮った写真がなくてもかまいません。たとえば自宅でも大丈夫です。"
+
+#: lineagebox/web/static/map.js:371
+msgid "Start at its first photos instead"
+msgstr "代わりに最初の写真の場所から始める"
+
+#: lineagebox/web/static/map.js:372
+msgid "End at its last photos instead"
+msgstr "代わりに最後の写真の場所で終える"
+
+#: lineagebox/web/static/map.js:374
+msgid "Click the map where they were taken, or type a town, an address or coordinates, then drag the pin to the spot."
+msgstr "撮った場所を地図でクリックするか、町の名前、住所、座標を入力してから、ピンをその地点までドラッグしてください。"
+
+#: lineagebox/web/static/map.js:378
+msgid "Back to the photo"
+msgstr "写真に戻る"
+
+#: lineagebox/web/static/map.js:378
+msgid "Back to the folder"
+msgstr "フォルダーに戻る"
+
+#: lineagebox/web/static/map.js:378
+msgid "Back to the album"
+msgstr "アルバムに戻る"
+
+#: lineagebox/web/static/map.js:379
+msgid "Back to the journey"
+msgstr "旅の記録に戻る"
+
+#: lineagebox/web/static/map.js:380
+msgid "Back to the photos"
+msgstr "写真の一覧に戻る"
+
+#: lineagebox/web/static/map.js:391
+msgid "here"
+msgstr "ここ"
+
+#: lineagebox/web/static/map.js:392
+#, python-brace-format
+msgid "Now {place}, placed by hand: drag the pin to move it."
+msgstr "いまの場所は{place}（手動で設定）です。ピンをドラッグすると移動できます。"
+
+#: lineagebox/web/static/map.js:393
+#, python-brace-format
+msgid "Now {place}: drag the pin to move it."
+msgstr "いまの場所は{place}です。ピンをドラッグすると移動できます。"
+
+#: lineagebox/web/static/map.js:411
+msgid "Drag to where it was taken"
+msgstr "撮った場所までドラッグしてください"
+
+#: lineagebox/web/static/map.js:498
+msgid "Saved. Drag the pin and save again to move it."
+msgstr "保存しました。移動するには、ピンをドラッグしてもう一度保存してください。"
+
+#: lineagebox/web/static/map.js:506
+msgid "Taken off the map. Click the map to put it somewhere else."
+msgstr "地図から外しました。別の場所に載せるには、地図をクリックしてください。"
+
+#: lineagebox/web/static/map.js:524
+msgid "Asking OpenStreetMap…"
+msgstr "OpenStreetMapに問い合わせています…"
+
+#: lineagebox/web/static/map.js:532
+msgid "OpenStreetMap could not be reached. Type the coordinates, or click the map, instead."
+msgstr "OpenStreetMapに接続できませんでした。代わりに座標を入力するか、地図をクリックしてください。"
+
+#: lineagebox/web/static/map.js:536
+msgid "OpenStreetMap doesn't know that address. Try the street and town alone, or the coordinates, or click the map."
+msgstr "その住所はOpenStreetMapで見つかりません。通りと町の名前だけか、座標を入力するか、地図をクリックしてください。"
+
+#: lineagebox/web/static/map.js:545
+msgid "OpenStreetMap knows the street but not the house number: drag the pin to the house, then save."
+msgstr "OpenStreetMapには通りはありますが、番地がありません。ピンを家までドラッグしてから保存してください。"
+
+#: lineagebox/web/static/map.js:546
+msgid "Drag the pin to the very spot if it is off, then save."
+msgstr "ずれていたら、ピンを正確な地点までドラッグしてから保存してください。"
+
+#: lineagebox/web/static/map.js:549
+msgid "Which one?"
+msgstr "どれですか？"
+
+#: lineagebox/web/static/map.js:558
+#, python-brace-format
+msgid "Look up “{what}” on OpenStreetMap"
+msgstr "「{what}」をOpenStreetMapで探す"
+
+#: lineagebox/web/static/map.js:562
+msgid "Or start from its town:"
+msgstr "または町から始める："
+
+#: lineagebox/web/static/map.js:562
+msgid "Its town, to start from:"
+msgstr "まずは町から："
+
+#: lineagebox/web/static/map.js:568
+msgid "That link doesn't say where. Open it, then copy the link from the address bar, or the coordinates."
+msgstr "そのリンクには場所の情報がありません。リンクを開いてから、アドレスバーのリンクか座標をコピーしてください。"
+
+#: lineagebox/web/static/map.js:570
+msgid "No town of that name in the list."
+msgstr "その名前の町は一覧にありません。"
+
+#: lineagebox/web/static/map.js:571
+msgid "No town of that name in the list: type its coordinates (like 40.7128, -74.006), or zoom in and click."
+msgstr "その名前の町は一覧にありません。座標（40.7128, -74.006のような形）を入力するか、地図を拡大してクリックしてください。"
+

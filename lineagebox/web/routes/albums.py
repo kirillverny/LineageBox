@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from lineagebox import access, accounts, albums, catalog, changes, favorites, journeys, sharing, slideshow, tours, wording
 from lineagebox.catalog import VISIBLE
+from lineagebox.i18n import N_, gettext, ngettext
 from lineagebox.web.common import MEMBER, from_app, images_or_404, share_panel
 from lineagebox.web.deps import con, page, site, viewer, writer
 from lineagebox.web.routes.tours import VideoBody, ask_for_video, video_file, video_part
@@ -350,9 +351,10 @@ def add_to_album(body: AddBody, v=Depends(viewer), c=Depends(con), w=Depends(wri
         added = albums.add(w, a["id"], ids)
     remember(s, w, a)
     there, into = len(ids) - added, albums.called(w, a, v)
-    message = (f"Added {added} to {into}" + (f" ({there} already in it)" if there else "")
-               if added else f"{'It is' if len(ids) == 1 else 'They are'} in {into} already")
-    return {"message": message + ".", "undo": kept.id, "album_id": a["id"]}
+    message = (gettext("Added %(n)s to %(album)s (%(there)s already in it).") if added and there else
+               gettext("Added %(n)s to %(album)s.") if added else
+               ngettext("It is in %(album)s already.", "They are in %(album)s already.", len(ids)))
+    return {"message": message % {"n": added, "there": there, "album": into}, "undo": kept.id, "album_id": a["id"]}
 
 
 @router.post("/api/albums/{album_id}", dependencies=[Depends(from_app)])
@@ -380,7 +382,7 @@ def order_album_by_date(album_id: int, v=Depends(viewer), c=Depends(con), w=Depe
     a = _own_album(c, v, album_id)
     with _track(w, v, f"Put the album “{a['name']}” in date order", [album_id]) as kept:
         albums.reorder(w, album_id, albums.in_date_order(c, album_id))
-    return {"message": "In the order the photos were taken.", "undo": kept.id, "reload": True}
+    return {"message": gettext("In the order the photos were taken."), "undo": kept.id, "reload": True}
 
 
 @router.post("/api/albums/{album_id}/cover", dependencies=[Depends(from_app)])
@@ -398,8 +400,8 @@ def album_journey_end(album_id: int, body: EndBody, v=Depends(viewer), c=Depends
     at its photos again: its maker's, or an admin's, to say. Those who see the album see it on its journey."""
     a = _own_album(c, v, album_id)
     if not body.clear and (body.lat is None or body.lon is None):
-        raise HTTPException(400, "Click the map where it started first." if body.side == "start"
-                            else "Click the map where it ended first.")
+        raise HTTPException(400, N_("Click the map where it started first.") if body.side == "start"
+                            else N_("Click the map where it ended first."))
     sides = ["start", "end"] if body.both and body.side == "start" and not body.clear else [body.side]
     did = " and ".join({"start": "started", "end": "ended"}[side] for side in sides)
     summary = (f"Took the {body.side} of the journey of “{a['name']}” off the map" if body.clear
@@ -408,10 +410,12 @@ def album_journey_end(album_id: int, body: EndBody, v=Depends(viewer), c=Depends
         for side in sides:
             albums.set_end(w, album_id, side, *((None, None) if body.clear else (body.lat, body.lon)), body.name)
     if body.clear:
-        message = ("The journey starts at its first photos again." if body.side == "start"
-                   else "The journey ends at its last photos again.")
+        message = (gettext("The journey starts at its first photos again.") if body.side == "start"
+                   else gettext("The journey ends at its last photos again."))
     else:
-        message = f"Saved where the journey {did}."
+        message = (gettext("Saved where the journey started and ended.") if len(sides) == 2 else
+                   gettext("Saved where the journey started.") if body.side == "start" else
+                   gettext("Saved where the journey ended."))
     return {"go": f"/album/{album_id}/journey", "message": message, "undo": kept.id}
 
 
@@ -422,7 +426,7 @@ def album_caption(album_id: int, body: CaptionBody, v=Depends(viewer), c=Depends
     _seen(c, v, [body.image_id])
     text = albums.set_caption(w, album_id, body.image_id, body.text)
     w.commit()
-    return {"message": "Caption saved." if text else "Caption taken off."}
+    return {"message": gettext("Caption saved.") if text else gettext("Caption taken off.")}
 
 
 @router.post("/api/albums/{album_id}/remove", dependencies=[Depends(from_app)])
@@ -435,7 +439,7 @@ def remove_from_album(album_id: int, body: PhotosBody, v=Depends(viewer), c=Depe
                 [album_id]) as kept:
         albums.remove(w, album_id, ids)
     remember(s, w, a)
-    return {"message": "Taken out of the album.", "undo": kept.id}
+    return {"message": gettext("Taken out of the album."), "undo": kept.id}
 
 
 @router.post("/api/albums/{album_id}/delete", dependencies=[Depends(from_app)])
@@ -446,8 +450,8 @@ def delete_album(album_id: int, v=Depends(viewer), c=Depends(con), w=Depends(wri
         albums.delete(w, album_id)
     if shared:  # those it was shared with, or a partner, see its photos no more
         s.viewers.changed()
-    return {"go": "/albums", "message": f"The album “{a['name']}” was deleted; its photos are where they were.",
-            "undo": kept.id}
+    said = gettext("The album “%(name)s” was deleted; its photos are where they were.")
+    return {"go": "/albums", "undo": kept.id, "message": said % {"name": a["name"]}}
 
 
 @router.post("/api/albums/{album_id}/video", dependencies=[Depends(from_app)])

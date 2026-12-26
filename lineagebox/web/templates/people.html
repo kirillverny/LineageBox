@@ -41,7 +41,7 @@
     {%- elif p.cover_photo %}<img src="/t/{{ p.cover_photo }}" alt="" loading="lazy">
     {%- else %}<span class="ph" aria-hidden="true">{{ p.name[:1] }}</span>{% endif %}
     <span class="name">{{ p.name }}</span>
-    {%- if kin.get(p.id) %}<span class="kin">{{ kin[p.id] }}</span>{% endif %}
+    {%- if kin.get(p.id) %}<span class="kin">{{ kin[p.id]|kinship }}</span>{% endif %}
     <span class="count">{% trans count=p.photos, photos=p.photos|number %}{{ photos }} photo{% pluralize %}{{ photos }} photos{% endtrans %}</span>
   </a>
 {%- endfor %}

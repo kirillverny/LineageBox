@@ -10,7 +10,8 @@ import struct
 import pytest
 from fastapi.testclient import TestClient
 
-from lineagebox import i18n, storage
+from lineagebox import dates, events, i18n, kin_words, storage
+from lineagebox import family as family_tree
 from lineagebox.web import app as webapp
 from lineagebox.web import help as page_help
 from lineagebox.web.common import fmt_date
@@ -48,6 +49,14 @@ def family(con, cfg, library):
 
 
 @pytest.fixture
+def only_english(tmp_path, monkeypatch):
+    monkeypatch.setattr(i18n, "LOCALE", tmp_path / "locale")
+    i18n.forget()
+    yield
+    i18n.forget()
+
+
+@pytest.fixture
 def xx(tmp_path, monkeypatch):
     """A made-up language "xx" installed, with a few messages translated (quotes and all)."""
     folder = tmp_path / "locale" / "xx" / "LC_MESSAGES"
@@ -69,7 +78,7 @@ def xx(tmp_path, monkeypatch):
     i18n.forget()
 
 
-def test_english_only_changes_nothing(family, cfg):
+def test_english_only_changes_nothing(only_english, family, cfg):
     assert i18n.installed() == ("en",)
     assert i18n.choose("de-DE,de;q=0.9", "fr", "es") == "en"
     c = TestClient(webapp.create_app(cfg), client=LAN)
@@ -180,33 +189,125 @@ class _Pseudo(gettext.NullTranslations):
         return self.mark(s if n == 1 else p)
 
 
+def _pages(family) -> list[str]:
+    p, ph = family["people"], family["photos"]
+    return ["/home", "/people", "/people/name", "/family", f"/person/{p['Cora']}", f"/image/{ph['cora_bart.jpg']}",
+            f"/image/{ph['hank_sam.jpg']}", "/timeline", "/search?q=party", "/tags", "/cleanup", "/status",
+            "/settings", "/tours", "/albums", "/upload", "/map", "/news"]
+
+
+def _shape_of(c, url: str, lang: str = "en") -> tuple[_Shape, str]:
+    r = c.get(url, headers={"accept-language": lang})
+    assert r.status_code == 200, url
+    shape = _Shape()
+    shape.feed(r.text)
+    return shape, r.text
+
+
 def test_no_translation_can_break_a_page(family, cfg, con, monkeypatch):
     """The safety net for every template's text: in a made-up language whose every message holds quotes and
     apostrophes, each page keeps exactly the tags and attributes it has in English, and the JSON it hands its
     scripts (data-body, application/json) is the same."""
-    p, ph = family["people"], family["photos"]
-    pages = ["/home", "/people", "/people/name", "/family", f"/person/{p['Cora']}", f"/image/{ph['cora_bart.jpg']}",
-             f"/image/{ph['hank_sam.jpg']}", "/timeline", "/search?q=party", "/tags", "/cleanup", "/status",
-             "/settings", "/tours", "/albums", "/upload", "/map", "/news"]
     c = TestClient(webapp.create_app(cfg), client=LAN)
-    english = {}
-    for url in pages:
-        r = c.get(url)
-        assert r.status_code == 200, url
-        english[url] = _Shape()
-        english[url].feed(r.text)
+    english = {url: _shape_of(c, url)[0] for url in _pages(family)}
     monkeypatch.setattr(i18n, "installed", lambda: ("en", "zz"))
-    real = i18n.translations
     monkeypatch.setattr(i18n, "translations", lambda lang, domain=i18n.DOMAIN:
-                        _Pseudo() if lang == "zz" else real(lang, domain))
-    for url in pages:
-        r = c.get(url, headers={"accept-language": "zz"})
-        assert r.status_code == 200, url
-        assert "«o" in r.text, url  # it is in the made-up language
-        shape = _Shape()
-        shape.feed(r.text)
-        assert shape.tags == english[url].tags, url
-        assert shape.json == english[url].json, url  # what the buttons send is never translated
+                        _Pseudo() if lang == "zz" else gettext.NullTranslations())
+    for url, as_written in english.items():
+        shape, text = _shape_of(c, url, "zz")
+        assert "«o" in text, url  # it is in the made-up language
+        assert shape.tags == as_written.tags, url
+        assert shape.json == as_written.json, url  # what the buttons send is never translated
+
+
+SHIPPED = ("ja", "ko", "ru")
+
+
+@pytest.mark.parametrize("lang", SHIPPED)
+def test_a_shipped_language_keeps_every_page_whole(lang, family, cfg):
+    c = TestClient(webapp.create_app(cfg), client=LAN)
+    for url in _pages(family):
+        shape, text = _shape_of(c, url, lang)
+        assert f'<html lang="{lang}">' in text, url
+        assert shape.json == _shape_of(c, url)[0].json, url
+
+
+@pytest.mark.parametrize("lang", SHIPPED)
+@pytest.mark.parametrize("domain", (i18n.DOMAIN, i18n.SCRIPTS))
+def test_a_shipped_translation_fits_its_english(lang, domain):
+    """Every message has the places for its values and the tags the English has, and a % where it is filled in means
+    what it does there: a mistake in one would break the page that shows it."""
+    assert lang in i18n.installed()
+    values, braces, tags = (re.compile(p) for p in (r"%\((\w+)\)s", r"\{(\w+)", r"<[a-zA-Z/][^>]*>"))
+    said = {k: v for k, v in i18n.translations(lang, domain)._catalog.items() if k}
+    assert len(said) > 100
+    for key, translated in said.items():
+        context, _, english = (key[0] if isinstance(key, tuple) else key).rpartition(CTX)
+        assert translated, english
+        if not isinstance(key, tuple):  # of a plural the catalog keeps only the English for one: "a photo", with no {n}
+            assert set(values.findall(translated)) == set(values.findall(english)), english
+            assert set(braces.findall(translated)) <= set(braces.findall(english + context)), english
+        assert sorted(tags.findall(translated)) == sorted(tags.findall(english)), english
+        if values.search(english):
+            assert translated % {name: "x" for name in values.findall(english + translated)}, english
+
+
+# ---- the family's words (kin_words.py) ------------------------------------------------------------------------------
+
+def test_the_family_words_in_english_are_as_they_are():
+    for word in ("former sister-in-law", "wife's great-aunt", "4× great-grandfather", "bowling partner", "", None):
+        assert kin_words.say(word) == (word or "")
+    assert kin_words.entered("Mom") == "Mom"  # family.py knows its own language's
+
+
+@pytest.mark.parametrize("lang, label, said", [
+    ("ru", "wife's brother", "брат жены"), ("ru", "Former husband", "Бывший муж"),
+    ("ja", "wife's mother", "妻の母"), ("ko", "husband's father", "남편의 아버지"),
+    ("ru", "bowling partner", "bowling partner"),  # a word of the family's own
+])
+def test_the_family_words_in_a_language(lang, label, said):
+    with i18n.speaking(lang):
+        assert kin_words.say(label) == said
+
+
+@pytest.mark.parametrize("lang", SHIPPED)
+def test_a_family_word_picked_in_a_language_is_understood(lang):
+    """What the add-a-relative form offers comes back as the same word, and so do the everyday ones of the language."""
+    with i18n.speaking(lang):
+        for word in (*family_tree.FAMILY_WORDS, *family_tree.OTHER_WORDS):
+            assert kin_words.entered(kin_words.say(word)) == word
+        assert kin_words.entered({"ru": "Мама", "ja": "お母さん", "ko": "엄마"}[lang]) == "mother"
+        assert kin_words.entered("godfather") == "godfather"
+
+
+# ---- what comes from the code ---------------------------------------------------------------------------------------
+
+def test_a_problem_is_answered_in_the_language(family, cfg):
+    c = TestClient(webapp.create_app(cfg), client=LAN)
+    ask = {"accept-language": "ru", **APP}
+    assert c.get("/image/99999", headers=ask).json()["detail"] == "Такого изображения нет"
+    cora, wrong = family["people"]["Cora"], {"tag": "BIRT", "date": "the day after"}
+    said = c.post(f"/api/people/{cora}/events", json=wrong, headers=ask).json()["detail"]
+    assert "'the day after'" in said and "Can't" not in said
+
+
+def test_a_date_of_the_family_tree_in_a_language():
+    with i18n.speaking("ru"):
+        assert events.say_date("BET 1950 AND 1955") != events.show_date("BET 1950 AND 1955")
+        assert events.show_date("ABT 1950") == "about 1950"  # what a date box holds is read back in English
+    assert events.say_date("ABT 1950") == "about 1950"
+
+
+@pytest.mark.parametrize("lang", SHIPPED)
+@pytest.mark.parametrize("typed", ["about 1932", "the 1930s", "early 1980s", "late 1987", "summer 1996", "autumn 1996",
+                                   "between 1925 and 1935", "between summer 1987 and about May 1988", "1987",
+                                   "June 1987", "Aug 14, 1987", *[f"{day} 1987" for day in dates._HOLIDAYS]])
+def test_a_date_set_by_hand_is_said_in_the_language(lang, typed):
+    kept = dates.photo_date(typed).text
+    assert dates.say_date(kept) == kept
+    with i18n.speaking(lang):
+        assert dates.photo_date(typed).text == kept  # what is stored and what a date box holds
+        assert re.fullmatch(r"\d{4}", kept) or not re.search(r"[A-Za-z]", dates.say_date(kept)), dates.say_date(kept)
 
 
 def test_the_scrubber_names_its_months_in_the_language(xx):

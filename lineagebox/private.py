@@ -24,9 +24,10 @@ from datetime import date
 
 from lineagebox import access, settings
 from lineagebox.catalog import VISIBLE
+from lineagebox.i18n import N_
 
-KINDS = {"id": "Identity cards", "money": "Money and taxes", "health": "Health records",
-         "certificates": "Certificates of living people"}
+KINDS = {"id": N_("Identity cards"), "money": N_("Money and taxes"), "health": N_("Health records"),
+         "certificates": N_("Certificates of living people")}
 # Matched against what the AI wrote, which may be British English: "licence" and "cheque" stay as they are.
 PHRASES = {
     "id": ["driver's license", "drivers license", "driver license", "driver's licence", "driving licence", "id card",

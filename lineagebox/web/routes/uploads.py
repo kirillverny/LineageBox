@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from lineagebox import access, accounts, activity, catalog, db, demo, scan, sidecars, tours, uploads
+from lineagebox.i18n import gettext, number
 from lineagebox.web.common import (ADMIN, MEMBER, PRIVATE, ZIP_BYTES, ZIP_MOST, HiddenBody, attachment, client_ip,
                                    from_app, hiding, image_or_404, uploads_root, within)
 from lineagebox.web.deps import con, page, site, viewer, writer
@@ -100,7 +101,8 @@ async def upload_file(request: Request, path: str = Query(min_length=1, max_leng
         target, rel = await run_in_threadpool(place)
         size = int(request.headers.get("content-length") or 0)
         if size > most:
-            raise uploads.TooBig(f"{target.name} is over {uploads.size_text(most)}, the most one upload may be.")
+            raise uploads.TooBig("%(file)s is over %(size)s, the most one upload may be.", file=target.name,
+                                 size=uploads.size_text(most))
         kept = await uploads.receive(request.stream(), target, most, size)
         rel = f"{rel.rpartition('/')[0]}/{kept.name}"
         if (same := await run_in_threadpool(uploads.already_there, kept)) is not None:
@@ -150,7 +152,7 @@ def zipped(s: Site, c, image_ids, name: str) -> StreamingResponse:
     if not files:
         raise HTTPException(404, "None of those photos can be downloaded.")
     if sum(p.stat().st_size for p, _ in files if not isinstance(p, bytes) and p.is_file()) > ZIP_BYTES:
-        raise HTTPException(413, f"That's over {ZIP_BYTES // 2**30} GB: pick fewer photos.")
+        raise HTTPException(413, gettext("That's over %(n)s GB: pick fewer photos.") % {"n": ZIP_BYTES // 2**30})
     return StreamingResponse(uploads.zip_stream(files), media_type="application/zip",
                              headers={"Content-Disposition": attachment(f"{name}.zip"), **PRIVATE})
 
@@ -163,8 +165,9 @@ async def download_ticked(request: Request, v=Depends(viewer), s: Site = Depends
     fields = parse_qs((await request.body()).decode("utf-8", "replace"))
     ids = list(dict.fromkeys(int(i) for i in fields.get("image", []) if i.isdecimal()))
     if len(ids) > ZIP_MOST:  # never a zip with fewer than were ticked, as if that were all of them (app.js says so first)
-        raise HTTPException(413, f"That's {len(ids):,} photos: one download holds at most {ZIP_MOST:,}. Tick fewer, "
-                                 "and download them in parts.")
+        raise HTTPException(413, gettext(
+            "That's %(n)s photos: one download holds at most %(most)s. Tick fewer, and download them in parts.") % {
+                "n": number(len(ids)), "most": number(ZIP_MOST)})
 
     def make():
         c = access.scope(db.connect(s.cfg, migrate_schema=False, check_same_thread=False), v)
@@ -195,10 +198,10 @@ def hide_image(image_id: int, body: HiddenBody, v=Depends(viewer), c=Depends(con
     with hiding(c, v, "Hid a photo from family members" if body.hidden else "Showed a photo to family members again",
                 "image", [image_id]) as kept:
         c.execute("UPDATE image SET hidden = ? WHERE id = ?", (int(body.hidden), image_id))
-    message = "Hidden from family members." if body.hidden else "Family members see it again."
+    message = gettext("Hidden from family members.") if body.hidden else gettext("Family members see it again.")
     if body.hidden and c.execute("""SELECT 1 FROM image i JOIN document d ON d.image_id = i.page_of
                                     WHERE i.id = ? AND d.summary IS NOT NULL""", (image_id,)).fetchone():
-        message += " Its document has a summary someone wrote: check that it says nothing of this page."
+        message += " " + gettext("Its document has a summary someone wrote: check that it says nothing of this page.")
     return {"reload": True, "undo": kept.id, "message": message}
 
 
@@ -211,5 +214,5 @@ def hide_folder(folder_id: int, body: HiddenBody, v=Depends(viewer), c=Depends(c
     with hiding(c, v, f"Hid the folder {row['name']} from family members" if body.hidden else
                 f"Showed the folder {row['name']} to family members again", "folder", [folder_id]) as kept:
         c.execute("UPDATE folder SET hidden = ? WHERE id = ?", (int(body.hidden), folder_id))
-    return {"reload": True, "undo": kept.id, "message": "Hidden from family members." if body.hidden else
-            "Family members see it again."}
+    return {"reload": True, "undo": kept.id, "message": gettext("Hidden from family members.")
+            if body.hidden else gettext("Family members see it again.")}

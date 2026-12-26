@@ -226,8 +226,8 @@ merging it.
 ## Text people read
 
 Every word a page or script shows goes through one function, so that a translation can be added without touching the
-code ([translating](translating.md); how it works: [architecture](architecture.md#other-languages)). English, the only
-language shipped, comes out exactly as it is written. New text is written this way from the start:
+code ([translating](translating.md); how it works: [architecture](architecture.md#other-languages)). English
+comes out exactly as it is written. New text is written this way from the start:
 
 - **In a template, between tags**: `{% trans %}Saved.{% endtrans %}`. Values go in by name:
   `{% trans name=person.name %}Photos of {{ name }}{% endtrans %}` (a plain name such as `{{ total }}` needs no
@@ -251,9 +251,12 @@ language shipped, comes out exactly as it is written. New text is written this w
   not a template literal, so that pybabel finds it; HTML made in a script takes `attrText(t(...))`.
 - **In Python** (help.py): `N_("...")` where a text is written into a table, and `gettext(text)` where it is shown.
 
-**Messages from Python code** (each module's `errors.Problem`, `{"message": ...}` answers, activity lines, kinship words)
-are English for now. To translate one later, call `i18n.gettext()` where the message is made, with `%(name)s` for its
-values: `raise Problem(gettext("No one called %(name)s here.") % {"name": name})`. A request's language is set for
+**Messages from Python code**: an answer's is translated where it is made, `{"message": gettext("Named %(name)s.") %
+{"name": name}}`. An error is written as it is, with its values beside it: `raise Problem("No one called %(name)s
+here.", name=name)`; an f-string stays English, as pybabel can't read it. A relationship goes through the `kinship`
+filter and a family tree's date through `gdate`, a photo's set by hand
+through `photo_date`. A change's summary (`changes.tracking`) is stored, so it stays
+English. A request's language is set for
 the whole request (the gate in `web/app.py`), so code that runs for a request speaks the visitor's language without
 being told it; `pages.cfg` already reads every `.py` file for `gettext()` and `N_()`. Text the worker makes with no
 request (activity lines, New for you's events) has to be kept as a message and its values, and translated when a page
@@ -324,7 +327,7 @@ lineagebox/                 the package (see architecture.md for the modules)
   migrations/           schema changes, applied in order
   data/                 data that comes with LineageBox: towns.tsv.gz, GeoNames' towns (towns.py; package data in
                         pyproject.toml, and in the image with the package)
-  locale/               translations, a folder for each language (none shipped yet), and what pybabel reads
+  locale/               translations, a folder for each language, and what pybabel reads
                         (pages.cfg, scripts.cfg): translating.md
   web/                  app.py, site.py, deps.py, common.py, help.py, routes/, templates/,
                         static/ (app.js, app.css, vendored Leaflet)

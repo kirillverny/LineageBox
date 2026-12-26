@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 
 from lineagebox import clock, family, settings, telemetry
 from lineagebox.config import Config
+from lineagebox.i18n import gettext, ngettext, number
 
 HIDDEN = "first_run_hidden"  # the settings key: the list put away for good, by an admin
 SINCE = "first_run_since"  # the settings key: when the list was first shown (clock.now())
@@ -43,11 +44,12 @@ def steps(con: sqlite3.Connection, now: Config) -> list[Step]:
     now: the settings as changed on the Settings page."""
     photos = con.execute("SELECT count(*) FROM image").fetchone()[0]
     found = [
-        Step("folder", "Watch your photos folder",
-             "Pick a folder to watch: the one your photos are in, on this computer or the network. LineageBox reads "
-             "them in the background and never changes them.",
+        Step("folder", gettext("Watch your photos folder"),
+             gettext("Pick a folder to watch: the one your photos are in, on this computer or the network. LineageBox "
+                     "reads them in the background and never changes them."),
              "/settings#folders", bool(now.folders),
-             note=f"{photos:,} photo{'' if photos == 1 else 's'} read so far." if now.folders else ""),
+             note=ngettext("%(n)s photo read so far.", "%(n)s photos read so far.", photos) % {"n": number(photos)}
+             if now.folders else ""),
         _ai(con, now),
         _usage(con, now),
         _me(con, now),
@@ -95,10 +97,12 @@ def _ai(con: sqlite3.Connection, now: Config) -> Step:
     """Done once the AI has described a photo, or when it is turned off on purpose."""
     described = con.execute("SELECT 1 FROM analysis LIMIT 1").fetchone() is not None
     problem = settings.problems(con).get("ollama")
-    note = f"It doesn't answer just now: {problem['message']}" if problem and not described else ""
-    return Step("ai", "Check the AI",
-                "The AI describes each photo (what is in it, the occasion) so that search finds it. It runs on a "
-                "computer in the house with Ollama: Settings → AI, speech and faces checks that it answers.",
+    note = (gettext("It doesn't answer just now: %(message)s") % {"message": problem["message"]}
+            if problem and not described else "")
+    return Step("ai", gettext("Check the AI"),
+                gettext("The AI describes each photo (what is in it, the occasion) so that search finds it. It runs on "
+                        "a computer in the house with Ollama: Settings → AI, speech and faces checks that it "
+                        "answers."),
                 "/settings#ollama", described or not now.describe_enabled, note=note)
 
 
@@ -108,22 +112,23 @@ def _usage(con: sqlite3.Connection, now: Config) -> Step | None:
     if not telemetry.offered(now):
         return None
     chosen = bool(settings.get(con, telemetry.SEEN_KEY) or settings.get(con, telemetry.STOPPED_KEY))
-    return Step("usage", "Choose what usage reports send",
-                "Once a day LineageBox can tell its project how it is set up and which of its parts are used: counts "
-                "and yes-or-no answers, never anything about your family. Nothing is sent until you look at the "
-                "parts and press Save; untick them all to send nothing.", "/settings/usage-reports", chosen)
+    return Step("usage", gettext("Choose what usage reports send"),
+                gettext("Once a day LineageBox can tell its project how it is set up and which of its parts are used: "
+                        "counts and yes-or-no answers, never anything about your family. Nothing is sent until you "
+                        "look at the parts and press Save; untick them all to send "
+                        "nothing."), "/settings/usage-reports", chosen)
 
 
 def _me(con: sqlite3.Connection, now: Config) -> Step:
     if now.accounts_enabled:
-        about = ("Name your own face, then pick yourself as the person of your account on Family accounts: "
-                 "relationships, and Home, are worked out from you.")
+        about = gettext("Name your own face, then pick yourself as the person of your account on Family accounts: "
+                        "relationships, and Home, are worked out from you.")
         href = "/accounts"
     else:
-        about = ("Name your own face (Name faces asks), open your page and press This is me: relationships (your "
-                 "niece, your grandfather) are worked out from you.")
+        about = gettext("Name your own face (Name faces asks), open your page and press This is me: relationships "
+                        "(your niece, your grandfather) are worked out from you.")
         href = "/people/name"
-    return Step("me", "Name yourself and press This is me", about, href, family.me(con) is not None)
+    return Step("me", gettext("Name yourself and press This is me"), about, href, family.me(con) is not None)
 
 
 def _groups(con: sqlite3.Connection, now: Config) -> Step:
@@ -137,12 +142,13 @@ def _groups(con: sqlite3.Connection, now: Config) -> Step:
         GROUPS_PEOPLE - 1]))
     note = ""
     if now.faces_enabled and not faces:
-        note = "No faces found yet: they are looked for as the photos are read."
+        note = gettext("No faces found yet: they are looked for as the photos are read.")
     elif not done:
-        note = f"{len(named):,} of {GROUPS_PEOPLE} named so far." if len(named) < GROUPS_PEOPLE else ""
-    return Step("groups", "Name the largest groups of faces",
-                "Faces that look like one person are grouped, the largest first: they are the people in the most "
-                "photos. Name them, and recognition finds them in the rest.",
+        note = (gettext("%(n)s of %(of)s named so far.") % {"n": number(len(named)), "of": GROUPS_PEOPLE}
+                if len(named) < GROUPS_PEOPLE else "")
+    return Step("groups", gettext("Name the largest groups of faces"),
+                gettext("Faces that look like one person are grouped, the largest first: they are the people in the "
+                        "most photos. Name them, and recognition finds them in the rest."),
                 "/people/name?only=groups", done, note=note)
 
 
@@ -150,20 +156,20 @@ def _tree(con: sqlite3.Connection) -> Step:
     started = con.execute("""SELECT EXISTS (SELECT 1 FROM parent) OR EXISTS (SELECT 1 FROM partner)
                              OR EXISTS (SELECT 1 FROM sibling)""").fetchone()[0]
     me = family.me(con)
-    return Step("tree", "Start the family tree",
-                "Add your parents, partner, brothers and sisters and children on your own page; cousins, in-laws and "
-                "the rest are worked out from them. A tree from Ancestry or another program can be brought in on the "
-                "Family page.", f"/person/{me}" if me else "/family", bool(started))
+    return Step("tree", gettext("Start the family tree"),
+                gettext("Add your parents, partner, brothers and sisters and children on your own page; cousins, "
+                        "in-laws and the rest are worked out from them. A tree from Ancestry or another program can be "
+                        "brought in on the Family page."), f"/person/{me}" if me else "/family", bool(started))
 
 
 def _invite(con: sqlite3.Connection, now: Config) -> Step:
     if not now.accounts_enabled:
-        return Step("invite", "Turn on family accounts when you're ready",
-                    "Until then everyone on your home network sees everything, as you do. With accounts, each "
-                    "relative signs in from their own phone and sees their part of the family.",
+        return Step("invite", gettext("Turn on family accounts when you're ready"),
+                    gettext("Until then everyone on your home network sees everything, as you do. With accounts, each "
+                            "relative signs in from their own phone and sees their part of the family."),
                     "/accounts", False, optional=True)
     invited = con.execute("""SELECT 1 FROM account WHERE role = 'member' AND disabled_at IS NULL
                              LIMIT 1""").fetchone() is not None
-    return Step("invite", "Invite someone in the family",
-                "Add an account for a relative, tied to who they are in the tree: they sign in with Google or a "
-                "passkey and see their own part of the family.", "/accounts", invited)
+    return Step("invite", gettext("Invite someone in the family"),
+                gettext("Add an account for a relative, tied to who they are in the tree: they sign in with Google or "
+                        "a passkey and see their own part of the family."), "/accounts", invited)

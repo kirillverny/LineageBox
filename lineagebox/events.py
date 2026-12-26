@@ -15,26 +15,29 @@ import uuid
 from dataclasses import dataclass
 from datetime import date
 
-from lineagebox import errors
+from lineagebox import errors, i18n
+from lineagebox.i18n import N_, gettext, pgettext
 
 # GEDCOM 7 event tags people can add, with what the pages call them, roughly in the order of a life. BIRT and DEAT
 # are a person's; MARR and DIV a couple's; EVEN is anything else, described by its type.
-PERSON_EVENTS = {"BIRT": "Born", "ADOP": "Adopted", "BAPM": "Baptized", "CHR": "Christened", "BLES": "Blessed",
-                 "FCOM": "First communion", "BARM": "Bar mitzvah", "BASM": "Bat mitzvah", "CONF": "Confirmed",
-                 "GRAD": "Graduated", "EDUC": "Studied", "OCCU": "Worked as", "MILI": "Military service",
-                 "RESI": "Lived in", "CENS": "In a census", "EMIG": "Emigrated", "IMMI": "Immigrated",
-                 "NATU": "Naturalized", "NATI": "Nationality", "RELI": "Religion", "ORDN": "Ordained",
-                 "TITL": "Title", "RETI": "Retired", "WILL": "Made a will", "DEAT": "Died", "BURI": "Buried",
-                 "CREM": "Cremated", "PROB": "Probate", "EVEN": "Other event"}
-COUPLE_EVENTS = {"ENGA": "Engaged", "MARB": "Banns read", "MARL": "Marriage license", "MARC": "Marriage contract",
-                 "MARS": "Marriage settlement", "MARR": "Married", "DIVF": "Divorce filed", "DIV": "Divorced",
-                 "ANUL": "Annulled", "EVEN": "Other event"}
+PERSON_EVENTS = {"BIRT": N_("Born"), "ADOP": N_("Adopted"), "BAPM": N_("Baptized"), "CHR": N_("Christened"),
+                 "BLES": N_("Blessed"), "FCOM": N_("First communion"), "BARM": N_("Bar mitzvah"),
+                 "BASM": N_("Bat mitzvah"), "CONF": N_("Confirmed"), "GRAD": N_("Graduated"), "EDUC": N_("Studied"),
+                 "OCCU": N_("Worked as"), "MILI": N_("Military service"), "RESI": N_("Lived in"),
+                 "CENS": N_("In a census"), "EMIG": N_("Emigrated"), "IMMI": N_("Immigrated"),
+                 "NATU": N_("Naturalized"), "NATI": N_("Nationality"), "RELI": N_("Religion"), "ORDN": N_("Ordained"),
+                 "TITL": N_("Title"), "RETI": N_("Retired"), "WILL": N_("Made a will"), "DEAT": N_("Died"),
+                 "BURI": N_("Buried"), "CREM": N_("Cremated"), "PROB": N_("Probate"), "EVEN": N_("Other event")}
+COUPLE_EVENTS = {"ENGA": N_("Engaged"), "MARB": N_("Banns read"), "MARL": N_("Marriage license"),
+                 "MARC": N_("Marriage contract"), "MARS": N_("Marriage settlement"), "MARR": N_("Married"),
+                 "DIVF": N_("Divorce filed"), "DIV": N_("Divorced"), "ANUL": N_("Annulled"), "EVEN": N_("Other event")}
 ONE_EACH = {"BIRT", "DEAT", "BURI", "CREM"}  # a person has at most one of these
 # GEDCOM attributes: what they are is their value (the type column here, "Teacher" for OCCU), which GEDCOM 7 writes
 # as the payload ("1 OCCU Teacher"). The pages ask "What" for these, as for an EVEN.
 ATTRIBUTES = {"OCCU", "EDUC", "RESI", "NATI", "RELI", "TITL"}
 PLACE_MOST, KIND_MOST, NOTE_MOST = 200, 80, 20_000  # characters in an event's place, what it was and its note, typed
-NAME_TYPES = {"birth": "Birth name", "married": "Married name", "aka": "Also known as", "nickname": "Nickname"}
+NAME_TYPES = {"birth": N_("Birth name"), "married": N_("Married name"), "aka": N_("Also known as"),
+              "nickname": N_("Nickname")}
 # name particles that belong to the surname: "Anna Van Dyke"
 PARTICLES = {"van", "von", "de", "der", "den", "del", "della", "di", "da", "du", "la", "le", "st", "st.", "mac", "ter"}
 # what follows a surname and isn't one: "Tom Miller III". Spelled out ("Senior") it may be a surname.
@@ -98,7 +101,7 @@ def parse_date(text: str, day_first: bool = False) -> Date | None:
 
 def _in_order(a: Date, b: Date, m) -> tuple[Date, Date]:
     if b.sort < a.sort[:len(b.sort)]:
-        raise Problem(f"{m[1]} comes after {m[2]}: put the earlier one first.")
+        raise Problem("%(a)s comes after %(b)s: put the earlier one first.", a=m[1], b=m[2])
     return a, b
 
 
@@ -126,20 +129,21 @@ def exact_date(text: str, day_first: bool = False) -> Date:
             day, year = (nums if len(nums[1]) == 4 else nums[::-1])
             if len(year) == 4:
                 return _ymd(int(year), months[0], int(day))
-    raise Problem(f"Can't read the date {text!r}. Write it like 1984-06-12, June 1984, 1984 or about 1950.")
+    raise Problem("Can't read the date %(date)s. Write it like 1984-06-12, June 1984, 1984 or about 1950.",
+                  date=repr(text))
 
 
 def _ymd(y: int, m: int, d: int) -> Date:
     try:
         date(y, m, d)
     except ValueError:
-        raise Problem(f"There is no {y}-{m:02d}-{d:02d}.") from None
+        raise Problem("There is no %(day)s.", day=f"{y}-{m:02d}-{d:02d}") from None
     return Date(f"{d} {MONTHS[m - 1]} {y}", f"{y:04d}-{m:02d}-{d:02d}")
 
 
 def _ym(y: int, m: int) -> Date:
     if not 1 <= m <= 12:
-        raise Problem(f"There is no month {m}.")
+        raise Problem("There is no month %(month)s.", month=m)
     return Date(f"{MONTHS[m - 1]} {y}", f"{y:04d}-{m:02d}")
 
 
@@ -159,6 +163,28 @@ def show_date(gedcom: str | None) -> str:
             words.append(token)
     text = " ".join(words)
     return re.sub(r"(\d{1,2}) ([A-Z][a-z]+) (\d{4})", r"\2 \1, \3", text)
+
+
+def say_date(gedcom: str | None) -> str:
+    """show_date in the viewer's language, to read only: a date box holds show_date's words, which parse_date reads."""
+    if not gedcom or i18n.language() == i18n.ENGLISH:
+        return show_date(gedcom)
+    if m := re.fullmatch(r"(BET|FROM) (.+) (?:AND|TO) (.+)", gedcom):
+        said = (pgettext("a date", "between {first} and {last}") if m[1] == "BET" else
+                pgettext("a date", "from {first} to {last}"))
+        return said.format(first=say_date(m[2]), last=say_date(m[3]))
+    word, _, rest = gedcom.partition(" ")
+    if (said := {"ABT": pgettext("a date", "about {date}"), "EST": pgettext("a date", "estimated {date}"),
+                 "CAL": pgettext("a date", "calculated {date}"), "BEF": pgettext("a date", "before {date}"),
+                 "AFT": pgettext("a date", "after {date}"), "FROM": pgettext("a date", "from {date}"),
+                 "TO": pgettext("a date", "to {date}")}.get(word)) and rest:
+        return said.format(date=say_date(rest))
+    try:
+        sort = exact_date(gedcom).sort
+    except Problem:  # an import's own words
+        return show_date(gedcom)
+    return (i18n.date(sort) if len(sort) == 10 else i18n.month_year(sort) if len(sort) == 7 else
+            pgettext("a date", "{year}").format(year=gedcom))
 
 
 def span(gedcom: str | None, sort: str | None, about: int = ABOUT) -> tuple[str | None, str | None]:
@@ -189,8 +215,9 @@ def year_words(gedcom: str | None, sort: str | None) -> str:
     """The year of a stored date for a heading: "1910", or "after 1910" and "before 1900" where it is only a limit."""
     if not sort:
         return ""
-    word = {"BEF": "before ", "AFT": "after "}.get((gedcom or "").split(" ")[0], "")
-    return word + (str(int(sort[:4])) if sort[:4].isdecimal() else sort[:4])
+    year = str(int(sort[:4])) if sort[:4].isdecimal() else sort[:4]
+    return {"BEF": pgettext("a date", "before {date}"), "AFT": pgettext("a date", "after {date}")}.get(
+        (gedcom or "").split(" ")[0], "{date}").format(date=year)
 
 
 def birth_iso(sort: str | None) -> str | None:
@@ -211,13 +238,18 @@ def for_person(con: sqlite3.Connection, pid: int) -> list[sqlite3.Row]:
 
 def label(e: sqlite3.Row) -> str:
     """What the pages call an event (one of for_person's): "Married James Miller", "Worked as Teacher", "Lived in"."""
-    said = (COUPLE_EVENTS if e["person_id"] is None else PERSON_EVENTS).get(e["tag"], e["tag"])
+    said = gettext((COUPLE_EVENTS if e["person_id"] is None else PERSON_EVENTS).get(e["tag"], e["tag"]))
     if e["type"] and e["tag"] == "EVEN":
         said = e["type"]
     elif e["type"] and e["tag"] in ATTRIBUTES:
-        said = f"{said} {e['type']}"
-    with_whom = {"MARR": " ", "DIV": " from ", "ENGA": " to "}.get(e["tag"], " with ")
-    return f"{said}{with_whom}{e['partner']}" if e["partner"] else said
+        said = pgettext("a life event, as Worked as Teacher", "{event} {what}").format(event=said, what=e["type"])
+    if not e["partner"]:
+        return said
+    with_whom = {"MARR": pgettext("a life event, as Married James", "{event} {name}"),
+                 "DIV": pgettext("a life event, as Divorced from James", "{event} from {name}"),
+                 "ENGA": pgettext("a life event, as Engaged to James", "{event} to {name}")}
+    return with_whom.get(e["tag"], pgettext("a life event", "{event} with {name}")).format(
+        event=said, name=e["partner"])
 
 
 def save(con: sqlite3.Connection, event_id: int | None, *, tag: str, person_id: int | None = None,
@@ -243,8 +275,8 @@ def save(con: sqlite3.Connection, event_id: int | None, *, tag: str, person_id: 
     else:
         d = parse_date(date_text, day_first(con))
         if d and not 1000 <= int(d.sort[:4]) <= date.today().year:  # typed: an imported tree may go back further
-            raise Problem(f"{date_text.strip()}: a year from 1000 to this one, please." if int(d.sort[:4]) < 1000 else
-                          f"{date_text.strip()} hasn't come yet.")
+            raise Problem(N_("%(date)s: a year from 1000 to this one, please.") if int(d.sort[:4]) < 1000 else
+                          N_("%(date)s hasn't come yet."), date=date_text.strip())
         gedcom, sort = (d.gedcom, d.sort) if d else (None, None)
     one_line = lambda text: " ".join(text.split())  # noqa: E731
     lines = lambda text: text.replace("\r\n", "\n").strip()  # noqa: E731
@@ -278,7 +310,10 @@ def _typed(text: str | None, was: str | None, tidy, most: int, what: str) -> str
         return was
     text = tidy(text)
     if len(text) > most:
-        raise Problem(f"That {what} is too long: {most:,} characters at most.")
+        said = {"place": N_("That place is too long: %(most)s characters at most."),
+                "description": N_("That description is too long: %(most)s characters at most."),
+                "note": N_("That note is too long: %(most)s characters at most.")}[what]
+        raise Problem(said, most=i18n.number(most))
     return text or None
 
 

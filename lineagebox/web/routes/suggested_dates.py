@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 
 from lineagebox import catalog, changes, date_hints, dates, events, scan_dates, settings
+from lineagebox.i18n import N_, gettext
 from lineagebox.web.common import MEMBER, from_app
 from lineagebox.web.deps import con, page, paging, site, viewer, writer
 from lineagebox.web.site import Site
@@ -22,7 +23,7 @@ ACCESS = {  # a family member's: of the photos they see
     "/api/images/{image_id}/read-date": MEMBER,
     "/api/images/{image_id}/date-ok": MEMBER,
 }
-TABS = {"documents": "Documents", "photos": "Scanned photos", "young": "Looks too young"}
+TABS = {"documents": N_("Documents"), "photos": N_("Scanned photos"), "young": N_("Looks too young")}
 FOUND_FOR = 60  # seconds the list of scans is kept for the page (any change clears it)
 
 
@@ -60,8 +61,8 @@ def read_date(image_id: int, c=Depends(con), w=Depends(writer), s: Site = Depend
         said = scan_dates.read(w, s.live(c), image_id)
     except scan_dates.Problem as e:
         raise HTTPException(400, str(e)) from None
-    return {"message": f"It says {', '.join(d['written'] for d in said)}." if said else "No date is written on it.",
-            "reload": True}
+    return {"message": gettext("It says %(dates)s.") % {"dates": ", ".join(d["written"] for d in said)} if said else
+            gettext("No date is written on it."), "reload": True}
 
 
 @router.post("/api/images/{image_id}/date-ok", dependencies=[Depends(from_app)])

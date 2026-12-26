@@ -394,7 +394,7 @@ machines and networks are hidden.{% endtrans %}</p>
   person, the year, the season, the relationship) is asked when a tour is made.{% endtrans %}</p>
   <ul class="watched">
     {%- for t in tour_types %}
-    <li>{% trans name=t.name, title=t.spec.title, t_id=t.id %}<span><b>{{ name }}</b><span class="hint">names tours “{{ title }}”</span></span>
+    <li>{% trans name=t.name|label, title=t.spec.title|label, t_id=t.id %}<span><b>{{ name }}</b><span class="hint">names tours “{{ title }}”</span></span>
       <a href="/settings/tour-types/{{ t_id }}">Change</a>{% endtrans %}</li>
     {%- else %}
     <li><span class="hint">{% trans %}No kinds of tour.{% endtrans %}</span></li>

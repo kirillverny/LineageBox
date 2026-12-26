@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from lineagebox import events, family, gedcom, gedcom_checks, gedcom_import, people, uploads
+from lineagebox.i18n import gettext, ngettext
 from lineagebox.web.common import ADMIN, MEMBER, PRIVATE, attachment, from_app
 from lineagebox.web.deps import con, page, site, viewer
 from lineagebox.web.site import Site
@@ -72,7 +73,7 @@ def import_choices(import_id: int, body: dict, c=Depends(con)):
         gedcom_import.set_choices(c, import_id, _choices(body))
     except gedcom_import.Problem as e:
         raise HTTPException(400, str(e)) from None
-    return {"message": "Saved."}
+    return {"message": gettext("Saved.")}
 
 
 def _choices(body: dict) -> dict[str, str]:
@@ -92,7 +93,8 @@ def import_ai(import_id: int, c=Depends(con), s: Site = Depends(site)):
     if not now.describe_enabled:
         raise HTTPException(400, "The AI is turned off on the Settings page.")
     n = gedcom_import.ask_ai(c, now, import_id)
-    return {"message": f"The AI looked at {n} unsure match{'' if n == 1 else 'es'}."}
+    return {"message": ngettext("The AI looked at %(n)s unsure match.", "The AI looked at %(n)s unsure matches.",
+                                n) % {"n": n}}
 
 
 @router.post("/api/family/import/{import_id}/apply", dependencies=[Depends(from_app)])

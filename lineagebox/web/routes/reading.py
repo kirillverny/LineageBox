@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from lineagebox import catalog, db, events, family_reader, people
+from lineagebox.i18n import ngettext
 from lineagebox.web.common import ADMIN, from_app
 from lineagebox.web.deps import con, page, site, viewer
 from lineagebox.web.site import Site
@@ -217,7 +218,9 @@ def reading_apply(reading_id: int, body: ApplyBody, run: str = "", who: str = ""
     with _MAKING:
         report = family_reader.apply_kept(c, reading_id, set(body.do), run, who)
     done, skipped = len(report["done"]), len(report["skipped"])
-    return {"message": f"{done} change{'' if done == 1 else 's'} made" + (f", {skipped} not" if skipped else "") + "."}
+    said = (ngettext("%(n)s change made, %(skipped)s not.", "%(n)s changes made, %(skipped)s not.", done)
+            if skipped else ngettext("%(n)s change made.", "%(n)s changes made.", done))
+    return {"message": said % {"n": done, "skipped": skipped}}
 
 
 @router.post("/api/family/read/{reading_id}/again", dependencies=[Depends(from_app)])

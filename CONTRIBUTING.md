@@ -51,8 +51,8 @@ Write the steps as the NAS's menus name them, for people who have never used SSH
 
 ## Translations
 
-LineageBox ships in English only, and is ready for translations: [docs/translating.md](docs/translating.md) says
-how to make one (extract the text with pybabel, translate the `.po` files, compile them) and try it. Send the `.po` and
+LineageBox comes in English, Japanese, Korean and Russian, and is ready for more: [docs/translating.md](docs/translating.md)
+says how to make one (extract the text with pybabel, translate the `.po` files, compile them) and try it. Send the `.po` and
 `.mo` files of your language as a pull request, like code.
 
 ## License

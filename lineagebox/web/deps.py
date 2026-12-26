@@ -207,6 +207,7 @@ def paging(request: Request, key: str, pg: int, per: str | None, default: str) -
 def answer(request: Request, status: int, message: str) -> Response:
     """An error: as JSON for the site's own scripts (app.js shows the message), and for someone who opened a page (a
     link to a photo that is gone, or outside their part of the family) a page that says it, with the way back."""
+    message = i18n.gettext(message) if message else ""  # one a Problem filled in is in their language already
     if request.url.path.startswith("/api/") or request.headers.get("x-requested-with") or request.method != "GET":
         return JSONResponse({"detail": message}, status_code=status)
     try:

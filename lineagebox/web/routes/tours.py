@@ -12,8 +12,9 @@ from pydantic import BaseModel
 
 from lineagebox import (access, accounts, albums, catalog, dates, music, search, sharing, slideshow, tour_suggestions,
                         tours)
+from lineagebox.i18n import gettext
 from lineagebox.web.common import (ADMIN, MEMBER, PRIVATE, attachment, cover_faces, from_app, own_tour, people_or_404,
-                                   share_panel)
+                                   said_photos, share_panel)
 from lineagebox.web.deps import con, page, site, viewer, writer
 from lineagebox.web import pieces  # a tour's photos a piece at a time
 from lineagebox.web.site import Site
@@ -229,7 +230,7 @@ def ask_for_video(w, v: access.Viewer, kind: str, item_id: int, name: str, slide
         with_music = before is None or before[0] is not None
     keys = [t["key"] for t in music.shuffled(music.heard(w, v.account_id))] if with_music else []
     slideshow.ask(w, v.account_id, kind, item_id, name, slides, seconds, music=keys or None)
-    return {"reload": True, "message": "The video is being made: this page says when it is ready."}
+    return {"reload": True, "message": gettext("The video is being made: this page says when it is ready.")}
 
 
 def video_file(s: Site, w, v: access.Viewer, kind: str, item_id: int, name: str) -> FileResponse:
@@ -309,9 +310,9 @@ def preview_tour(body: dict, tour: int | None = None, v=Depends(viewer), c=Depen
     try:
         spec, _ = tour_from(c, v, body, tour)
     except tours.Problem as e:
-        return {"count": None, "message": str(e)}
+        return {"count": None, "message": gettext(str(e))}
     n = len(tours.photos(c, spec, s.live(c).blurry_below))
-    return {"count": n, "name": tours.title(c, spec), "message": f"{n:,} photo{'' if n == 1 else 's'}"}
+    return {"count": n, "name": tours.title(c, spec), "message": said_photos(n)}
 
 
 @router.post("/api/tours", dependencies=[Depends(from_app)])

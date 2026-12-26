@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 
 from lineagebox import accounts, changes, removal
+from lineagebox.i18n import ngettext, number
 from lineagebox.web.common import ADMIN, MEMBER, ImageIds, from_app, images_or_404, photos_text
 from lineagebox.web.deps import con, page, paging, viewer, writer
 from lineagebox.web.routes.face_checks import in_catalog
@@ -35,8 +36,9 @@ def suggest_removal(body: ImageIds, v=Depends(viewer), c=Depends(con), w=Depends
               (v.account_id, json.dumps(ids)))
     with changes.tracking(w, v, "photos", f"Suggested removing {photos_text(len(ids))}", lambda _: [picked]) as kept:
         removal.suggest(w, v.account_id, ids, body.reason)
-    return {"undo": kept.id, "message": f"Suggested for removal: {photos_text(len(ids))}. An admin will look at "
-                                        f"{'it' if len(ids) == 1 else 'them'}."}
+    said = ngettext("Suggested for removal: %(n)s photo. An admin will look at it.",
+                    "Suggested for removal: %(n)s photos. An admin will look at them.", len(ids))
+    return {"undo": kept.id, "message": said % {"n": number(len(ids))}}
 
 
 @router.get("/cleanup/suggested", response_class=HTMLResponse)

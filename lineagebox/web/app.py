@@ -146,9 +146,12 @@ def create_app(cfg: Config, google_http: httpx.Client | None = None) -> FastAPI:
                 return JSONResponse({"detail": "That request is too large."}, status_code=413)
         if request.method not in ("GET", "HEAD") and not body_fits(request, BODIES):
             return JSONResponse({"detail": "That request is too large."}, status_code=413)
-        # every page and answer in the visitor's language (i18n.py): with English only, always English
+        # every page and answer in the visitor's language (i18n.py): what their account keeps comes before what this
+        # browser does, which someone else may have picked; an app's token has no say in it
+        account = request.state.account if request.state.token is None else None
         request.state.language = i18n.choose(request.headers.get("accept-language", ""),
-                                             request.cookies.get(i18n.COOKIE), now.language)
+                                             account and account["language"] or request.cookies.get(i18n.COOKIE),
+                                             now.language)
         with i18n.speaking(request.state.language):
             response = await call_next(request)
         took = time.perf_counter() - started
@@ -210,6 +213,7 @@ def create_app(cfg: Config, google_http: httpx.Client | None = None) -> FastAPI:
         Anything else is a real error."""
         if (message := catalog_trouble(exc)) is None:
             raise exc
+        message = i18n.gettext(message)
         if request.url.path.startswith("/api/"):
             return JSONResponse({"detail": message}, status_code=503)
         return PlainTextResponse(message, status_code=503, headers={"Retry-After": "10"})

@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from lineagebox import accounts, activity, address, demo, passkeys
+from lineagebox.i18n import N_, gettext
 from lineagebox.web.common import (MEMBER, NEXT_MOST, PUBLIC, SEE_AS, SIGNING_IN, DemoBody, LocalBody, RelayBody,
                                    client_ip, cookie_name, delete_cookie, from_app, local_path, redirect_uri,
                                    set_cookie, tries_from)
@@ -121,7 +122,7 @@ def google_back(request: Request, code: str = "", state: str = "", error: str = 
         except accounts.Problem as e:
             if isinstance(e, accounts.Refused):  # on the Status page, for an admin setting it up
                 activity.log(c, f"Google refused a sign-in: {e.why or 'no reason given'}")
-            return show_signin(s, request, keep["next"], str(e))
+            return show_signin(s, request, keep["next"], gettext(str(e)))
         row = accounts.by_email(c, email)
         if row is None or row["disabled_at"]:
             activity.log(c, f"Sign-in turned away: {email} has no account")
@@ -138,8 +139,8 @@ def google_relayed_page(request: Request):
     return page(request, "google_relay.html")
 
 
-GOOGLE_SAID = {"access_denied": "The sign-in was stopped at Google.",
-               "google_refused": "Google didn't accept the sign-in. Try again from the start."}
+GOOGLE_SAID = {"access_denied": N_("The sign-in was stopped at Google."),
+               "google_refused": N_("Google didn't accept the sign-in. Try again from the start.")}
 
 
 @router.post("/auth/google/relay", dependencies=[Depends(from_app)])
@@ -163,8 +164,8 @@ def google_relayed(request: Request, body: RelayBody, s: Site = Depends(site)):
         row = accounts.by_email(c, email)
         if row is None or row["disabled_at"]:
             activity.log(c, f"Sign-in turned away: {email} has no account")
-            raise HTTPException(403, f"{email} hasn't been invited to these photos. Ask whoever looks after them to "
-                                     "add it.")
+            raise HTTPException(403, gettext("%(email)s hasn't been invited to these photos. Ask whoever looks after "
+                                             "them to add it.") % {"email": email})
         activity.log(c, f"{row['email']} signed in")
         return start_session(s, request, c, row["id"], JSONResponse({"go": keep["next"]}))
 

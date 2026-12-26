@@ -24,6 +24,7 @@ import zipfile
 from pathlib import Path
 
 from lineagebox import errors, tools
+from lineagebox.i18n import N_
 from lineagebox.scan import is_ignored
 
 MARGIN = 2 * 2**30  # free space the photo storage keeps after an upload
@@ -31,7 +32,7 @@ CHUNK = 1 << 20
 ROOM_EVERY = 64 * CHUNK  # how often the free space is looked at again while a file is written
 NAME_BYTES = 200  # the longest name kept, in bytes as file systems count them (most allow 255)
 LEFT_OVER = 24 * 3600  # seconds since a .part file was last written to: no upload pauses this long
-FULL = "The photo storage is nearly full: nothing more can be uploaded for now."
+FULL = N_("The photo storage is nearly full: nothing more can be uploaded for now.")
 _BAD = re.compile(r'[\x00-\x1f<>:"/\\|?*]')
 _RESERVED = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
 ASF = b"\x30\x26\xb2\x75\x8e\x66\xcf\x11\xa6\xd9\x00\xaa\x00\x62\xce\x6c"  # Windows Media (.wmv, .wma)
@@ -131,10 +132,11 @@ def destination(share_root: Path, upload_folder: str, folder: str, path: str, ex
     if not parts:
         raise Problem("The file has no name.")
     if Path(parts[-1]).suffix.lower() not in extensions:
-        raise Problem(f"{parts[-1]}: only photos, videos, recordings and documents can be uploaded.")
+        raise Problem("%(file)s: only photos, videos, recordings and documents can be uploaded.", file=parts[-1])
     for part in parts[:-1]:
         if is_ignored(part, skipped) or part.lower().endswith("-removed"):
-            raise Problem(f"Photos in a folder called {part} are never shown here: use another name for it.")
+            raise Problem("Photos in a folder called %(name)s are never shown here: use another name for it.",
+                          name=part)
     root = (share_root / upload_folder).resolve()
     for _ in range(3):  # in Windows, a path comes out written another way when an upload makes its folder just then
         target = root.joinpath(*parts).resolve()
@@ -234,12 +236,14 @@ async def receive(chunks, target: Path, most: int, expected: int = 0) -> Path:
                     continue
                 size += len(chunk)
                 if size > most:
-                    raise TooBig(f"{target.name} is over {size_text(most)}, the most one upload may be.")
+                    raise TooBig("%(file)s is over %(size)s, the most one upload may be.", file=target.name,
+                                 size=size_text(most))
                 if not checked:
                     head += chunk[:HEAD - len(head)]
                     if len(head) >= HEAD:
                         if not looks_like(target.name, head):
-                            raise Problem(f"{target.name} isn't a {target.suffix.lstrip('.').upper()} file.")
+                            raise Problem("%(file)s isn't a %(kind)s file.", file=target.name,
+                          kind=target.suffix.lstrip(".").upper())
                         checked = True
                 await asyncio.to_thread(f.write, chunk)
                 if size - looked >= ROOM_EVERY:
@@ -247,9 +251,10 @@ async def receive(chunks, target: Path, most: int, expected: int = 0) -> Path:
                     looked = size
             await asyncio.to_thread(_on_disk, f)
         if size == 0:
-            raise Problem(f"{target.name} is empty.")
+            raise Problem("%(file)s is empty.", file=target.name)
         if not checked and not looks_like(target.name, head):
-            raise Problem(f"{target.name} isn't a {target.suffix.lstrip('.').upper()} file.")
+            raise Problem("%(file)s isn't a %(kind)s file.", file=target.name,
+                          kind=target.suffix.lstrip(".").upper())
         return await asyncio.to_thread(_keep, part, target, made)
     except BaseException:
         part.unlink(missing_ok=True)

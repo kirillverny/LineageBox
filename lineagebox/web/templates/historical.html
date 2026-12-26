@@ -36,7 +36,7 @@ are copied out so that they can be read here and found by searching.{% endtrans 
       <span class="meta">{{ intro.kind }}{% if intro.written %} · {{ intro.written }}{% endif %}{% if intro.anniversary %} · <b>{% trans %}written on this day{% endtrans %}</b>{% endif %}</span>
       {%- if intro.about %}
       <span class="introduction-about">
-        {%- for a in intro.about %}{% if not loop.first %}, {% endif %}{% if a.kin and a.kin != "you" %}{% trans kin=a.kin, name=a.name %}your {{ kin }} {{ name }}{% endtrans %}{% elif a.kin == "you" %}{% trans %}you{% endtrans %}{% else %}{{ a.name }}{% endif %}{% if a.years %} <span class="meta">({{ a.years }})</span>{% endif %}{% endfor %}</span>
+        {%- for a in intro.about %}{% if not loop.first %}, {% endif %}{% if a.kin and a.kin != "you" %}{% trans kin=a.kin|kinship, name=a.name %}your {{ kin }} {{ name }}{% endtrans %}{% elif a.kin == "you" %}{% trans %}you{% endtrans %}{% else %}{{ a.name }}{% endif %}{% if a.years %} <span class="meta">({{ a.years }})</span>{% endif %}{% endfor %}</span>
       {%- endif %}
       <span class="introduction-words">{{ intro.summary or intro.opening }}</span>
     </span>
@@ -96,7 +96,7 @@ are copied out so that they can be read here and found by searching.{% endtrans 
         <span class="near-who">
           <span class="near-name">{{ p.name }}</span>
           {%- if p.kin or p.years %}
-          <span class="meta">{% if p.kin == "you" %}{% trans %}you{% endtrans %}{% elif p.kin %}{% trans kin=p.kin %}your {{ kin }}{% endtrans %}{% endif %}{% if p.kin and p.years %} · {% endif %}{{ p.years }}</span>
+          <span class="meta">{% if p.kin == "you" %}{% trans %}you{% endtrans %}{% elif p.kin %}{% trans kin=p.kin|kinship %}your {{ kin }}{% endtrans %}{% endif %}{% if p.kin and p.years %} · {% endif %}{{ p.years }}</span>
           {%- endif %}
           <span class="meta">{% trans count=p.count, n=p.count|number %}{{ n }} document{% pluralize %}{{ n }} documents{% endtrans %}</span>
         </span>
@@ -155,7 +155,7 @@ are copied out so that they can be read here and found by searching.{% endtrans 
   <div class="search-group" role="group" aria-label="{{ _('Decades') }}">
     <span class="facet-label">{% trans %}Written{% endtrans %}</span>
     {%- for d, n in facets.decades %}
-    <a class="search-chip" href="{{ href(decade=d) }}"{% if decade == d %} aria-current="true"{% endif %}>{% if d == undated %}{% trans %}No date{% endtrans %}{% else %}{{ d }}s{% endif %} <small>{{ n|number }}</small></a>
+    <a class="search-chip" href="{{ href(decade=d) }}"{% if decade == d %} aria-current="true"{% endif %}>{% if d == undated %}{% trans %}No date{% endtrans %}{% else %}{% trans d=d %}{{ d }}s{% endtrans %}{% endif %} <small>{{ n|number }}</small></a>
     {%- endfor %}
   </div>
   {%- endif %}
@@ -166,7 +166,7 @@ are copied out so that they can be read here and found by searching.{% endtrans 
   {%- if nobody %}<a class="search-chip on" href="{{ href(nobody=None) }}">{% trans %}Not linked to anyone{% endtrans %} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
   {%- if folder_name %}<a class="search-chip on" href="{{ href(folder='') }}">{{ folder_name }} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
   {%- if kind %}<a class="search-chip on" href="{{ href(kind='') }}">{{ kind }} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
-  {%- if decade %}<a class="search-chip on" href="{{ href(decade='') }}">{% if decade == undated %}{% trans %}No date{% endtrans %}{% else %}{{ decade }}s{% endif %} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
+  {%- if decade %}<a class="search-chip on" href="{{ href(decade='') }}">{% if decade == undated %}{% trans %}No date{% endtrans %}{% else %}{% trans d=decade %}{{ d }}s{% endtrans %}{% endif %} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
   <a class="search-chip quiet" href="/historical{% if by_person %}?all=1{% endif %}">{% trans %}Show all{% endtrans %}</a>
 </div>
 {% endif %}

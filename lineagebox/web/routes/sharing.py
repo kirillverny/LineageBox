@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from lineagebox import access, albums, catalog, changes, sharing, tours
+from lineagebox.i18n import N_, gettext
 from lineagebox.web.common import MEMBER, ShareBody, from_app, shared_with_me, upload_labels
 from lineagebox.web.deps import con, page, site, viewer, writer
 from lineagebox.web.routes.albums import passed_on
@@ -32,16 +33,17 @@ def folders_page(request: Request, v=Depends(viewer), c=Depends(con), w=Depends(
         if v.limited and not (x["kind"] == "folder" and x["item_id"] in v.folders or x["kind"] in ("tour", "album")
                               or x["kind"] == "image" and v.sees_image(x["item_id"])):
             continue  # no longer theirs to see (an upload an admin moved away and hid)
-        x["with"] = sharing.EVERYONE if x["with_id"] is None else sharing.who(v, x["with_person"], x["with_name"],
-                                                                                x["with_email"])
+        x["with"] = gettext(sharing.EVERYONE) if x["with_id"] is None else sharing.who(
+            v, x["with_person"], x["with_name"], x["with_email"])
         x["by"] = None if x["by_id"] == v.account_id else sharing.who(v, x["by_person"], x["by_name"], x["by_email"])
         shares.append(x)
     labels = upload_labels(w, v)
     for x in shares:
         if x["kind"] == "folder":
-            x["folder_name"] = labels.get(x["folder_path"]) or x["folder_name"] or "All folders"
+            x["folder_name"] = labels.get(x["folder_path"]) or x["folder_name"] or gettext("All folders")
     # a partner sees what they add without any of this: the page says so instead of listing it as theirs to stop
-    partners = [r["name"] or "Your partner" for r in access.partner_accounts(w, v.account_id)] if v.account_id else []
+    partners = [r["name"] or gettext("Your partner")
+                for r in access.partner_accounts(w, v.account_id)] if v.account_id else []
     return page(request, "folders.html", nav="folders", uploads=uploads,
                 subfolders=[f for f in uploads.children if f.total] if uploads else [],
                 shared=shared_with_me(w, c, v), shares=shares, partners=partners)
@@ -54,19 +56,19 @@ def _shareable(c, v: access.Viewer, kind: str, item_id: int) -> str:
     if kind == "folder":
         row = c.execute("SELECT path, name FROM folder WHERE id = ?", (item_id,)).fetchone()
         if row is None or v.limited and not access.within(row["path"], uploads):
-            raise HTTPException(404, "No such folder among your uploads" if v.limited else "No such folder")
+            raise HTTPException(404, N_("No such folder among your uploads") if v.limited else N_("No such folder"))
         if row["path"] == "":
             raise HTTPException(400, "The whole library can't be shared at once: share the folders in it.")
         return "your uploads folder" if row["path"] == uploads else f"the folder “{row['name']}”"
     if kind == "album":  # their own album (albums.py), with the photos it may pass on
         a = albums.get(c, item_id)
         if a is None or not albums.theirs(v, a):
-            raise HTTPException(404, "No such album of yours" if v.limited else "No such album")
+            raise HTTPException(404, N_("No such album of yours") if v.limited else N_("No such album"))
         return f"the album “{a['name']}”"
     if kind == "tour":
         t = tours.tour(c, item_id)
         if t is None or v.limited and t["account_id"] != v.account_id:
-            raise HTTPException(404, "No such tour of yours" if v.limited else "No such tour")
+            raise HTTPException(404, N_("No such tour of yours") if v.limited else N_("No such tour"))
         return f"the tour “{t['name']}”"
     if catalog.image(c, item_id) is None or v.limited and not access.theirs_to_share(c, {
             "folder_id": None, "tour_id": None, "image_id": item_id, "account_id": v.account_id,

@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from itertools import combinations
 
 from lineagebox import errors, events
+from lineagebox.i18n import N_, joined
 
 SEXES = ("male", "female")
 
@@ -805,7 +806,7 @@ def link(con: sqlite3.Connection, pid: int, word: str, other: int, with_parent: 
             raise Problem("That relationship is too long; a word or two, like coworker.")
         _not_worked_out(word)
         if not as_typed and (near := near_word(word)):
-            raise Problem(f"Did you mean {near}? {word.capitalize()} isn't a family word.")
+            raise Problem("Did you mean %(near)s? %(word)s isn't a family word.", near=near, word=word.capitalize())
         con.execute("INSERT OR IGNORE INTO relation(person_id, of_id, kind) VALUES (?, ?, ?)", (other, pid, word))
     else:
         raise Problem("Say what they are to each other.")
@@ -863,22 +864,28 @@ def _not_worked_out(word: str) -> None:
     if w.startswith(("grand", "great")):
         far = w.startswith("great")
         if w.endswith(("niece", "nephew")):
-            whose = "child of the niece or nephew"
+            said = N_("%(word)s is worked out: add them as the child of the niece or nephew instead.")
         elif w.endswith(("aunt", "uncle")):
-            whose = "brother or sister of the grandparent"
+            said = N_("%(word)s is worked out: add them as the brother or sister of the grandparent instead.")
         elif w.endswith(("child", "children", "kid", "kids", "son", "daughter")):
-            whose = f"child of the {'grandchild' if far else 'son or daughter'}"
+            said = (N_("%(word)s is worked out: add them as the child of the grandchild instead.") if far else
+                    N_("%(word)s is worked out: add them as the child of the son or daughter instead."))
         else:
-            whose = f"parent of the {'grandparent' if far else 'mother or father'}"
-        raise Problem(f"{word.capitalize()} is worked out: add them as the {whose} instead.")
+            said = (N_("%(word)s is worked out: add them as the parent of the grandparent instead.") if far else
+                    N_("%(word)s is worked out: add them as the parent of the mother or father instead."))
+        raise Problem(said, word=word.capitalize())
     if w.startswith("step"):
-        raise Problem(f"{word.capitalize()} is worked out from a current partner's children: add the partner and "
-                      f"the children's parents instead.")
+        raise Problem("%(word)s is worked out from a current partner's children: add the partner and "
+                      "the children's parents instead.", word=word.capitalize())
     if re.fullmatch("(foster|adopted|adoptive)(brother|sister|sibling)", w):
-        raise Problem(f"{word.capitalize()} is worked out from the parents: enter the ones who "
-                      f"{'fostered' if w.startswith('foster') else 'adopted'} the child instead.")
+        if w.startswith("foster"):
+            raise Problem("%(word)s is worked out from the parents: enter the ones who fostered the child instead.",
+                          word=word.capitalize())
+        raise Problem("%(word)s is worked out from the parents: enter the ones who adopted the child instead.",
+                      word=word.capitalize())
     if w.endswith("inlaw") or w in ("aunt", "uncle", "niece", "nephew", "cousin") or w.startswith("half"):
-        raise Problem(f"{word.capitalize()} is worked out from parents, siblings and partners: enter those instead.")
+        raise Problem("%(word)s is worked out from parents, siblings and partners: enter those instead.",
+                      word=word.capitalize())
 
 
 def _name(con, pid: int) -> str:
@@ -906,12 +913,14 @@ def add_parent(con, child: int, parent: int, shown: set[int] | None = None, pedi
 def _no_loop(con, child: int, parent: int) -> None:
     """Refused when parent as child's parent would make someone their own ancestor (add_parent)."""
     if _is_ancestor(con, child, parent):
-        raise Problem(f"{_name(con, child)} is already {_name(con, parent)}'s ancestor.")
+        raise Problem("%(name)s is already %(of)s's ancestor.", name=_name(con, child), of=_name(con, parent))
     siblings = _siblings_of(con, child)
     if parent in siblings:
-        raise Problem(f"{_name(con, parent)} is entered as {_name(con, child)}'s brother or sister: remove that first.")
+        raise Problem("%(name)s is entered as %(of)s's brother or sister: remove that first.",
+                      name=_name(con, parent), of=_name(con, child))
     if any(_is_ancestor(con, s, parent) for s in siblings):
-        raise Problem(f"A brother or sister of {_name(con, child)} is already {_name(con, parent)}'s ancestor.")
+        raise Problem("A brother or sister of %(name)s is already %(of)s's ancestor.",
+                      name=_name(con, child), of=_name(con, parent))
 
 
 def _room_for(con, child: int, parent: int, kind: str, shown, name) -> None:
@@ -921,11 +930,14 @@ def _room_for(con, child: int, parent: int, kind: str, shown, name) -> None:
     others = {r[0] for r in con.execute("""SELECT parent_id FROM parent WHERE child_id = ? AND parent_id != ?
                                             AND pedi = ?""", (child, parent, kind))}
     if len(others) >= 2:
-        which = "parents" if kind == "birth" else "adoptive parents"
         if shown is not None and not others <= shown:
-            raise Problem(f"{name(child)}'s two {which} are already entered. An admin can change that.")
-        raise Problem(f"{name(child)} already has two {which}. Remove one first"
-                      + (", or add this one as an adoptive or foster parent." if kind == "birth" else "."))
+            raise Problem(N_("%(name)s's two parents are already entered. An admin can change that.")
+                          if kind == "birth" else
+                          N_("%(name)s's two adoptive parents are already entered. An admin can change that."),
+                          name=name(child))
+        raise Problem(N_("%(name)s already has two parents. Remove one first, or add this one as an adoptive or foster "
+                         "parent.") if kind == "birth" else
+                      N_("%(name)s already has two adoptive parents. Remove one first."), name=name(child))
 
 
 def set_pedi(con: sqlite3.Connection, child: int, parent: int, pedi: str, shown: set[int] | None = None) -> None:
@@ -1009,14 +1021,14 @@ def add_sibling(con, a: int, b: int) -> bool:
         raise Problem("Someone cannot be their own relative.")
     for x, y in ((a, b), (b, a)):
         if _is_ancestor(con, x, y):
-            raise Problem(f"{_name(con, x)} is already {_name(con, y)}'s ancestor.")
+            raise Problem("%(name)s is already %(of)s's ancestor.", name=_name(con, x), of=_name(con, y))
     group = {a, b} | _siblings_of(con, a) | _siblings_of(con, b)
     shared = {r[0] for r in con.execute("""SELECT parent_id FROM parent
                                            WHERE child_id IN (SELECT value FROM json_each(?))""",
                                         (json.dumps(sorted(group)),))}
     if any(_is_ancestor(con, x, q) for x in group for q in shared):
-        raise Problem(f"{_name(con, a)} and {_name(con, b)} can't be brothers or sisters: one of their brothers or "
-                      f"sisters would be an ancestor of a parent they share.")
+        raise Problem("%(a)s and %(b)s can't be brothers or sisters: one of their brothers or sisters would be an "
+                      "ancestor of a parent they share.", a=_name(con, a), b=_name(con, b))
     return bool(con.execute("INSERT OR IGNORE INTO sibling(a, b) VALUES (?, ?)", (min(a, b), max(a, b))).rowcount)
 
 
@@ -1052,10 +1064,10 @@ def _no_other_current_partner(con, pid: int, new: int, shown: set[int] | None = 
     if row:
         name = con.execute("SELECT name FROM person WHERE id = ?", (pid,)).fetchone()[0]
         if shown is not None and row[0] not in shown:
-            raise Problem(f"{name} already has a current partner. Add this one as an ex, or ask an admin to mark "
-                          f"that one as former.")
-        raise Problem(f"{name}'s current partner is {row[1]}. Mark that one as former first (on {name}'s page), "
-                      f"or add this one as an ex.")
+            raise Problem("%(name)s already has a current partner. Add this one as an ex, or ask an admin to mark "
+                          "that one as former.", name=name)
+        raise Problem("%(name)s's current partner is %(partner)s. Mark that one as former first (on %(name)s's page), "
+                      "or add this one as an ex.", name=name, partner=row[1])
 
 
 def unlink(con: sqlite3.Connection, kind: str, a: int, b: int, what: str = "") -> None:
@@ -1105,8 +1117,9 @@ def merge(con: sqlite3.Connection, old: int, new: int) -> None:
                                                                   AND p.parent_id IN (s.a, s.b)
                                 WHERE :n IN (s.a, s.b)""", {"n": new}).fetchone():
         names = [r[0] for r in con.execute("SELECT name FROM person WHERE id IN (?, ?) ORDER BY id", (old, new))]
-        raise Problem(f"{' and '.join(names)} can't be one person: one is the other's ancestor, or their brother or "
-                      f"sister, in the family tree, or a brother or sister of one is an ancestor of the other's parents.")
+        raise Problem("%(names)s can't be one person: one is the other's ancestor, or their brother or sister, in the "
+                      "family tree, or a brother or sister of one is an ancestor of the other's parents.",
+                      names=joined(names))
 
 
 def suggested_sex(con: sqlite3.Connection, pid: int) -> str | None:

@@ -19,6 +19,7 @@ from datetime import datetime
 from lineagebox import catalog, dates, errors, events, people, search, wording
 from lineagebox.catalog import tag_name
 from lineagebox.folders import FolderIndex
+from lineagebox.i18n import number
 
 
 class Problem(errors.Problem):
@@ -163,8 +164,8 @@ class NeedsMerge(Problem):
     """The new name is another tag's already: renaming would merge the two, which is asked first."""
     status = 409
 
-    def __init__(self, message: str, into: str):
-        super().__init__(message)
+    def __init__(self, message: str, into: str, **values):
+        super().__init__(message, **values)
         self.into = into
 
 
@@ -211,8 +212,9 @@ def rename(con: sqlite3.Connection, name: str, to: str, merge: bool = False) -> 
         target = a
     else:
         if not merge:
-            raise NeedsMerge(f"“{new}” is a tag already, on {tag_photos(con, new):,} photos. Put the "
-                             f"{tag_photos(con, old):,} photos tagged “{old}” under it too, as one tag?", new)
+            raise NeedsMerge("“%(new)s” is a tag already, on %(there)s photos. Put the %(n)s photos tagged "
+                             "“%(old)s” under it too, as one tag?", new, new=new, there=number(tag_photos(con, new)),
+                             n=number(tag_photos(con, old)), old=old)
         target = into[0]
         args = {"a": a, "b": target}
         ids += [r[0] for r in con.execute("SELECT image_id FROM image_tag WHERE tag_id = :b", args)]

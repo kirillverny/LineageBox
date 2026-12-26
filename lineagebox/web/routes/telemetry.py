@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse
 
 from lineagebox import telemetry
 from lineagebox.config import Config
+from lineagebox.i18n import gettext
 from lineagebox.web.common import ADMIN, from_app
 from lineagebox.web.deps import con, page, site, writer
 from lineagebox.web.site import Site
@@ -37,11 +38,11 @@ def save_usage(body: dict, w=Depends(writer), s: Site = Depends(site)):
     telemetry.choose(w, s.cfg, body.get("send", []))
     s.shared["at"] = -1e9
     s.usage_asked["at"] = -1e9
-    return {"message": "Saved."}
+    return {"message": gettext("Saved.")}
 
 
 @router.post("/api/usage-reports/forget", dependencies=[Depends(from_app)])
 def forget_usage(w=Depends(writer), s: Site = Depends(site)):
     if not telemetry.forget(w, s.live(w)):
-        return {"message": "No report was sent yet: there is nothing to delete."}
-    return {"message": "Deleted: the service keeps no report from this LineageBox any more."}
+        return {"message": gettext("No report was sent yet: there is nothing to delete.")}
+    return {"message": gettext("Deleted: the service keeps no report from this LineageBox any more.")}
