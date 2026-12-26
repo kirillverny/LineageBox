@@ -5,7 +5,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from lineagebox import catalog, changes, documents, events, family, historical, kin_words, people
+from lineagebox import catalog, changes, documents, events, family, historical, kin_words, people, wording
 from lineagebox.i18n import gettext, ngettext
 from lineagebox.web.common import (MEMBER, CitationBody, DetailsBody, DocumentBody, EventBody, GroupBody, LinkBody,
                                    NamePartsBody, OtherNameBody, PortraitBody, SexBody, SourceBody, SourceEditBody,
@@ -316,6 +316,8 @@ def save_story(person_id: int, body: StoryBody, v=Depends(viewer), c=Depends(con
     with changes.tracking(w, v, "person", f"Wrote {p['name']}'s {what}", family_spec(v, person_id)) as kept:
         w.execute(f"UPDATE person SET {', '.join(f'{k} = ?' for k in fields)} WHERE id = ?",
                   (*fields.values(), person_id))
+        if "biography" in fields and not fields["biography"]:
+            wording.drop(w, "person", person_id, "biography")
     return {"message": gettext("Saved."), "undo": kept.id}
 
 

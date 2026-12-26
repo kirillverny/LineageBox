@@ -468,7 +468,8 @@
         <dd>{% if place.label %}{{ place.label[:1]|upper }}{{ place.label[1:] }}{% endif %}
           <span class="hint">{% trans how={"photo": _("placed by hand"), "gps": _("from the camera's GPS"), "folder": _("where its folder was placed by hand"), "name": _("from its folder's name")}[place.how], lat=place.lat, lon=place.lon, f="%.5f"|format(place.lat), f2="%.5f"|format(place.lon), img_id=img.id, value=_("Move it") if place.how == "photo" else _("Put it somewhere else") %}{{ how }}
           · <a href="https://www.openstreetmap.org/?mlat={{ lat }}&amp;mlon={{ lon }}#map=15/{{ lat }}/{{ lon }}" target="_blank" rel="noopener">{{ f }}, {{ f2 }}</a>
-          · <a href="/map?place=image:{{ img_id }}">{{ value }} on the map</a>{% endtrans %}</span></dd>
+          · <a href="/map?place=image:{{ img_id }}">{{ value }} on the map</a>{% endtrans %}</span>
+          {%- if place_words %}{{ m.in_other_languages("/api/images/%d/place/wording"|format(img.id), place_words, [("name", none, 120)]) }}{% endif %}</dd>
         {%- else %}
         <dd>{% trans img_id=img.id %}<a href="/map?place=image:{{ img_id }}">Put it on the map</a> <span class="hint">where it was taken</span>{% endtrans %}</dd>
         {%- endif %}

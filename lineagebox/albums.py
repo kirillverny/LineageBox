@@ -22,7 +22,7 @@ import json
 import re
 import sqlite3
 
-from lineagebox import clock, errors, places
+from lineagebox import clock, errors, places, wording
 from lineagebox.catalog import VISIBLE
 from lineagebox.i18n import gettext, number
 
@@ -223,11 +223,14 @@ def set_cover(con: sqlite3.Connection, album_id: int, image_id: int) -> None:
 
 
 def set_caption(con: sqlite3.Connection, album_id: int, image_id: int, text: str) -> str:
-    """The album's words for one of its photos ("" takes them off: the photo's own caption shows again)."""
+    """The album's words for one of its photos ("" takes them off, in every language: the photo's own caption shows
+    again)."""
     text = " ".join(str(text or "").split())[:CAPTION]
     if not con.execute("UPDATE main.album_photo SET caption = ? WHERE album_id = ? AND image_id = ?",
                        (text, album_id, image_id)).rowcount:
         raise Problem("That photo isn't in the album.")
+    if not text:
+        wording.drop(con, "album caption", (album_id, image_id), "caption")
     _touched(con, album_id)
     return text
 

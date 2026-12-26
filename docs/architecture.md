@@ -165,7 +165,7 @@ The main tables:
 | `describe_request` | Photos someone asked to have described again, with the model asked for (NULL: the Settings page's), for the worker. |
 | `tag_alias` | Tags renamed, merged or taken off every photo (`tagging.rename`, `remove_everywhere`): the AI's old word, and the tag it means now (NULL: none). |
 | `comment` | The family's words on a photo: its caption and the comments under it (`comments.py`). |
-| `wording` | The family's words in other languages (`wording.py`): a person's name, a caption, a tag, an album's name and words, a document's title and summary, one row for each language and field, beside the words as first written. |
+| `wording` | The family's words in other languages (`wording.py`): a person's name and life story, a caption, a tag, an album's name and words and its captions for its photos (`album_id` with `image_id`), a document's title and summary, a place by hand (by its name as written, `place_name`), one row for each language and field, beside the words as first written. |
 | `transcript`, `video_frame`, `video_chapters` | Videos and recordings: what is said (with the lines people corrected, `transcript.edits`), the frames looked at, long videos' chapters. |
 | `story` | Recorded stories (`stories.py`): a voice note about a photo, or a person or one of their life events. The sound is a file in the data folder's `stories/`, never on the photo share. |
 | `back_scan` | The scan of a photo's back attached by hand (`back_scans.py`), which the photo turns over to on its page. The file is in the data folder's `backs/`, never on the photo share. A back the scanner saved beside its front is a photo of its own (`photo_back`); one named as a back (Settings → Folders) points at its front (`image.back_of`, `back_scans.pair` on every ingest pass) and shows only through it, as a Live Photo's clip. |
@@ -375,11 +375,12 @@ LineageBox is written in English, and what the web app shows goes through gettex
   `events.say_date` (the `gdate` filter) is what a page says. A photo's date set by hand (`image.date_text`) is kept and
   typed in `dates.photo_date`'s English words, and said by `dates.say_date` (the `photo_date` filter).
 - **The family's words** (`wording.py`, the table `wording`): a name or caption said in several languages. For a GET,
-  `deps.con` has `access.scope` read `person`, `comment`, `album` and `document` through temporary views whose words are
-  those in the request's language, where there are any, so no query for a page asks for them. Changes, the worker, apps'
-  tokens and the pages of `wording.AS_WRITTEN` read the tables as they are, and a query that names `main.person` does
-  too. A form that changes the words fills its box from `wording.of`, never from what the page shows. A tag's name is
-  its address: templates show `tag_word(name)`. What `Site.keep` keeps, it keeps for each language.
+  `deps.con` has `access.scope` read `person`, `comment`, `album`, `album_photo`, `document`, `image_place` and
+  `folder_place` through temporary views whose words are those in the request's language, where there are any, so no
+  query for a page asks for them. Changes, the worker, apps' tokens and the pages of `wording.AS_WRITTEN` read the
+  tables as they are, and a query that names `main.person` does too. A form that changes the words fills its box from
+  `wording.of`, never from what the page shows. A tag's name is its address: templates show `tag_word(name)`. What
+  `Site.keep` keeps, it keeps for each language.
 
 ## Code map
 

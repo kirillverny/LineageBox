@@ -71,7 +71,7 @@ If your family already keeps a list of its photos (scans numbered in an Excel wo
 nothing: it counts what each row would do, lists the rows whose photo isn't here, and `--report changes.csv` writes the
 whole list down. Then `--save` does it, as one change that **Cleanup → Recent changes** can undo.
 
-A table whose columns are named `file`, `caption`, `caption:ru`, `tags`, `date`, `spot` and `place` needs nothing more.
+A table whose columns are named `file`, `caption`, `caption:ru`, `tags`, `date`, `spot`, `place` and `place:ru` needs nothing more.
 For any other, say which column is which in a small file, here `columns.toml`:
 
 ```toml
@@ -87,6 +87,7 @@ date = ["{Date}", "{Date in the file}"]    # the first of them that can be read
 precision = "{Known to}"                   # how much of a whole day is known
 spot = "{Latitude}, {Longitude}"
 place = "{Place}"                          # what the spot is called
+"place:ru" = "{Место}"                     # and in another language
 
 [precision]                                # the table's words for it
 day = "day"
@@ -106,7 +107,8 @@ unknown = "not known"                      # no date at all, whatever day the fi
   rows that say otherwise are listed; `--replace` takes the table's instead. That goes for what an earlier `table`
   saved too. A tag someone took off stays off.
 - What is in brackets isn't part of a tag: "city (by the shop's sign)" is the tag "city".
-- A place needs its coordinates: a name alone isn't looked up.
+- A place needs its coordinates: a name alone isn't looked up. What it is called in another language is said once for
+  all its photos: a row that says it otherwise than an earlier one is listed.
 - The table is read where the command runs. In Docker, put it and `columns.toml` in the data folder:
   `docker compose exec worker python -m lineagebox table /data/list.xlsx --columns /data/columns.toml`.
 

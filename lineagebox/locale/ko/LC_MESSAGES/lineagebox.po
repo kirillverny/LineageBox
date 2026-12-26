@@ -7327,6 +7327,18 @@ msgstr "저장했어요. 몇 분 뒤부터 이 말로도 검색할 수 있어요
 msgid "The photo has no caption any more: reload the page."
 msgstr "이제 이 사진에는 캡션이 없어요. 페이지를 새로 고쳐 주세요."
 
+#: lineagebox/web/routes/wording.py
+msgid "Nobody has written their life story yet: reload the page."
+msgstr "이 사람의 살아온 이야기는 아직 없어요. 페이지를 새로 고쳐 주세요."
+
+#: lineagebox/web/routes/wording.py
+msgid "The album has no caption for this photo any more: reload the page."
+msgstr "이제 이 앨범에는 이 사진의 캡션이 없어요. 페이지를 새로 고쳐 주세요."
+
+#: lineagebox/web/routes/wording.py
+msgid "The place has no name any more: reload the page."
+msgstr "이제 이 장소에는 이름이 없어요. 페이지를 새로 고쳐 주세요."
+
 #: lineagebox/web/routes/wording.py:67
 msgid "There is no such tag any more: it was merged into another."
 msgstr "이제 그 태그는 없어요. 다른 태그와 병합됐어요."

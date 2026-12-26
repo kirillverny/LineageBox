@@ -696,7 +696,7 @@ def word_index(con: sqlite3.Connection, g: Graph | None = None) -> dict[str, set
     # other names ("emma carter", "em" find Emma Miller's photos), names in other languages, and groups ("teachers")
     for p, name, is_group in con.execute("""SELECT person_id, name, 0 FROM person_name
                                             UNION ALL SELECT person_id, text, 0 FROM wording
-                                              WHERE person_id IS NOT NULL
+                                              WHERE person_id IS NOT NULL AND field = 'name'
                                             UNION ALL SELECT person_id, name, 1 FROM person_group"""):
         words = re.findall(r"\w+", name.lower())
         for word in words:

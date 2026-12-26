@@ -331,9 +331,10 @@ sends them through the usual upload (which needs a session); signing out forgets
   in photos they see, cite a written source for them or one of their life events (checked on `c`: the person's own
   events), change a source's details, and say how a child belongs to a parent (birth, adopted, foster), as for their
   other details; all through `changes.tracking`, with an Undo.
-- Whoever may change a name, a caption, a tag, an album or a document may say it in other languages
-  (`routes/wording.py`), through `changes.tracking`. A member reads the wordings of what they see (`wording` in
-  `SCOPED`); a tag's are everyone's, as its name is.
+- Whoever may change a name, a life story, a caption, a tag, an album, a place or a document may say it in other
+  languages (`routes/wording.py`), through `changes.tracking`. A member reads the wordings of what they see (`wording`
+  in `SCOPED`); a tag's are everyone's, as its name is, and a place's are read by whoever sees a photo or a folder put
+  there.
 - Every account's people are worked out before and after each family change. A change that lets any account see more
   is marked, with whom each account gained.
 - Members' renames never merge two people, and a typed name is looked up only among the people they can see. Merging

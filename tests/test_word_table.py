@@ -28,6 +28,8 @@ date = ["{Дата}", "{Рассчитана по}", "{Дата в файле}"]
 precision = "{Точность}"
 spot = "{Точка}"
 place = "{Место}"
+"place:en" = "{Place}"
+"place:ja" = "{場所}"
 
 [precision]
 day = "день"
@@ -42,10 +44,11 @@ unknown = "неизвестно"
 'лето (\d{4})' = 'summer \1'
 """
 HEAD = ["Номер", "Файл", "Описание", "Кто", "Надпись", "Description", "Who", "説明", "Тема", "Точность", "Где точно",
-        "Дата", "Рассчитана по", "Дата в файле", "Точка", "Место"]
+        "Дата", "Рассчитана по", "Дата в файле", "Точка", "Место", "Place", "場所"]
 ROWS = [
     ["T-0001", "T-0001_лицо.jpg", "Пикник у озера", "Анна (слева)", "", "A picnic by the lake", "Anna (left)",
-     "湖畔のピクニック", "Отдых", "год", "город (по вывеске)", "1932", "", "01.07.1932", "44.5, 11.25", "Озёрск"],
+     "湖畔のピクニック", "Отдых", "год", "город (по вывеске)", "1932", "", "01.07.1932", "44.5, 11.25", "Озёрск",
+     "Ozyorsk", "オジョルスク"],
     ["T-0002", "T-0002_лицо.jpg", "Портрет", "", "На память", "A portrait", "", "", "Портреты", "десятилетие",
      "неизвестно", "около 1948", "", "01.07.1948", "", ""],
     ["T-0003", "нет такого.jpg", "Дом", "", "", "", "", "", "", "десятилетие", "", "неизвестна", "виду снимка (1990-е)",
@@ -125,6 +128,7 @@ def test_looking_says_what_each_row_does_and_changes_nothing(con, archive):
     assert one.said == {"text:en": "A picnic by the lake\nIn the photo: Anna (left)", "text:ja": "湖畔のピクニック"}
     assert one.tags == ["отдых", "точность даты: год", "точность места: город"]  # not what is in brackets
     assert (one.date, one.place) == ("1932", (44.5, 11.25, "Озёрск"))
+    assert one.said_place == {"name:en": "Ozyorsk", "name:ja": "オジョルスク"}
     assert (two.image_id, two.date) == (archive["two"], "about 1948")  # found by its number: T-0002 is T-00002.jpg
     assert (four.date, four.changes) == ("", ["caption", "tags", "date"])
     assert four.problems == ["place: 'где-то' isn't a latitude and a longitude"]
@@ -147,11 +151,28 @@ def test_saving_it_is_one_change_that_undo_takes_back(con, archive):
     assert con.execute("SELECT taken_at FROM image WHERE id = ?", (four,)).fetchone()[0] is None  # not 1905
     assert places.photo_place(con, one, con.execute("SELECT * FROM image WHERE id = ?", (one,)).fetchone())["label"] \
         == "Озёрск"
+    assert wording.of(con, "place", "Озёрск")["name"]["ja"] == "オジョルスク"
     assert [r["id"] for r in search.query(con, "picnic lake")] == [one]  # found in either language
     assert [r["id"] for r in search.query(con, "пикник")] == [one]
     assert not [r for r in look(con, archive).values() if r.changes]  # again: nothing left to do
     changes.undo(con, change)
     assert everything(con) == before
+
+
+def test_a_place_is_said_once_for_all_its_photos(con, archive, tmp_path):
+    rows = [list(r) for r in ROWS]
+    rows[1][14:] = ["44.6, 11.25", "Озёрск", "Ozyorsk", ""]             # the same place, said the same
+    rows[3][14:] = ["44.7, 11.25", "Озёрск", "Lake Town", "オジョルスク"]  # and otherwise
+    archive["table"] = xlsx(tmp_path / "again.xlsx", [HEAD, *rows])
+    found = look(con, archive)
+    assert found["T-0001"].said_place and not found["T-0002"].said_place and not found["T-0004"].said_place
+    assert found["T-0002"].problems == []
+    assert found["T-0004"].problems == ["place:en: 'Озёрск' is 'Ozyorsk' in row 2"]
+    # said here already, it stays
+    wording.save(con, "place", "Озёрск", {"name:en": "Lakeville"}, None)
+    row = look(con, archive)["T-0001"]
+    assert row.said_place == {"name:ja": "オジョルスク"} and row.kept == ["place:en"]
+    assert look(con, archive, replace=True)["T-0001"].said_place["name:en"] == "Ozyorsk"
 
 
 def test_what_someone_wrote_here_stays_unless_replaced(con, archive):

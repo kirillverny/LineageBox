@@ -427,6 +427,8 @@ def update_person(call: Call, person_id: int, name: str | None = None, given_nam
             if value is not None:
                 w.execute(f"UPDATE person SET {column} = ? WHERE id = ?",
                           (value.replace("\r\n", "\n").strip() or None, person_id))
+        if biography is not None and not biography.strip():
+            wording.drop(w, "person", person_id, "biography")
         if more := add_to_notes.replace("\r\n", "\n").strip():  # put on by the catalog: two sent at once are both kept
             w.execute("""UPDATE person SET notes = CASE WHEN trim(coalesce(notes, ''), :blank) = '' THEN :more
                                                         ELSE rtrim(notes, :blank) || char(10) || :more END

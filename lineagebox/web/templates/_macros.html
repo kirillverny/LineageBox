@@ -327,7 +327,7 @@
     {%- set said = words[field].get(lang, "") %}
     <label>{{ language_name(lang) }}{% if label %} · {{ label }}{% endif %}
       {%- if most > 200 %}
-      <textarea name="{{ field }}:{{ lang }}" lang="{{ lang }}" rows="2" maxlength="{{ most }}" placeholder="{{ words[field][''] }}">{{ said }}</textarea>
+      <textarea name="{{ field }}:{{ lang }}" lang="{{ lang }}" rows="{{ 8 if most > 2000 else 2 }}" maxlength="{{ most }}" placeholder="{{ words[field][''] }}">{{ said }}</textarea>
       {%- else %}
       <input name="{{ field }}:{{ lang }}" lang="{{ lang }}" value="{{ said }}" maxlength="{{ most }}" placeholder="{{ words[field][''] }}" autocomplete="off">
       {%- endif %}</label>

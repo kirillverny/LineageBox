@@ -578,6 +578,16 @@ def place_name(name) -> str:
     return " ".join(str(name or "").split())[:NAME_MOST]
 
 
+def written_name(con: sqlite3.Connection, image_id: int, where: dict | None) -> str:
+    """What the place by hand a photo is at (`where`: photo_place) was called as it was written, whatever language it
+    is read in (wording.py); '' for a spot with no name."""
+    if where is None or where["called"] is None:
+        return ""
+    table, key = ("image_place", image_id) if where["how"] == "photo" else ("folder_place", where["folder"])
+    row = con.execute(f"SELECT name FROM main.{table} WHERE {table.partition('_')[0]}_id = ?", (key,)).fetchone()
+    return row[0] if row else ""
+
+
 def place_photo(con: sqlite3.Connection, image_id: int, lat, lon, account_id: int | None = None,
                 name: str = "") -> None:
     """Put a photo on the map by hand (or move it there), called `name` when it was found by one: '' for a spot
