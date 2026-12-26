@@ -360,6 +360,8 @@ LineageBox is written in English, and what the web app shows goes through gettex
 - **Formats**: the `date`, `number` and `size` filters, `month_names` and `weekday_names` read their patterns,
   separators and names from the catalog (messages with a context), so English is as before (Jun 3, 2012 10:05;
   12,345; 74.8 GB) and a translation sets its own.
+- **Towns**: `towns.py` names a photo's place in the request's language from `locale/<language>/towns.tsv.gz`, in the
+  word order of the catalog. The catalog of photos keeps the town list's own name (`towns.kept`, `towns.called`).
 - **Scripts**: `app.js` `t()`, `tn()` and `num()` (`frame.js` has its own `t()`). A page in another language carries
   that language's script catalog as JSON (`#lineagebox-text`, `i18n.script_catalog`) with each plural form's number for
   0-199, worked out from the catalog's rule, since the pages' scripts can't evaluate one (no `eval` under the

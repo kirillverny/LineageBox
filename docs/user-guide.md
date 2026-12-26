@@ -693,7 +693,7 @@ map**.
 **Find a place** takes:
 - **A town**, from the list that comes with LineageBox (towns of over 5,000 people): type the start of its name and
   pick it, or add the state or country after a comma to tell towns of one name apart (`Springfield, IL`,
-  `Paris, France`).
+  `Paris, France`). In Japanese, Korean and Russian, type it in that language or in English.
 - **Coordinates**, as a map app shows them: `40.7128, -74.006`, `40.7128 N 74.006 W` or `40°42′46″N 74°0′22″W`.
 - **A map's link**, pasted in from Google Maps, OpenStreetMap, Apple Maps or Bing: the pin goes where the link points.
   A short share link (`maps.app.goo.gl/...`) doesn't hold the spot: open it, then copy the long link from the address

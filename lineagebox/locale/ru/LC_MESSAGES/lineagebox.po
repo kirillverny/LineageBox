@@ -3928,6 +3928,30 @@ msgstr "лучшие фото, по %(n)s за месяц"
 msgid "%(n)s spread over the time"
 msgstr "%(n)s фото, равномерно за всё время"
 
+#: lineagebox/towns.py:250
+#, python-brace-format
+msgctxt "a town, its region and its country, as Springfield, Illinois, United States"
+msgid "{town}, {region}, {country}"
+msgstr "{town}, {region}, {country}"
+
+#: lineagebox/towns.py:253
+#, python-brace-format
+msgctxt "a town and its region or country, as Springfield, Illinois"
+msgid "{town}, {around}"
+msgstr "{town}, {around}"
+
+#: lineagebox/towns.py:287
+#, python-brace-format
+msgctxt "where a photo was taken, as near Springfield, Illinois"
+msgid "near {place}"
+msgstr "{place} (рядом)"
+
+#: lineagebox/towns.py:289
+#, python-brace-format
+msgctxt "where a photo was taken, as 60 km from Springfield, Illinois"
+msgid "{km} km from {place}"
+msgstr "{place} (в {km} км)"
+
 #: lineagebox/updater.py:518
 msgid "never started"
 msgstr "так и не запустился"

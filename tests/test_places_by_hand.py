@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from lineagebox import accounts, albums, catalog, demo, places, settings, sidecars, towns
+from lineagebox import accounts, albums, catalog, demo, export, i18n, journeys, places, settings, sidecars, towns
 from lineagebox.ingest import ingest
 from lineagebox.scan import scan
 from lineagebox.web import app as webapp
@@ -424,3 +424,98 @@ def test_looking_up_addresses_can_be_turned_off(con, cfg, nominatim):
     assert off.status_code == 400 and "turned off" in off.json()["detail"] and asked == []
     assert home.get("/api/towns", params={"q": "Springfield, IL"}).json()["towns"]  # the town list still answers
     assert demo.FORCED["places_search"] is False  # a public demo never asks for its visitors
+
+
+# ---- in the viewer's language ----------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("lang, there, near, far", [
+    ("ru", "Кемерово, Кемеровская область-Кузбасс, Россия", "(рядом)", "Красноярский край, Россия (в 209 км)"),
+    ("ja", "ロシア クズバス ケメロヴォ", "付近", "から209 km"),
+    ("ko", "러시아 Kuzbass 케메로보", " 근처", "에서 209km"),  # GeoNames has no Korean name for the region
+])
+def test_a_place_is_named_in_the_viewers_language(lang, there, near, far):
+    english = [towns.label(55.35, 86.09), towns.label(55.35, 86.5), towns.label(62.0, 95.0)]
+    with i18n.speaking(lang):
+        assert towns.label(55.35, 86.09) == there
+        assert towns.label(55.35, 86.5).endswith(near) and towns.label(62.0, 95.0).endswith(far)
+    assert english == [towns.label(55.35, 86.09), towns.label(55.35, 86.5), towns.label(62.0, 95.0)]
+    assert english[0] == "Kemerovo, Kuzbass, Russia" and english[2].startswith("209 km from ")
+
+
+def test_a_town_that_is_its_own_region_or_country_is_named_once():
+    with i18n.speaking("ru"):
+        assert towns.label(55.75, 37.62) == "Москва, Россия" and towns.label(1.29, 103.85) == "Сингапур"
+        assert towns.label(39.80, -89.64, short=True) == "Спрингфилд, Иллинойс"
+
+
+@pytest.mark.parametrize("lang", ["ru", "ja", "ko"])
+def test_the_names_of_a_language_are_of_this_town_list(lang):
+    """Made for another list, a language's names would be left out: run locale/town_names.py again."""
+    with i18n.speaking(lang):
+        names = towns._names()
+        assert len(names.towns) > 7000 and len(names.regions) > 2000 and len(names.countries) > 200
+        assert max(names.towns) < len(towns._towns().towns)
+
+
+def test_names_made_for_another_list_or_missing_leave_it_in_english(tmp_path, monkeypatch):
+    import gzip
+    monkeypatch.setattr(towns, "_named", {})
+    monkeypatch.setattr(i18n, "LOCALE", tmp_path)
+    for lang, data in (("ru", gzip.compress("L\t1\nC\tUS\tСША\n0\tНе то\n".encode())), ("ja", b"cut")):
+        (tmp_path / lang).mkdir()
+        (tmp_path / lang / "towns.tsv.gz").write_bytes(data)
+    for lang in ("ru", "ja", "ko"):  # ko: no file at all
+        with i18n.speaking(lang):
+            assert towns._names().countries == {} and towns._names().towns == {}
+
+
+def test_a_town_is_found_by_its_name_in_the_viewers_language():
+    with i18n.speaking("ru"):
+        assert towns.search("Париж, Техас")[0]["name"] == "Париж, Техас, США"
+        assert towns.search("орел")[0]["name"].startswith("Орёл, ")  # typed without ё, as most do
+        assert towns.search("springfield, il")[0]["name"] == "Спрингфилд, Иллинойс, США"  # and as in English
+    assert towns.search("Париж") == []
+
+
+def test_a_town_picked_in_one_language_is_read_in_each(con, cfg, placed):
+    """What is kept is the list's own name, whatever language it was picked in; a name of the family's stays theirs."""
+    home, photo = TestClient(webapp.create_app(cfg), client=LAN), placed["own.jpg"]
+    ru, ja = {"accept-language": "ru", **APP}, {"accept-language": "ja"}
+    town = home.get("/api/towns?q=Кемерово", headers=ru).json()["towns"][0]
+    spot = {"lat": town["lat"], "lon": town["lon"]}
+    r = home.post(f"/api/images/{photo}/place", json={**spot, "name": town["called"]}, headers=ru)
+    assert r.json()["label"] == town["called"] == "Кемерово, Кемеровская область-Кузбасс"
+    assert con.execute("SELECT name FROM image_place").fetchone()[0] == "Kemerovo, Kuzbass"
+    assert "Кемерово, Кемеровская область" in home.get(f"/image/{photo}", headers=ru).text
+    assert "クズバス ケメロヴォ" in home.get(f"/image/{photo}", headers=ja).text
+    assert "Kemerovo, Kuzbass" in home.get(f"/image/{photo}").text
+    target = home.get(f"/api/places/target?kind=image&id={photo}", headers=ru).json()
+    assert target["called"] == town["called"]  # moved and saved again, it is still the town
+    shown = {p["kind"]: p["name"] for p in home.get("/api/map", headers=ru).json()["places"]}
+    assert shown["placed"] == town["called"] and shown["gps"] == "Спрингфилд, Иллинойс, США"
+
+    home.post(f"/api/images/{photo}/place", json={**spot, "name": "Дача"}, headers=ru)
+    assert con.execute("SELECT name FROM image_place").fetchone()[0] == "Дача"
+    assert home.get(f"/api/places/target?kind=image&id={photo}", headers=ja).json()["label"] == "Дача"
+
+
+def test_a_folders_place_and_a_journeys_end_are_read_in_each_language(con, cfg, placed):
+    home, ru = TestClient(webapp.create_app(cfg), client=LAN), {"accept-language": "ru", **APP}
+    spot = {"lat": 55.35, "lon": 86.09, "name": "Кемерово, Кемеровская область-Кузбасс"}
+    assert home.post(f"/api/folders/{placed['trip']}/place", json=spot, headers=ru).status_code == 200
+    assert con.execute("SELECT name FROM folder_place").fetchone()[0] == "Kemerovo, Kuzbass"
+    target = f"/api/places/target?kind=folder&id={placed['trip']}"
+    assert home.get(target, headers=ru).json()["called"] == home.get(target, headers=ru).json()["label"] == spot["name"]
+    assert home.get(target).json()["label"] == "Kemerovo, Kuzbass"
+
+    album = albums.create(con, "Trip", None)
+    albums.add(con, album, [placed["gps.jpg"]])
+    con.commit()
+    r = home.post(f"/api/albums/{album}/journey", json={"side": "start", **spot}, headers=ru)
+    assert r.status_code == 200, r.text
+    assert con.execute("SELECT start_name FROM album").fetchone()[0] == "Kemerovo, Kuzbass"
+    row = albums.get(con, album)
+    with i18n.speaking("ru"):
+        assert journeys.ends(row)["start"]["name"] == spot["name"]
+        assert export._albums(con)[0]["journey_start"]["name"] == "Kemerovo, Kuzbass"  # written out as it is kept
+        assert [s["name"] for s in journeys.of_album(con, album)["stops"]] == [spot["name"], "Спрингфилд, Иллинойс, США"]

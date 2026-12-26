@@ -472,6 +472,11 @@ the size but leaves country areas 30 km or more from any name; the list of those
 size. The nearest town wins, not the biggest near it: a village a kilometer away says more than a city twenty
 kilometers off. Under 10 km a photo is "in" the town, under 50 km "near" it, beyond that "60 km from" it.
 
+In another language a town, its region and its country are called what GeoNames' alternate names call them there
+(countries: Unicode CLDR), one small file for each language, beside its catalogs. The catalog keeps the list's own name
+for a town picked by hand, whatever language it was picked in, so that everyone reads it in theirs. Russian has no
+"near Springfield" that works without declining the name, so its words go after it: "Спрингфилд (рядом)".
+
 A village under 5,000 is still named after the town next to it, which is wrong for a trip that stayed in one and
 spent days in the other. So a place put on the map by hand keeps the name it was found by (a town of the list, or
 what OpenStreetMap called it, an address only its town: `image_place.name`), and a spot within 2 km of a named place,
