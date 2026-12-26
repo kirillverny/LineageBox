@@ -109,9 +109,9 @@ def make(con: sqlite3.Connection, cfg: Config, why: str = "nightly") -> dict:
             need = _size(con)
             free = shutil.disk_usage(where).free
             if free < need + RESERVE:
-                raise Failed(f"There isn't room in {where} for a copy of the catalog: it needs about "
-                             f"{_mb(need)} and would leave less than {_mb(RESERVE)} free. Make room there, or pick "
-                             f"another folder under Settings → Backup.")
+                raise Failed("There isn't room in %(where)s for a copy of the catalog: it needs about %(need)s and "
+                             "would leave less than %(reserve)s free. Make room there, or pick another folder under "
+                             "Settings → Backup.", where=where, need=_mb(need), reserve=_mb(RESERVE))
             _copy(con, part)
             found = check(part)
             os.replace(part, target)
@@ -187,17 +187,18 @@ def check(path: Path) -> dict:
     when it isn't a whole LineageBox catalog. Opened read-only, as it is (nothing beside it is read or written)."""
     path = Path(path)
     if not path.is_file():
-        raise Failed(f"There is no file {path}.")
+        raise Failed("There is no file %(path)s.", path=path)
     try:
         con = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
         try:
             found = [r[0] for r in con.execute("PRAGMA integrity_check")]
             if found != ["ok"]:
-                raise Failed(f"{path.name} is damaged: SQLite's check says {'; '.join(map(str, found[:3]))}.")
+                raise Failed("%(name)s is damaged: SQLite's check says %(found)s.", name=path.name,
+                             found='; '.join(map(str, found[:3])))
             version = con.execute("PRAGMA user_version").fetchone()[0]
             tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
             if version == 0 or not {"image", "face", "person"} <= tables:
-                raise Failed(f"{path.name} is a database, but not a LineageBox catalog.")
+                raise Failed("%(name)s is a database, but not a LineageBox catalog.", name=path.name)
             one = lambda sql: con.execute(sql).fetchone()[0]
             return {"version": version, "photos": one("SELECT count(*) FROM image"),
                     "people": one("SELECT count(*) FROM person"),
@@ -207,7 +208,7 @@ def check(path: Path) -> dict:
         finally:
             con.close()
     except sqlite3.DatabaseError as e:
-        raise Failed(f"{path.name} can't be read as a catalog ({e}).") from None
+        raise Failed("%(name)s can't be read as a catalog (%(why)s).", name=path.name, why=e) from None
 
 
 def prune(where: Path, daily: int, weekly: int, keep: Path | None = None) -> list[Path]:

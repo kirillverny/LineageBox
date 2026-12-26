@@ -33,7 +33,7 @@
   <div class="exhibit-title">
     <h1>{{ who.name }}</h1>
     {%- if years or kin or who.id == me %}
-    <p class="exhibit-life">{{ years }}{% if years and (kin or who.id == me) %} · {% endif %}{% if kin %}{% trans kin=kin %}your {{ kin }}{% endtrans %}{% elif who.id == me %}{% trans %}you{% endtrans %}{% endif %}</p>
+    <p class="exhibit-life">{{ years }}{% if years and (kin or who.id == me) %} · {% endif %}{% if kin %}{% trans kin=kin|kinship %}your {{ kin }}{% endtrans %}{% elif who.id == me %}{% trans %}you{% endtrans %}{% endif %}</p>
     {%- endif %}
     <p class="meta">{% trans count=total, n=total|number %}{{ n }} document{% pluralize %}{{ n }} documents{% endtrans %}
       {%- if written and written[0] != written[1] %}, {% trans first=written[0], last=written[1] %}written from {{ first }} to {{ last }}{% endtrans %}
@@ -81,7 +81,7 @@
         <span class="exhibit-frame"><img src="/t/{{ p.cover or p.sha256 }}" alt="" loading="lazy"></span>
         <span class="placard">
           <span class="placard-title">{{ p.title }}</span>
-          <span class="placard-line">{% if p.written %}{{ p.written }}{% else %}<span class="meta">{% trans %}No date{% endtrans %}</span>{% endif %} · {{ p.kind }}</span>
+          <span class="placard-line">{% if p.written %}{{ p.written }}{% else %}<span class="meta">{% trans %}No date{% endtrans %}</span>{% endif %} · {{ p.kind|label }}</span>
           {%- if p.sender or p.recipient %}
           <span class="meta">{% if p.sender %}{% trans who=p.sender %}from {{ who }}{% endtrans %}{% endif %}{% if p.sender and p.recipient %} · {% endif %}{% if p.recipient %}{% trans who=p.recipient %}to {{ who }}{% endtrans %}{% endif %}</span>
           {%- endif %}
@@ -112,7 +112,7 @@ names.{% endtrans %} <a href="/historical?all=1">{% trans %}All documents{% endt
       <a href="/historical/{{ p.id }}"><img src="/t/{{ p.sha256 }}" alt="" loading="lazy" width="80" height="104"></a>
       <span class="paper-what">
         <a class="paper-title" href="/historical/{{ p.id }}">{{ p.title }}</a>
-        <span class="meta">{{ p.kind }}{% if p.written %} · {{ p.written }}{% endif %}</span>
+        <span class="meta">{{ p.kind|label }}{% if p.written %} · {{ p.written }}{% endif %}</span>
         <span class="paper-suggested">{% trans written=p.as_written or who.name, name=who.name %}Is “{{ written }}” {{ name }}?{% endtrans %}
           <button type="button" data-api="/api/historical/{{ p.id }}/people/{{ who.id }}" data-body='{"yes": true}' data-reload>{% trans %}Yes{% endtrans %}</button>
           <button type="button" class="quiet" data-api="/api/historical/{{ p.id }}/people/{{ who.id }}" data-body='{"yes": false}' data-reload>{% trans %}No{% endtrans %}</button></span>

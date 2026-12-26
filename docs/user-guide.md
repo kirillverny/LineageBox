@@ -70,9 +70,9 @@ same way:
 **Language**, below Colors, has English, Japanese, Korean and Russian, and any other translation that has been added
 ([translating](translating.md)). **Automatic** shows the site in the first language your browser asks for that
 LineageBox has. Picking one keeps it for you, on every phone and computer you sign in on; without family accounts, it is
-kept in this browser. The AI describes photos in English, so search for what is in them in English, and
-type dates in English. Names, captions and what the family wrote stay as they were written, except where someone wrote
-them in other languages too.
+kept in this browser. The AI describes photos in English, so search for what is in them in English. Dates can be
+typed in English, Japanese, Korean or Russian ([how](#dates)). Names, captions and what the family
+wrote stay as they were written, except where someone wrote them in other languages too.
 
 ### Names and captions in other languages
 
@@ -879,7 +879,10 @@ page, as exactly as you know it:
 - `Christmas 1987`, `Easter 1987`, `Thanksgiving 1987` (and Christmas Eve, New Year's Eve and Day,
   Halloween, Valentine's Day, the Fourth of July);
 - `the 1980s`, `about 1987`;
-- `between summer 1987 and summer 1988`.
+- `between summer 1987 and summer 1988`;
+- the same in Russian, Japanese or Korean, whatever language you use the site in: `14.08.1987`, `лето 1987`,
+  `около 1987`, `1987年夏`, `1980年代`, `1987년 여름`, `1987년경`. (Not Christmas and Easter in Russian, which are
+  other days in the Orthodox calendar.)
 
 The photo is placed in the middle of that span, and searches find it under every year it may be from. **Use the
 automatic date** goes back. To date many photos at once (a roll of film), use **Select photos**.

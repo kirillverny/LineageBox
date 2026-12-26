@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from starlette.background import BackgroundTask
 
-from lineagebox import address, backup, db, export, https, llm, passkeys, serving, settings, speech, tours
+from lineagebox import address, backup, db, export, https, kept, llm, passkeys, serving, settings, speech, tours
 from lineagebox import faces, imports, scan, sidecars, writeback
 from lineagebox.llm import Ollama
 from lineagebox.i18n import gettext, size
@@ -110,8 +110,8 @@ def save_address(request: Request, body: dict, c=Depends(con), s: Site = Depends
         hosts = settings.host_names(body.get("allowed_hosts", ""))
         host = request.headers.get("host", "")
         if not host_allowed(host, hosts):
-            raise settings.Invalid(f"This page was opened as {host}: keep that name in the list, or open the page "
-                                   "by this machine's address first.")
+            raise settings.Invalid("This page was opened as %(host)s: keep that name in the list, or open the page by "
+                                   "this machine's address first.", host=host)
         settings.save(c, s.cfg, {"allowed_hosts": hosts, "trusted_proxies": body.get("trusted_proxies", "")})
     save()
     s.shared["at"] = -1e9
@@ -123,9 +123,9 @@ def switch_https(s: Site, request: Request, c, on: bool, files) -> dict:
     later, and the page follows to its new address."""
     def save():
         if on != bool(s.live(c).tls_cert) and "x-forwarded-for" in request.headers:
-            raise settings.Invalid("This page came through a reverse proxy, which talks to LineageBox over "
-                                   f"{'plain HTTP' if on else 'HTTPS'}: switching would cut it off. Open the page "
-                                   "by this machine's address to switch, then change the proxy to match.")
+            raise settings.Invalid("This page came through a reverse proxy, which talks to LineageBox over %(what)s: "
+                                   "switching would cut it off. Open the page by this machine's address to switch, "
+                                   "then change the proxy to match.", what=gettext("plain HTTP") if on else "HTTPS")
         try:
             cert, key = files()
         except https.Problem as e:
@@ -134,12 +134,12 @@ def switch_https(s: Site, request: Request, c, on: bool, files) -> dict:
     save()
     serving.saved.set()
     if not on:
-        message = "HTTPS is off. Moving to the plain http:// address…"
+        message = gettext("HTTPS is off. Moving to the plain http:// address…")
     elif request.url.scheme == "https":
-        message = "Saved. The web server starts again with this certificate…"
+        message = gettext("Saved. The web server starts again with this certificate…")
     else:
-        message = ("HTTPS is on. Moving to the https:// address (if the browser warns, the certificate is not for "
-                   "this name)…")
+        message = gettext("HTTPS is on. Moving to the https:// address (if the browser warns, the certificate is "
+                          "not for this name)…")
     go = f"{'https' if on else 'http'}://{request.headers.get('host', '')}/settings#https"
     return {"message": message, "go": go, "wait": 3}
 
@@ -168,8 +168,9 @@ def _https_now(request: Request, s: Site, c, url: str) -> dict:
     follows to the name."""
     serving.saved.set()
     return {"go": f"{url}/settings#address", "wait": 4,
-            "message": f"HTTPS is on with the new certificate. Moving to {url} (if it doesn't open from here, the "
-                       "router's port forward isn't set yet: open this machine by its address with https://)…"}
+            "message": gettext("HTTPS is on with the new certificate. Moving to %(url)s (if it doesn't open from "
+                               "here, the router's port forward isn't set yet: open this machine by its address with "
+                               "https://)…") % {"url": url}}
 
 
 @router.post("/api/address", dependencies=[Depends(from_app)])
@@ -178,14 +179,15 @@ def get_free_address(request: Request, body: AddressBody, c=Depends(con), s: Sit
     got = address.get(c, s.live(c), body.mode, body.home.strip(), body.port, body.name)
     s.shared["at"] = -1e9
     if got.get("pending"):
-        return {"message": f"{got['host']} is yours, but Let's Encrypt couldn't sign its certificate just now "
-                           f"({got['pending']}). LineageBox tries again by itself within ten minutes, or press Get the "
-                           "certificate.", "reload": True}
+        return {"message": gettext("%(host)s is yours, but Let's Encrypt couldn't sign its certificate just now "
+                                   "(%(why)s). LineageBox tries again by itself within ten minutes, or press Get the "
+                                   "certificate.") % {"host": got["host"], "why": got["pending"]}, "reload": True}
     if got["serving"]:
         return _https_now(request, s, c, address.url(got))
-    where = (f" Your reverse proxy serves HTTPS: point it at {got['cert']} and {got['key']}." if s.live(c).trusted_proxies
-             else "")
-    return {"message": f"{got['host']} is yours, with its certificate.{where}", "reload": True}
+    said = (gettext("%(host)s is yours, with its certificate. Your reverse proxy serves HTTPS: point it at %(cert)s "
+                    "and %(key)s.") if s.live(c).trusted_proxies else 
+            gettext("%(host)s is yours, with its certificate."))
+    return {"message": said % {"host": got["host"], "cert": got["cert"], "key": got["key"]}, "reload": True}
 
 
 @router.post("/api/address/suggest", dependencies=[Depends(from_app)])
@@ -197,7 +199,8 @@ def suggest_free_names(c=Depends(con), s: Site = Depends(site)):
     domain = address.view(c, now)["service"]
     names = [n for n in address.suggest(now) if re.fullmatch(r"[a-z]+-[a-z]+", n)]
     if not names:
-        return {"html": '<span class="hint">No names came back. Try again in a moment.</span>'}
+        said = gettext("No names came back. Try again in a moment.")
+        return {"html": f'<span class="hint">{html.escape(said)}</span>'}
     return {"html": "".join(
         f'<label class="choice"><input type="radio" name="name" value="{html.escape(n)}"'
         f'{" checked" if i == 0 else ""}> <b>{html.escape(n)}</b>.{html.escape(domain)}</label> '
@@ -211,9 +214,10 @@ def change_free_address(request: Request, body: dict, c=Depends(con), s: Site = 
     s.shared["at"] = -1e9
     if got["serving"]:
         return _https_now(request, s, c, address.url(got))
-    said = f"{got['host']} is this server's address now, and {got['was']} is given up."
+    said = gettext("%(host)s is this server's address now, and %(was)s is given up.") % {"host": got["host"],
+                                                                                          "was": got["was"]}
     if request.headers.get("host", "").split(":")[0].lower() == got["was"]:
-        return {"message": said + " Moving there (behind a reverse proxy it can take a minute to open)…",
+        return {"message": said + " " + gettext("Moving there (behind a reverse proxy it can take a minute to open)…"),
                 "go": f"{address.url(got)}/settings#address", "wait": 5}
     return {"message": said, "reload": True}
 
@@ -259,23 +263,25 @@ def release_free_address(request: Request, c=Depends(con), s: Site = Depends(sit
     server starts again on plain HTTP if it served the name's certificate, and the name itself is refused."""
     gone = address.release(c, s.live(c))
     s.shared["at"] = -1e9
-    said = f"{gone['host']} is given up: it no longer leads here, and nobody else will get it."
+    said = gettext("%(host)s is given up: it no longer leads here, and nobody else will get it.") % {
+        "host": gone["host"]} + " "
     if gone["served"]:
         serving.saved.set()
     host = request.headers.get("host", "")
     if host.split(":")[0].lower() != gone["host"]:
         if not gone["served"]:
-            return {"message": said, "reload": True}
+            return {"message": said.strip(), "reload": True}
         there = host if host.rpartition(":")[2].isdigit() else f"{host}:443"  # the same port: https's own is left out
-        return {"message": f"{said} HTTPS is off with it. Moving to the plain http:// address…",
+        return {"message": said + gettext("HTTPS is off with it. Moving to the plain http:// address…"),
                 "go": f"http://{there}/settings#address", "wait": 5}
     if main := s.live(c).public_url:
-        return {"message": f"{said} Moving to {main}…", "go": f"{main}/settings#address", "wait": 5}
+        return {"message": said + gettext("Moving to %(url)s…") % {"url": main}, "go": f"{main}/settings#address",
+                "wait": 5}
     if gone["mode"] == "home" and gone["served"]:
-        return {"message": f"{said} Moving to this server's address at home…", "wait": 5,
+        return {"message": said + gettext("Moving to this server's address at home…"), "wait": 5,
                 "go": f"http://{gone['address']}:{gone.get('port') or 443}/settings#address"}
-    return {"message": f"{said} Open LineageBox at home from now on, by this machine's address, like "
-                       "http://192.168.1.20:8000."}
+    return {"message": said + gettext("Open LineageBox at home from now on, by this machine's address, like "
+                                      "http://192.168.1.20:8000.")}
 
 
 @router.post("/api/folders/watch", dependencies=[Depends(from_app)])
@@ -299,7 +305,7 @@ def emptied_folder(body: FolderBody, c=Depends(con), s: Site = Depends(site)):
 
 @router.post("/api/ollama/check", dependencies=[Depends(from_app)])
 def check_ollama(c=Depends(con), s: Site = Depends(site)):
-    return {"message": Ollama(s.live(c)).check()}
+    return {"message": kept.say(Ollama(s.live(c)).check())}
 
 
 @router.post("/api/ollama/pull", dependencies=[Depends(from_app)])
@@ -325,7 +331,7 @@ def pull_model(model: str = "", c=Depends(con), s: Site = Depends(site)):
 
 @router.post("/api/whisper/check", dependencies=[Depends(from_app)])
 def check_whisper(c=Depends(con), s: Site = Depends(site)):
-    return {"message": speech.Whisper(s.live(c)).check()}
+    return {"message": kept.say(speech.Whisper(s.live(c)).check())}
 
 
 @router.post("/api/backup", dependencies=[Depends(from_app)])

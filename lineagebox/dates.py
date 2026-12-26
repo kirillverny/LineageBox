@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 
-from lineagebox import i18n
+from lineagebox import date_words, i18n
 from lineagebox.events import Problem, exact_date
 from lineagebox.i18n import N_, gettext, pgettext
 
@@ -175,7 +175,8 @@ def photo_date(text: str, south: bool = False, day_first: bool = False) -> Span 
     "summer/fall 1987"); also as letters and papers write one ("Thursday, Sept. 3rd, 1931", "8-14-87": _plainer). None
     for an empty one. Raises Problem for one it can't read, or one before 1800 or to come. south: seasons are the
     southern hemisphere's; day_first: 5/6/1990 is 5 June."""
-    t = re.sub(r"\b(?:of|the)\b", " ", str(text or "").lower().replace(",", " ").replace("mid-", "mid "))
+    t = date_words.english(str(text or "")).lower()
+    t = re.sub(r"\b(?:of|the)\b", " ", t.replace(",", " ").replace("mid-", "mid "))
     t = " ".join(t.split())
     if not t:
         return None

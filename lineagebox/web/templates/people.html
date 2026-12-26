@@ -6,7 +6,7 @@
 <p class="meta">{% trans faces=s.faces|number, people=s.people|number %}{{ faces }} faces found · {{ people }} people named{% endtrans %}</p>
 {%- if s.faces %}
 <p class="naming-start">
-  {% trans %}<a class="button primary" href="/people/name" data-key="w" data-key-label="Name faces, one at a time">Name faces</a>
+  {% trans key_label=_('Name faces, one at a time') %}<a class="button primary" href="/people/name" data-key="w" data-key-label="{{ key_label }}">Name faces</a>
   <span class="hint inline">One face at a time: say whether it's who it looks like, or type who it is.</span>{% endtrans %}
 </p>
 {%- endif %}

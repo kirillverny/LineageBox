@@ -321,7 +321,8 @@ Templates are in `web/templates`, and `web/static/app.js` drives the pages.
 - The count by the bell at the top (New for you) comes from `deps.news_count`, worked out only by pages that show it
   and kept 30 seconds. `routes/news.py` is the page, and the alerts the Status page loads after itself.
 - The installable app: `routes/phone.py` serves the web manifest (with Android's share target) and the service worker
-  (`static/sw.js`, with the version number put in), which keeps only the site's own static files and an offline page;
+  (`static/sw.js`, with the version number and the visitor's language put in), which keeps only the site's own static
+  files and an offline page (`offline.html`, in that language);
   the icons are in `static/icons/`. `routes/frame.py` is the photo frame (`photo_frame.html`, `static/frame.js`,
   written for old browsers) and Settings → Photo frames.
 - The menu (`_side_menu.html`, included by `base.html`): every page at the side, in sections (Library, Collections,
@@ -371,11 +372,15 @@ LineageBox is written in English, and what the web app shows goes through gettex
   `web/deps.py`; `errors.Problem` fills in its own values), so each stays plain English where it is raised. Labels in
   tables are marked `N_()` and shown through the `label` filter. What is stored (Recent changes, the activity list,
   kinds of document and event) stays English, and what the code reads does too.
+- **Sentences that are stored** (`kept.py`): it lists them, with a place for each name and number, and its `say` (the
+  `kept` filter) finds which one a stored sentence is and fills its translation in. One it doesn't know is shown as
+  stored; `tests/test_kept_sentences.py` goes through the code for those missing.
 - **Relationships** (`kin_words.py`): `family.py` works relationships out in English, and the `kinship` filter says
   them in the viewer's language from their parts. A word typed or picked comes back through `kin_words.entered`.
 - **Dates of the family tree**: `events.show_date` is what a date box holds and reads back, always English;
   `events.say_date` (the `gdate` filter) is what a page says. A photo's date set by hand (`image.date_text`) is kept and
   typed in `dates.photo_date`'s English words, and said by `dates.say_date` (the `photo_date` filter).
+  Both read a date typed in Russian, Japanese or Korean too, through `date_words.english`.
 - **The family's words** (`wording.py`, the table `wording`): a name or caption said in several languages. For a GET,
   `deps.con` has `access.scope` read `person`, `comment`, `album`, `album_photo`, `document`, `image_place` and
   `folder_place` through temporary views whose words are those in the request's language, where there are any, so no

@@ -66,7 +66,7 @@ choose the file's below.{% endtrans %}</p>
         {%- if i.kind == "clash" %} <span class="hint inline">· {{ titles[i.code] }}</span>{% endif %}</p>
       {%- endif %}
       {%- for line in i.lines %}
-      <p class="hint">{{ line }}</p>
+      <p class="hint">{{ line|kept }}</p>
       {%- endfor %}
       {%- if i.kind == "doubt" and not i.confirmed %}
       <p class="buttons">
@@ -134,7 +134,7 @@ choose the file's below.{% endtrans %}</p>
           </select>
           <input name="name:{{ r.xref }}" data-names data-names-stay autocomplete="off" placeholder="{{ _('or someone else') }}" aria-label="{{ _('Someone else') }}">
         </td>
-        <td><span class="how">{{ r.how }}</span> {{ r.why }}
+        <td><span class="how">{{ r.how|kept }}</span> {{ r.why|kept }}
           {%- if r.ai %}<br><span class="hint">{% trans %}AI:{% endtrans %} {% if r.ai.error %}{% trans error=r.ai.error %}could not ask ({{ error }}){% endtrans %}{% else %}{{ _("same person") if r.ai.same else _("not the same") }} ({{ (r.ai.confidence * 100)|round|int }}%): {{ r.ai.reason }}{% endif %}</span>{% endif %}</td>
       </tr>
       {%- endfor %}

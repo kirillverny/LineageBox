@@ -190,14 +190,14 @@ def _check(con: sqlite3.Connection, new: dict) -> None:
         raise Problem("That photo isn't one of these.")
     for a, b in zip(pins, pins[1:]):
         if b["real"] < a["real"]:
-            raise Problem(f"The camera took that one after the photo dated {a['real'][:16].replace('T', ' ')}, so it "
-                          "can't have been taken before it: a clock only runs forward.")
+            raise Problem("The camera took that one after the photo dated %(date)s, so it can't have been taken "
+                          "before it: a clock only runs forward.", date=a['real'][:16].replace('T', ' '))
     soon = _soon()
     for r in con.execute(f"SELECT {_COLUMNS} FROM image i WHERE i.camera = ?", (new["camera"],)):
         own = own_date(r)
         if own and holds(new, own) and moved(own, offset(pins, own)) > soon:
-            raise Problem(f"That would put a photo the camera dated {own[:10]} in the future: check the date, or end "
-                          "the wrong dates sooner.")
+            raise Problem("That would put a photo the camera dated %(date)s in the future: check the date, or end the "
+                          "wrong dates sooner.", date=own[:10])
 
 
 def create(con: sqlite3.Connection, camera: str, first_id: int, last_id: int | None, image_id: int, day: str,

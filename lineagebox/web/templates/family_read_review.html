@@ -22,7 +22,7 @@
   </div>
 </section>
 {% elif reading.state == "failed" or stopped %}
-<p class="note problem">{{ _("The reading stopped: LineageBox was restarted while the AI was at it.") if stopped else reading.error }}
+<p class="note problem">{{ _("The reading stopped: LineageBox was restarted while the AI was at it.") if stopped else reading.error|kept }}
   {% if photos_left %}{% trans count=photos_left %}The photo whose text isn't copied out yet is kept: read it again to go on
   with it.{% pluralize %}The {{ count }} photos whose text isn't copied out yet are kept: read it again to go on with them.{% endtrans %}
   {%- elif reading.text %}{% trans %}Correct the text below if need be, then read it again.{% endtrans %}
@@ -58,7 +58,7 @@
   {%- endfor %}
   {%- if report.skipped %}
   <h3>{% trans %}Ticked, but not made{% endtrans %} <small>{{ report.skipped|length }}</small></h3>
-  <ul class="read-made">{% for s in report.skipped %}<li>{{ s }}</li>{% endfor %}</ul>
+  <ul class="read-made">{% for s in report.skipped %}<li>{{ s|kept }}</li>{% endfor %}</ul>
   {%- endif %}
   <p class="hint">{% trans %}The family checks (Cleanup → Family tree) look the result over.{% endtrans %}</p>
 </section>
@@ -79,7 +79,7 @@
   made from an earlier reading of it, {{ applied_at }}: the tree has them now, so they aren't listed.{% endtrans %}
   {%- else %}{% trans applied_at=reading.applied_at|date %}None of the changes ticked {{ applied_at }} could be made:{% endtrans %}{% endif %}
   {%- if report.skipped %}{% if report.done %} {% trans %}Not made then:{% endtrans %}{% endif %}
-  <ul>{% for s in report.skipped %}<li>{{ s }}</li>{% endfor %}</ul>
+  <ul>{% for s in report.skipped %}<li>{{ s|kept }}</li>{% endfor %}</ul>
   {%- endif %}</div>
 {% endif %}
 <p class="meta">{% trans %}Check who each person is in the tree first: changing it lists their changes again. Then tick what is
@@ -110,7 +110,7 @@ is unticked, with what the tree has. A change for someone new is made only with 
       <input name="name:{{ row.id }}" form="who" data-names data-names-go autocomplete="off" placeholder="{{ _('or someone else') }}"
         aria-label="{{ _('Someone else in the tree') }}">
       {%- if m.choice %} <a href="/person/{{ m.choice }}">{% trans %}their page{% endtrans %}</a>{% endif %}
-      <span class="hint inline"><span class="how">{{ how_words.get(m.how, m.how) }}</span> {{ m.why }}</span>
+      <span class="hint inline"><span class="how">{{ how_words.get(m.how, m.how) }}</span> {{ m.why|kept }}</span>
       {%- endif %}
     </p>
     {%- for w in row.warnings %}<p class="note problem">{{ w }}</p>{% endfor %}
@@ -118,9 +118,9 @@ is unticked, with what the tree has. A change for someone new is made only with 
     <ul class="read-changes">
       {%- for c in row.changes %}
       <li><label><input type="checkbox" name="do[]" value="{{ c.key }}"{% if c.on %} checked{% endif %}
-        {%- if c.needs %} data-needs="{{ c.needs|join(' ') }}"{% endif %}> {{ c.text }}</label>
-        {%- if c.now %} <span class="hint inline now">{{ c.now }}</span>{% endif %}
-        {%- if c.why %} <span class="hint">{{ c.why }}</span>{% endif %}</li>
+        {%- if c.needs %} data-needs="{{ c.needs|join(' ') }}"{% endif %}> {{ c.text|kept }}</label>
+        {%- if c.now %} <span class="hint inline now">{{ c.now|kept }}</span>{% endif %}
+        {%- if c.why %} <span class="hint">{{ c.why|kept }}</span>{% endif %}</li>
       {%- endfor %}
     </ul>
     {%- else %}
@@ -132,7 +132,7 @@ is unticked, with what the tree has. A change for someone new is made only with 
   <h3>{% trans %}Named, but not added{% endtrans %} <small>{{ proposal.unplaced|length }}</small></h3>
   <p class="meta">{% trans %}The text doesn't say enough to put them in the tree, or has them as someone who isn't family. Add them on
     a relative's page when you know more.{% endtrans %}</p>
-  <ul class="read-unplaced">{% for u in proposal.unplaced %}<li>{{ u.name }} <span class="hint inline">{{ u.why }}</span></li>{% endfor %}</ul>
+  <ul class="read-unplaced">{% for u in proposal.unplaced %}<li>{{ u.name }} <span class="hint inline">{{ u.why|kept }}</span></li>{% endfor %}</ul>
   {%- endif %}
   {%- set left_out = proposal.people|selectattr("skip")|list %}
   {%- if left_out %}

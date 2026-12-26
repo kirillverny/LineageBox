@@ -255,11 +255,12 @@ comes out exactly as it is written. New text is written this way from the start:
 {"name": name}}`. An error is written as it is, with its values beside it: `raise Problem("No one called %(name)s
 here.", name=name)`; an f-string stays English, as pybabel can't read it. A relationship goes through the `kinship`
 filter and a family tree's date through `gdate`, a photo's set by hand
-through `photo_date`. A change's summary (`changes.tracking`) is stored, so it stays
-English. A request's language is set for
+through `photo_date`. A change's summary (`changes.tracking`), a line of
+the activity list and a service's problem are stored, so they stay English: add the sentence to `kept.py`, which says
+it in the reader's language (`tests/test_kept_sentences.py` fails until it is there). A request's language is set for
 the whole request (the gate in `web/app.py`), so code that runs for a request speaks the visitor's language without
-being told it; `pages.cfg` already reads every `.py` file for `gettext()` and `N_()`. Text the worker makes with no
-request (activity lines, New for you's events) has to be kept as a message and its values, and translated when a page
+being told it; `pages.cfg` already reads every `.py` file for `gettext()` and `N_()`. Other text the worker makes with no
+request (New for you's events) has to be kept as a message and its values, and translated when a page
 shows it, as help.py's tables are.
 
 `tests/test_i18n.py` renders a set of pages in a made-up language whose every message holds quotes and apostrophes,

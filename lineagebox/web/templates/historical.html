@@ -33,7 +33,7 @@ are copied out so that they can be read here and found by searching.{% endtrans 
     <img src="/t/{{ intro.sha256 }}" alt="" width="120" height="156">
     <span class="paper-what">
       <span class="paper-title">{{ intro.title }}</span>
-      <span class="meta">{{ intro.kind }}{% if intro.written %} · {{ intro.written }}{% endif %}{% if intro.anniversary %} · <b>{% trans %}written on this day{% endtrans %}</b>{% endif %}</span>
+      <span class="meta">{{ intro.kind|label }}{% if intro.written %} · {{ intro.written }}{% endif %}{% if intro.anniversary %} · <b>{% trans %}written on this day{% endtrans %}</b>{% endif %}</span>
       {%- if intro.about %}
       <span class="introduction-about">
         {%- for a in intro.about %}{% if not loop.first %}, {% endif %}{% if a.kin and a.kin != "you" %}{% trans kin=a.kin|kinship, name=a.name %}your {{ kin }} {{ name }}{% endtrans %}{% elif a.kin == "you" %}{% trans %}you{% endtrans %}{% else %}{{ a.name }}{% endif %}{% if a.years %} <span class="meta">({{ a.years }})</span>{% endif %}{% endfor %}</span>
@@ -147,7 +147,7 @@ are copied out so that they can be read here and found by searching.{% endtrans 
   <div class="search-group" role="group" aria-label="{{ _('Kinds') }}">
     <span class="facet-label">{% trans %}Kinds{% endtrans %}</span>
     {%- for name, n in facets.kinds %}
-    <a class="search-chip" href="{{ href(kind=name) }}"{% if kind == name %} aria-current="true"{% endif %}>{{ name }} <small>{{ n|number }}</small></a>
+    <a class="search-chip" href="{{ href(kind=name) }}"{% if kind == name %} aria-current="true"{% endif %}>{{ name|label }} <small>{{ n|number }}</small></a>
     {%- endfor %}
   </div>
   {%- endif %}
@@ -165,7 +165,7 @@ are copied out so that they can be read here and found by searching.{% endtrans 
 <div class="search-chips" role="group" aria-label="{{ _('Showing only') }}">
   {%- if nobody %}<a class="search-chip on" href="{{ href(nobody=None) }}">{% trans %}Not linked to anyone{% endtrans %} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
   {%- if folder_name %}<a class="search-chip on" href="{{ href(folder='') }}">{{ folder_name }} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
-  {%- if kind %}<a class="search-chip on" href="{{ href(kind='') }}">{{ kind }} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
+  {%- if kind %}<a class="search-chip on" href="{{ href(kind='') }}">{{ kind|label }} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
   {%- if decade %}<a class="search-chip on" href="{{ href(decade='') }}">{% if decade == undated %}{% trans %}No date{% endtrans %}{% else %}{% trans d=decade %}{{ d }}s{% endtrans %}{% endif %} <span aria-hidden="true">×</span><span class="vh"> {% trans %}(take off){% endtrans %}</span></a>{% endif %}
   <a class="search-chip quiet" href="/historical{% if by_person %}?all=1{% endif %}">{% trans %}Show all{% endtrans %}</a>
 </div>
@@ -197,7 +197,7 @@ paper, or read wrong by the AI.{% endtrans %}</p>
       <img src="/t/{{ p.sha256 }}" alt="" loading="lazy" width="80" height="104">
       <span class="paper-what">
         <span class="paper-title">{{ p.title }}</span>
-        <span class="meta">{{ p.kind }}
+        <span class="meta">{{ p.kind|label }}
           {%- if p.written %} · {{ p.written }}{% endif %}
           {%- if p.sender %} · {% trans who=p.sender %}from {{ who }}{% endtrans %}{% endif %}
           {%- if p.recipient %} · {% trans who=p.recipient %}to {{ who }}{% endtrans %}{% endif %}

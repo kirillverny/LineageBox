@@ -14,9 +14,9 @@ versions can't open the updated one.
 
 - **LineageBox in Japanese, Korean and Russian.** The round button at the top → **Language** has them beside English, and
   each person's choice goes with their account to every phone and computer they sign in on. Until they pick one, the
-  site speaks the language their browser asks for. The help, dates, relationships, life events and most messages are
-  translated; the AI still describes photos in English, and dates are typed in English
-  ([translating](docs/translating.md#what-is-translated)).
+  site speaks the language their browser asks for. The help, dates, relationships, life events, Recent changes and
+  the messages are translated, and dates can be typed in each of them (`около 1932`, `1932年ごろ`, `1932년경`); the AI
+  still describes photos in English ([translating](docs/translating.md#what-is-translated)).
 - **Towns, regions and countries in each person's language.** A photo with GPS says Кемерово, 東京都 or 서울특별시 to those who
   use the site in Russian, Japanese or Korean, under photos, on the map and in journeys, and **Find a place** finds towns
   by those names too. A town that GeoNames has no such name for keeps its usual one, and a name your family gave a place

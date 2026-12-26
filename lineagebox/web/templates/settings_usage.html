@@ -80,7 +80,7 @@
   </details>
   {%- endif %}
   {%- if usage.last.problem %}
-  <p class="note problem">{% trans at=usage.last.tried_at|date, problem=usage.last.problem %}The last try, on {{ at }}: {{ problem }}
+  <p class="note problem">{% trans at=usage.last.tried_at|date, problem=usage.last.problem|kept %}The last try, on {{ at }}: {{ problem }}
     It is tried again the next day.{% endtrans %}</p>
   {%- endif %}
   {%- if usage.next_json %}

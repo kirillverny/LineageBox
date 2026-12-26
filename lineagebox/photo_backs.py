@@ -494,10 +494,10 @@ def read(con: sqlite3.Connection, cfg, back_id: int, client=None) -> sqlite3.Row
             except (CutOff, ValueError):
                 raise Problem("The AI's answer didn't make sense.") from None
             except OllamaError as e:
-                raise Problem(f"The AI couldn't read it: {e}") from None
+                raise Problem("The AI couldn't read it: %(why)s", why=e) from None
             except httpx.HTTPError as e:
-                raise Away(f"The AI isn't answering ({type(e).__name__}). Is the computer it runs on switched "
-                           "on?") from None
+                raise Away("The AI isn't answering (%(error)s). Is the computer it runs on switched on?",
+                           error=type(e).__name__) from None
             tries.append(_answer(turn, answer, usage.tokens, latest, day_first, south))
             if tries[0]["rank"][:2] == (True, True) and tries[0]["up"] >= SURE_UP:
                 break  # the right way up, and its date reads: the other way up won't read better

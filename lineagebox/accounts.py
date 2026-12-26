@@ -64,7 +64,7 @@ def add(con: sqlite3.Connection, email: str, person_id: int | None, role: str = 
     if person_id is not None and not con.execute("SELECT 1 FROM person WHERE id = ?", (person_id,)).fetchone():
         raise Problem("No such person.")
     if con.execute("SELECT 1 FROM account WHERE email = ?", (email,)).fetchone():
-        raise Problem(f"{email} already has an account.")
+        raise Problem("%(email)s already has an account.", email=email)
     # never a removed account's number, as SQLite would give: what is kept for undo names accounts by it (what was
     # shared with one, an exception to whom it sees)
     account_id = max(con.execute("SELECT coalesce(max(id), 0) FROM account").fetchone()[0],
@@ -268,7 +268,7 @@ def google_finish(code: str, keep: dict, client_id: str, client_secret: str, red
                                           "redirect_uri": redirect_uri, "grant_type": "authorization_code",
                                           "code_verifier": keep["verifier"]})
     except httpx.HTTPError as e:
-        raise Problem(f"Google could not be reached ({e}). Try again in a moment.") from None
+        raise Problem("Google could not be reached (%(why)s). Try again in a moment.", why=e) from None
     if r.status_code != 200:
         try:
             refused = str(r.json().get("error") or "")
@@ -361,12 +361,12 @@ def google_check(client_id: str, client_secret: str, redirect_uri: str, http: ht
             "redirect_uri": redirect_uri, "grant_type": "authorization_code"})
         refused = str(r.json().get("error") or "")
     except (httpx.HTTPError, ValueError) as e:
-        raise Problem(f"Google could not be reached ({type(e).__name__}).") from None
+        raise Problem("Google could not be reached (%(error)s).", error=type(e).__name__) from None
     if refused == "invalid_client":
         raise Problem("Google doesn't know this client ID and secret together: copy both again from its Clients page.")
     if refused == "redirect_uri_mismatch":
-        raise Problem(f"Google knows the client, but it doesn't list {redirect_uri}: add it to the client's "
-                      "Authorized redirect URIs.")
+        raise Problem("Google knows the client, but it doesn't list %(redirect_uri)s: add it to the client's "
+                      "Authorized redirect URIs.", redirect_uri=redirect_uri)
     return ("Google knows this client and its secret. Now try Sign in with Google from a private browser window: if "
             "Google says redirect_uri_mismatch, add the address above to the client's redirect URIs.")
 

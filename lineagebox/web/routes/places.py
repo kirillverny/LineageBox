@@ -124,7 +124,7 @@ def place_target(kind: str = Query(pattern="^(image|folder|album|start|end)$"), 
         if img is None:
             raise HTTPException(404, "No such photo")
         where = places.photo_place(c, id, img)
-        return {"kind": kind, "id": id, "sha": img["sha256"], "title": "this photo", "back": f"/image/{id}",
+        return {"kind": kind, "id": id, "sha": img["sha256"], "title": gettext("this photo"), "back": f"/image/{id}",
                 "lat": where["lat"] if where else None, "lon": where["lon"] if where else None,
                 "how": where["how"] if where else None, "label": where["label"] if where else None,
                 "by_hand": bool(where and where["how"] == "photo"),
@@ -138,7 +138,8 @@ def place_target(kind: str = Query(pattern="^(image|folder|album|start|end)$"), 
             raise HTTPException(404, "No photos in that album")
         first = catalog.image(c, ids[0])
         return {"kind": kind, "id": id, "ids": ids, "sha": first["sha256"] if first else None,
-                "title": f"the {_photos(len(ids))} of “{album['name']}”", "back": f"/album/{id}",
+                "title": gettext("the %(photos)s of “%(album)s”") % {"photos": _photos(len(ids)), "album": album["name"]},
+                "back": f"/album/{id}",
                 "lat": None, "lon": None, "how": None, "label": None, "by_hand": False}
     if v.limited:
         raise HTTPException(404, "No such folder")
@@ -147,10 +148,10 @@ def place_target(kind: str = Query(pattern="^(image|folder|album|start|end)$"), 
         raise HTTPException(404, "No such folder")
     spot = c.execute("SELECT lat, lon, name FROM folder_place WHERE folder_id = ?", (id,)).fetchone()
     called = towns.called(spot["name"], spot["lat"], spot["lon"]) if spot else None
-    return {"kind": kind, "id": id, "sha": None, "title": f"the folder {folder['name'] or folder['path']}",
-            "back": f"/folder/{id}", "lat": spot["lat"] if spot else None, "lon": spot["lon"] if spot else None,
+    return {"kind": kind, "id": id, "sha": None, "back": f"/folder/{id}", "lat": spot["lat"] if spot else None, "lon": spot["lon"] if spot else None,
             "how": "folder" if spot else None,
             "label": (called or places.HandPlaces(c).label(spot["lat"], spot["lon"])) if spot else None,
+            "title": gettext("the folder %(name)s") % {"name": folder["name"] or folder["path"]},
             "by_hand": spot is not None, "called": called or None}
 
 

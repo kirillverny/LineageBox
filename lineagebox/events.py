@@ -15,7 +15,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import date
 
-from lineagebox import errors, i18n
+from lineagebox import date_words, errors, i18n
 from lineagebox.i18n import N_, gettext, pgettext
 
 # GEDCOM 7 event tags people can add, with what the pages call them, roughly in the order of a life. BIRT and DEAT
@@ -79,7 +79,7 @@ def parse_date(text: str, day_first: bool = False) -> Date | None:
     (month first, or with day_first day first), "Jun 1984", "1984", "about 1950", "c.1950", "before 1960", "between
     1950 and 1955", "1950-1955", "from 1950", "ABT 1950". None for an empty one. Raises Problem for one it can't read,
     or a range that ends before it starts."""
-    text = " ".join(str(text or "").replace(",", " ").split())
+    text = " ".join(date_words.english(str(text or "")).replace(",", " ").split())
     if not text:
         return None
     low = text.lower()
@@ -503,6 +503,13 @@ def ages(con: sqlite3.Connection, img, person_ids, born: dict[int, str] | None =
         return out
     taken = date.fromisoformat(img["taken_at"][:10])
     return {pid: a for pid in person_ids if pid and (a := age(born.get(pid), taken))}
+
+
+def say_age(age: str | None) -> str:
+    """age() or one of ages(), in the viewer's language, to read only."""
+    if not age or not age.startswith("about "):
+        return age or ""
+    return pgettext("an age", "about {age}").format(age=age.removeprefix("about "))
 
 
 def age(birth_sort: str | None, on: date) -> str | None:

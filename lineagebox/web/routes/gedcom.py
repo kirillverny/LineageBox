@@ -31,7 +31,7 @@ async def import_gedcom(request: Request, name: str = "family.ged", c=Depends(co
     async for chunk in request.stream():
         raw += chunk
         if len(raw) > gedcom_import.MOST:
-            raise HTTPException(413, f"That file is over {gedcom_import.MOST // 2**20} MB.")
+            raise HTTPException(413, gettext("That file is over %(n)s MB.") % {"n": gedcom_import.MOST // 2**20})
     if not raw:
         raise HTTPException(400, "Pick a GEDCOM file.")
     try:
@@ -111,8 +111,8 @@ def import_apply(import_id: int, body: dict | None = None, c=Depends(con)):
             saved = gedcom_import.load(c, import_id)[2] != found[2]
         gedcom_import.apply(c, import_id)
     except (gedcom_import.Problem, family.Problem, events.Problem, people.Problem) as e:
-        raise HTTPException(400, f"{e} (Your choices are saved: load the page again to see what they need.)" if saved
-                            else str(e)) from None
+        raise HTTPException(400, gettext("%(why)s (Your choices are saved: load the page again to see what they need.)")
+                            % {"why": e} if saved else str(e)) from None
     return {"go": f"/family/import/{import_id}"}
 
 

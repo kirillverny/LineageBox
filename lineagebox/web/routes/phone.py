@@ -11,8 +11,8 @@ LineageBox are posted to /upload/shared; the service worker keeps them on the ph
 sends them as any picked file (routes/uploads.py). Should a share reach the server instead (the service worker not
 running yet), the page says to pick them again.
 """
-from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from lineagebox.web.common import HERE, MEMBER, PUBLIC
 from lineagebox.web.deps import site
@@ -22,6 +22,7 @@ router = APIRouter()
 ACCESS = {
     "/manifest.webmanifest": PUBLIC,
     "/sw.js": PUBLIC,
+    "/offline": PUBLIC,
     "/upload/shared": MEMBER,
 }
 BODIES = {"/upload/shared": None}  # what a phone shares, however big: never read, only sent on to Upload
@@ -54,13 +55,20 @@ def web_manifest():
 
 
 @router.get("/sw.js")
-def service_worker(s: Site = Depends(site)):
-    """The service worker, with this version's number in it: the browser compares it byte for byte, so after an update
-    the new one takes over and drops the old copies of the site's files. At the root, so that it looks after every
+def service_worker(request: Request, s: Site = Depends(site)):
+    """The service worker, with this version's number and the visitor's language in it: the browser compares it byte
+    for byte, so after an update the new one takes over and drops the old copies of the site's files, and after a
+    change of language it keeps the offline page (offline) in that one. At the root, so that it looks after every
     page (and the share sheet's post); asked for anew every time (no-cache)."""
     script = (HERE / "static" / "sw.js").read_text(encoding="utf-8").replace(
-        "__VERSION__", s.templates.env.globals["static_version"])
+        "__VERSION__", s.templates.env.globals["static_version"]).replace("__LANGUAGE__", request.state.language)
     return Response(script, media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/offline", response_class=HTMLResponse)
+def offline(s: Site = Depends(site)):
+    """The page the service worker keeps to show when the server can't be reached, in the visitor's language."""
+    return s.templates.get_template("offline.html").render()
 
 
 @router.post(SHARED)

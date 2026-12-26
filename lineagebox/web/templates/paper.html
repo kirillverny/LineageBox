@@ -5,7 +5,7 @@
 <p class="crumbs"><a href="/historical">{% trans %}Historical{% endtrans %}</a>
   {%- if collection %} › <a href="/historical?folder={{ collection.id }}">{{ collection.name or collection.path or "/" }}</a>{% endif %}</p>
 <h1>{{ paper.title }}</h1>
-<p class="meta">{{ paper.kind }}
+<p class="meta">{{ paper.kind|label }}
   {%- if paper.written %} · {% trans when=paper.written %}written {{ when }}{% endtrans %}{% endif %}
   {%- if paper.sender %} · {% trans who=paper.sender %}from {{ who }}{% endtrans %}{% endif %}
   {%- if paper.recipient %} · {% trans who=paper.recipient %}to {{ who }}{% endtrans %}{% endif %}
@@ -15,7 +15,7 @@
   {%- if download %}<a class="button" href="/original/{{ download }}" download>{% trans %}Download the original{% endtrans %}</a>{% endif %}
   <a class="button quiet" href="/image/{{ paper.image_id }}" title="{{ _('Faces, tags, comments and sharing, as for a photo') }}">{% trans %}Open as a photo{% endtrans %}</a>
 </p>
-{% if paper.unreadable %}<p class="note">{% trans why=paper.unreadable %}This is {{ why }}{% endtrans %}</p>{% endif %}
+{% if paper.unreadable %}<p class="note">{% trans why=paper.unreadable|kept %}This is {{ why }}{% endtrans %}</p>{% endif %}
 {% if paper.summary %}<p class="paper-summary">{{ paper.summary }}{% if paper.source == "auto" %} <span class="hint">{% trans %}(the AI's summary){% endtrans %}</span>{% endif %}</p>{% endif %}
 
 <section class="paper-people" aria-labelledby="paper-people-h">

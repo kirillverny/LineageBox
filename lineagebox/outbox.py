@@ -22,7 +22,7 @@ import json
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from lineagebox import clock, settings
+from lineagebox import clock, kept, settings
 from lineagebox.catalog import VISIBLE
 from lineagebox.i18n import gettext, joined, ngettext, number, size
 
@@ -513,5 +513,5 @@ def alert(kind: str, data: dict) -> dict:
                              n) % {"n": number(named)}
         text += gettext(": Cleanup → Private papers")
         return {"text": text, "href": "/cleanup/private", "photos": [], "faces": []}
-    return {"text": f"{data.get('service', 'A service')}: {data.get('message', '')}", "href": "/status",
-            "photos": [], "faces": []}
+    return {"text": f"{gettext(data.get('service') or 'A service')}: {kept.say(data.get('message'))}",
+            "href": "/status", "photos": [], "faces": []}
