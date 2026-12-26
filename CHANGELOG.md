@@ -14,7 +14,8 @@ versions can't open the updated one.
 
 - **A photo turns over to the back of the print.** Attach a scan of its back on the photo's page, under **The back of
   the print**, and **⇄ Turn over** (or **b**) turns the photo over to what is written there. Backs a scanner saved
-  beside their fronts turn over too. The scans are in the nightly backup and in the export
+  beside their fronts turn over too. Backs already in your folders are found by the end of their names, such as
+  `_back` (**Settings → Folders → Backs of prints**), and are no longer listed between the photos. The scans are in the nightly backup and in the export
   ([a photo's page](docs/user-guide.md#a-photos-page)).
 
 ## 1.17.0 (2026-12-24)

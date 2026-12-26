@@ -273,7 +273,8 @@ member's search finds them only on photos they see.
 
 The scan of a photo's back (`back_scans.py`) is read through the scoped `back_scan` view, with its photo, and served by
 `/back-scan/{id}` only through it. A back the scanner saved is a photo of its own: the front turns over to it only for
-someone who may open that photo.
+someone who may open that photo. One named as a back (`image.back_of`) goes with its front, like a Live Photo's clip:
+seen by whoever sees the front, hidden with it.
 
 Written sources (`documents.py`) are read through the scoped `source_citation` view: citations for people the member
 sees, or for life events they see; `source` holds the sources those cite, and the ones the member added. So a source

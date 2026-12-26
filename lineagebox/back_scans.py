@@ -10,18 +10,22 @@ Anyone who sees the photo sees its back, and may attach one when it has none; wh
 another in its place or take it away. Taking one away only hides it (removed_at), so Undo (changes.py) can bring it
 back; KEEP_REMOVED_DAYS later the worker deletes it and its file for good (purge).
 
-A print scanned front and back by a scanner that names the two alike has its back in the library already, found by its
-name (photo_backs.py): its page turns over to that one, and one attached by hand goes before it.
+A back may be in the library already, as a file of its own beside its front. Named the way Settings → Folders → Backs of
+prints says (Name_front.jpg and Name_back.jpg), pair() points it at its front (image.back_of): the front turns over to
+it, and catalog.VISIBLE leaves it out of every grid, count and search, as a Live Photo's clip (live.py). The backs of an
+Epson FastFoto (photo_backs.py) stay photos of their own, for Cleanup to read; their fronts turn over to them too. One
+attached by hand goes before either.
 """
 import hashlib
 import os
 import secrets
 import sqlite3
+import unicodedata
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from lineagebox import clock, errors, media, photo_backs, tools
-from lineagebox.catalog import VISIBLE
+from lineagebox.catalog import ON_SHARE, ORIGIN, VISIBLE
 from lineagebox.comments import may_change  # noqa: F401 (whoever attached a scan, or an admin: as a comment)
 from lineagebox.config import Config
 
@@ -59,15 +63,59 @@ def of(con: sqlite3.Connection, image_id: int) -> sqlite3.Row | None:
 
 def other_side(con: sqlite3.Connection, image_id: int) -> dict | None:
     """What a photo's page shows when the photo is turned over: {"src": the picture's address, "scan": the scan
-    attached by hand, or None for a back the scanner saved beside its front}. None when it has no back to show. On a
+    attached by hand, or None for a back that is a photo beside its front, "id"}. None when it has no back to show. On a
     member's connection, a back beside its front only when they may open it as a photo too, as its link on the page."""
     if (scan := of(con, image_id)) is not None:
-        return {"src": f"/back-scan/{scan['id']}", "scan": scan}
-    found = con.execute(f"""SELECT i.sha256 FROM photo_back p JOIN back_reading r ON r.image_id = p.back_id
+        return {"src": f"/back-scan/{scan['id']}", "scan": scan, "id": None}
+    found = con.execute(f"SELECT i.id, i.sha256 FROM image i WHERE i.back_of = ? AND {ON_SHARE} ORDER BY i.id",
+                        (image_id,)).fetchone() or con.execute(f"""
+                            SELECT i.id, i.sha256 FROM photo_back p JOIN back_reading r ON r.image_id = p.back_id
                             JOIN image i ON i.id = p.back_id
                             WHERE p.front_id = ? AND r.paper >= ? AND {VISIBLE}""",
                         (image_id, photo_backs.PAPER)).fetchone()
-    return {"src": f"/p/{found['sha256']}", "scan": None} if found else None
+    return {"src": f"/p/{found['sha256']}", "scan": None, "id": found["id"]} if found else None
+
+
+def _name(path: str) -> str:
+    """A file's name without its extension, for comparing: in one case, and its accents one way (a Mac's differ)."""
+    return unicodedata.normalize("NFC", os.path.splitext(path.rpartition("/")[2])[0]).casefold()
+
+
+def pair(con: sqlite3.Connection, cfg: Config) -> int:
+    """Point each photo whose file is named as a back (cfg.back_ending) at the photo of the same name beside it, with
+    cfg.front_ending or without an ending, in the folder they came from; and let go of those that no longer are one:
+    the front gone from beside it, or the endings changed on the Settings page. Returns how many changed."""
+    ending, front_ending = _name(cfg.back_ending), _name(cfg.front_ending)
+    now = dict(con.execute("SELECT id, back_of FROM image WHERE back_of IS NOT NULL").fetchall())
+    found: dict[int, int] = {}
+    if ending:
+        photos = {}  # (folder, name) -> the photo
+        for r in con.execute(f"""SELECT f.image_id, f.path, {ORIGIN} AS folder FROM file f
+                                 JOIN image i ON i.id = f.image_id
+                                 WHERE NOT f.missing AND i.media = 'photo' AND i.error IS NULL
+                                 AND i.page_of IS NULL ORDER BY f.path"""):
+            photos.setdefault((r["folder"], _name(r["path"])), r["image_id"])
+        backs = {key: image_id for key, image_id in photos.items() if key[1].endswith(ending)}
+        taken = set(backs.values())  # a back is no front
+        for (folder_id, name), image_id in backs.items():
+            stem = name.removesuffix(ending)
+            front = photos.get((folder_id, stem + front_ending)) or photos.get((folder_id, stem))
+            if front is not None and front not in taken:
+                found.setdefault(image_id, front)
+    changes = [(found.get(i), i) for i in sorted(now.keys() | found.keys()) if found.get(i) != now.get(i)]
+    if not changes:
+        return 0
+    try:
+        con.executemany("UPDATE image SET back_of = ? WHERE id = ?", changes)
+        # out of the People page's groups of unnamed faces, as a Live Photo's clip is (live.pair)
+        con.executemany("UPDATE face SET cluster_id = NULL WHERE image_id = ?", ((i,) for front, i in changes if front))
+        con.commit()
+    except sqlite3.OperationalError as e:  # the catalog busy: they are paired on the next pass
+        con.rollback()
+        if "locked" not in str(e):
+            raise
+        return 0
+    return len(changes)
 
 
 def attach(con: sqlite3.Connection, cfg: Config, image_id: int, received: Path, account_id: int | None) -> int:

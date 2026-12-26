@@ -12,3 +12,8 @@ CREATE TABLE back_scan (
   removed_at TEXT                                                     -- taken away: hidden, its file kept a while
 );
 CREATE INDEX back_scan_image ON back_scan(image_id);
+
+-- A photo that is the back of another by its file's name (Settings → Folders → Backs of prints: back_scans.pair): the
+-- photo it is the back of, which turns over to it. Like a Live Photo's clip, it is shown only through that one.
+ALTER TABLE image ADD COLUMN back_of INTEGER REFERENCES image(id) ON DELETE SET NULL;
+CREATE INDEX image_back_of ON image(back_of) WHERE back_of IS NOT NULL;

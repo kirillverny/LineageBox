@@ -33,6 +33,7 @@ EDITABLE += ("partners_share",)  # Settings → Family accounts: couples share w
 EDITABLE += ("memories_keep", "memories_unit")  # Settings → Browsing: how long Home's memories are kept (home.py)
 EDITABLE += ("google_relay",)  # Family accounts: Sign in with Google through ourplace.here (address.py)
 EDITABLE += ("photo_backs",)  # Settings → Folders: the backs of prints scanned front and back (photo_backs.py)
+EDITABLE += ("back_ending", "front_ending")  # Settings → Folders: backs of prints by their file names (back_scans.py)
 EDITABLE += ("telemetry_send",)  # Settings → Usage reports: the parts of the daily report (telemetry.py)
 SCHEDULES =("always", "hours", "paused")
 TURN_LEVELS = ("sure", "more", "off")  # Cleanup → Turned photos, see orientation.py
@@ -675,6 +676,16 @@ _CHECKS["whisper_language"] = _whisper_language
 _CHECKS.update(memories_keep=_ranged("memories_keep", "How long memories are kept"), memories_unit=_memories_unit)
 _CHECKS["google_relay"] = _switch
 _CHECKS["photo_backs"] = _switch
+
+
+def _ending(value, cfg: Config) -> str:
+    ending = str(value or "").strip()
+    if len(ending) > 40 or any(c in ending for c in "/\\."):
+        raise Invalid("The end of a file's name comes without its folder and extension, like _back.")
+    return ending
+
+
+_CHECKS.update(back_ending=_ending, front_ending=_ending)
 
 
 def _telemetry_send(value, cfg: Config) -> tuple[str, ...]:

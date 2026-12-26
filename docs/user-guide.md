@@ -587,6 +587,11 @@ opens the photo, and ↗ still opens it in a new tab. On a phone or tablet, hold
   turned over; whoever attached it, or an admin, can pick another or take it off (**Undo** brings it back for a month).
   The scan is kept in LineageBox's catalog folder, never in your photo folders. A back your scanner saved beside its
   front ([backs of prints](#dates)) turns over too, for those who may see that back.
+  Backs that are in your folders already, scanned and named by you, needn't be attached: under **Settings → Folders →
+  Backs of prints**, say how their names end, such as `_back`, and those of their fronts, such as `_front`.
+  `Letter_back.jpg` is then the back of `Letter_front.jpg`, or of `Letter.jpg`, in the same folder. The front turns
+  over to it, whoever sees the front sees it, and it is no longer listed as a photo of its own; the files stay as they
+  are. A back whose front isn't there is listed as before, and so are all of them when you empty the box.
 - **The side panel** starts with when and where it was taken (**Change the date** under them), then its caption, the
   people in it, the AI's description, and comments and stories; similar photos, albums, details, the files and tools
   come after. **People** says how many faces are still unnamed, and shows each one, ready to name. In a crowd, more

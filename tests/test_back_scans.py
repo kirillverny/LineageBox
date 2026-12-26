@@ -1,6 +1,7 @@
 """Scans of the backs of photos: attached on a photo's page, shown when the photo is turned over, changed and taken away
 by whoever attached them (or an admin), undone, tidied away, backed up and exported; and a back the scanner saved beside
 its front, which its page turns over to as well."""
+import dataclasses
 import io
 import json
 import zipfile
@@ -10,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from lineagebox import accounts, back_scans, backup, export, settings
+from lineagebox import access, accounts, back_scans, backup, export, settings
 from lineagebox.ingest import ingest
 from lineagebox.scan import scan
 from lineagebox.web import app as webapp
@@ -119,7 +120,7 @@ def test_a_back_the_scanner_saved_turns_over_too(cfg, con, photo, home):
     con.execute("UPDATE back_reading SET paper = 0.99")
     con.commit()
     page = home.get(f"/image/{photo}").text
-    assert "data-turn-over" in page and f'src="/p/{other["sha256"]}"' in page and 'id="back"' not in page
+    assert "data-turn-over" in page and f'src="/p/{other["sha256"]}"' in page and "data-back-pick" not in page
     scan_id = attach(home, photo).json()["id"]
     assert back_scans.other_side(con, photo)["src"] == f"/back-scan/{scan_id}"
 
@@ -185,3 +186,64 @@ def test_turning_a_photo_over_in_a_browser(chromium, cfg, con, library, tmp_path
         page.goto("about:blank")
     page.close()
     assert wrong == []
+
+
+def test_backs_named_as_such_are_shown_through_their_fronts(cfg, con, library, tmp_path):
+    folder = library / "Album"
+    folder.mkdir()
+    for n, name in enumerate(("Farm_front.jpg", "Farm_BACK.jpg", "Lake.jpg", "Lake_back.png", "Lone_back.jpg",
+                              "Farm_2.jpg")):
+        Image.new("RGB", (60, 40), (n * 40, 90, 200 - n * 30)).save(folder / name)
+    cfg = dataclasses.replace(cfg, back_ending="_back", front_ending="_front")
+
+    def look(cfg):
+        scan(con, cfg)
+        ingest(con, cfg, show_progress=False)
+        return {r["name"]: (r["id"], r["back_of"]) for r in con.execute(
+            "SELECT i.id, i.back_of, replace(f.path, 'lib/Album/', '') AS name FROM file f JOIN image i "
+            "ON i.id = f.image_id WHERE f.path LIKE 'lib/Album/%' AND NOT f.missing")}
+    look(dataclasses.replace(cfg, back_ending=""))
+    assert con.execute("SELECT count(*) FROM image WHERE back_of IS NOT NULL").fetchone()[0] == 0  # nobody asked for it
+    now = look(cfg)
+    assert {name: of for name, (_, of) in now.items() if of} == {
+        "Farm_BACK.jpg": now["Farm_front.jpg"][0], "Lake_back.png": now["Lake.jpg"][0]}
+    client = TestClient(webapp.create_app(cfg), client=LAN)
+    album = con.execute("SELECT id FROM folder WHERE path = 'lib/Album'").fetchone()[0]
+    page = client.get(f"/folder/{album}").text
+    assert all((f'/image/{i}"' in page or f"/image/{i}?" in page) == (of is None) for i, of in now.values())
+    front, the_back = now["Farm_front.jpg"][0], now["Farm_BACK.jpg"][0]
+    page = client.get(f"/image/{front}").text
+    assert "data-turn-over" in page and f'href="/image/{the_back}"' in page
+    assert f'href="/image/{front}"' in client.get(f"/image/{the_back}").text
+    assert back_scans.pair(con, cfg) == 0  # nothing new: nothing written
+    (folder / "Farm_front.jpg").unlink()  # its front gone from beside it, it is a photo of its own again
+    now = look(cfg)
+    assert now["Farm_BACK.jpg"][1] is None and now["Lake_back.png"][1]
+    assert {of for _, of in look(dataclasses.replace(cfg, back_ending="")).values()} == {None}
+
+
+def test_the_ends_of_names_are_checked_as_they_are_saved(cfg, con):
+    settings.save(con, cfg, {"back_ending": " _оборот ", "front_ending": "_лицо"})
+    now = settings.current(con, cfg)
+    assert (now.back_ending, now.front_ending) == ("_оборот", "_лицо")
+    for wrong in ("_back.jpg", "backs/x", "x" * 41):
+        with pytest.raises(settings.Invalid):
+            settings.save(con, cfg, {"back_ending": wrong})
+
+
+def test_whoever_sees_a_front_sees_its_back(cfg, con, library):
+    """Its back is hidden with it, and otherwise seen with it, though nobody is named on a back."""
+    fam = fx.build(con, cfg, library)
+    front, the_back = fam["photos"]["cora_bart.jpg"], fam["photos"]["rex.jpg"]
+    con.execute("DELETE FROM face WHERE image_id = ?", (the_back,))
+    con.execute("DELETE FROM image_person WHERE image_id = ?", (the_back,))
+    con.execute("UPDATE image SET back_of = ? WHERE id = ?", (front, the_back))
+    con.commit()
+    cora = accounts.add(con, "cora@example.com", fam["people"]["Cora"], "member")
+
+    def sees():
+        return access.compute(con, dict(con.execute("SELECT * FROM account WHERE id = ?", (cora,)).fetchone())).images
+    assert {front, the_back} <= sees()
+    con.execute("UPDATE image SET hidden = 1 WHERE id = ?", (front,))
+    con.commit()
+    assert not {front, the_back} & sees()

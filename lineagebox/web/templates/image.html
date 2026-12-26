@@ -371,6 +371,9 @@
     {% endif %}
     <div class="like-part" data-later="/image/{{ img.id }}/like"></div>{# More like this: _like_this.html #}
 
+    {% if img.back_of %}
+    <p class="note"><a href="/image/{{ img.back_of }}">{% trans %}This is the back of another photo: open its front{% endtrans %}</a></p>
+    {% endif %}
     {% if img.page_of %}
     <p class="note">{% trans %}This is a page of a document of several pages.{% endtrans %}
       <a href="/historical/{{ img.page_of }}">{% trans %}Read the whole document{% endtrans %}</a></p>
@@ -426,13 +429,13 @@
       </form>
     </details>
 
-    {#- the scan of its back (back_scans.py): attached by anyone who sees the photo, changed by whoever attached it. A
-        back the scanner saved beside its front is a photo of its own, seen from "On its back" above #}
-    {%- if img.media == "photo" and not img.error and (not other_side or other_side.scan) %}
+    {#- the scan of its back (back_scans.py): attached by anyone who sees the photo, changed by whoever attached it; or
+        the photo beside it that is its back #}
+    {%- if img.media == "photo" and not img.error and not img.back_of %}
     <details class="info-panel" id="back">
       <summary><h2>{% trans %}The back of the print{% endtrans %}</h2> <span class="hint inline">{{ _("scanned") if other_side else _("no scan of it yet") }}</span></summary>
       {%- if other_side %}
-      <p><a href="{{ other_side.src }}/original" download>{% trans %}Download the scan{% endtrans %}</a></p>
+      <p>{% if other_side.id %}<a href="/image/{{ other_side.id }}">{% trans %}Open it as a photo{% endtrans %}</a>{% else %}<a href="{{ other_side.src }}/original" download>{% trans %}Download the scan{% endtrans %}</a>{% endif %}</p>
       {%- else %}
       <p class="hint">{% trans %}A scan or a photo of the back of the print, with what is written there. The photo then turns over to show it.{% endtrans %}</p>
       {%- endif %}
