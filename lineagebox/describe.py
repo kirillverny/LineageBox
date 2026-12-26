@@ -143,6 +143,7 @@ _PENDING = """FROM image i
     WHERE i.error IS NULL AND (i.dup_group_id IS NULL OR i.dup_group_id = i.id)
       AND i.live_of IS NULL  -- a Live Photo's clip goes with its still, which is described (live.py)
       AND i.page_of IS NULL  -- a paper's later pages are shown through its first, which is described (papers.py)
+      AND i.back_of IS NULL  -- the back of a print is shown through its front, which is described (back_scans.py)
       AND i.media != 'audio'  -- a sound recording has no picture to describe (its sound wave is its thumbnail)
       AND EXISTS (SELECT 1 FROM file f WHERE f.image_id = i.id AND NOT f.missing {folder})
       AND NOT EXISTS (SELECT 1 FROM analysis a WHERE a.image_id = i.id AND a.model = :model AND a.prompt_version = :v)

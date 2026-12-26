@@ -524,7 +524,7 @@ def test_people_page_shows_30_at_a_time(con, cfg):
     assert page.count('class="person-card"') == 35 and page.count('" hidden data-text=') == 5
     assert 'data-more="#people-filter"' in page and "5 more" in page and 'data-limit="30"' in page
     photo = client.get(f"/image/{image_id}").text  # its details, files, albums and tools folded away
-    assert photo.count('<details class="info-panel"') == 4 and "<h2>Tools</h2>" in photo
+    assert photo.count('<details class="info-panel"') == 5 and "<h2>Tools</h2>" in photo
 
 
 def test_faces_of_a_video_and_photos_to_finish(lib, cfg):

@@ -271,6 +271,11 @@ Their sound is served by `/story/{id}` only through that view, so a story about 
 like the person. Who recorded one is named as for comments. A photo's stories go into its search row (on `w`), so a
 member's search finds them only on photos they see.
 
+The scan of a photo's back (`back_scans.py`) is read through the scoped `back_scan` view, with its photo, and served by
+`/back-scan/{id}` only through it. A back the scanner saved is a photo of its own: the front turns over to it only for
+someone who may open that photo. One named as a back (`image.back_of`) goes with its front, like a Live Photo's clip:
+seen by whoever sees the front, hidden with it.
+
 Written sources (`documents.py`) are read through the scoped `source_citation` view: citations for people the member
 sees, or for life events they see; `source` holds the sources those cite, and the ones the member added. So a source
 cited only for someone hidden is not there for them, nor its title among the ones the Sources box suggests; one cited
@@ -320,6 +325,8 @@ sends them through the usual upload (which needs a session); signing out forgets
   (`stories.may_change`). Taking one away only hides it for a month, so the undo can show it again. Anyone who sees a
   video or a recording may correct a line of its transcript (`speech.correct`, kept in `transcript.edits`). A member's
   recordings count against the same hourly limit as uploads.
+- Anyone who sees a photo without a scan of its back may attach one; it is changed or taken off only by whoever attached
+  it, or an admin, and hidden for a month like a story.
 - Anyone who sees a person may write their life story and notes, choose their portrait from the faces named as them
   in photos they see, cite a written source for them or one of their life events (checked on `c`: the person's own
   events), change a source's details, and say how a child belongs to a parent (birth, adopted, foster), as for their

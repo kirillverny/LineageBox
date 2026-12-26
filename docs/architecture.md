@@ -16,7 +16,7 @@ debugging. [Design notes](design-notes.md) explain why it is built this way, wit
      │ transcribe → describe                                    │
      └────────────────────────────┬─────────────────────────────┘
                                   │
-         data_dir:  lineagebox.db (SQLite, WAL) · thumbs/ · thumbs2x/ · previews/ · frames/ · stories/ · insightface/
+         data_dir:  lineagebox.db (SQLite, WAL) · thumbs/ · thumbs2x/ · previews/ · frames/ · stories/ · backs/ · insightface/
                                   │
      ┌──────────────────┬─────────┴──────────────┐
      │ web              │ copies                 │
@@ -139,10 +139,11 @@ on its way to Removed has `file.removed_path` before it is moved and `removed_at
 went is recorded by whoever comes by next (`cleanup.settle`). Meanwhile the web app makes a photo's again when a page
 asks for one that is gone (`web/remake.py`). On the first pass of each day, right after the scan, `backup.py` makes a
 copy of the catalog with SQLite's backup API, checks it whole, and only then deletes the copies no longer kept
-([backups](install.md#updating-and-backups)); the recorded stories' sound files and the family's own slideshow music go
-beside it. Once a day too, recorded stories taken away a month ago are deleted for good, with their files
-(`stories.purge`), and sound files no story refers to; but never one whose story undoing a change would bring back
-(someone removed, with the stories taken away from them).
+([backups](install.md#updating-and-backups)); the recorded stories' sound files, the scans of photos' backs and the family's
+own slideshow music go beside it. Once a day too, recorded stories taken away a month ago are deleted for good, with
+their files (`stories.purge`), and sound files no story refers to; but never one whose story undoing a change would bring back
+(someone removed, with the stories taken away from them). Scans of photos' backs are tidied the same way
+(`back_scans.purge`).
 
 ## The catalog
 
@@ -167,6 +168,7 @@ The main tables:
 | `wording` | The family's words in other languages (`wording.py`): a person's name, a caption, a tag, an album's name and words, a document's title and summary, one row for each language and field, beside the words as first written. |
 | `transcript`, `video_frame`, `video_chapters` | Videos and recordings: what is said (with the lines people corrected, `transcript.edits`), the frames looked at, long videos' chapters. |
 | `story` | Recorded stories (`stories.py`): a voice note about a photo, or a person or one of their life events. The sound is a file in the data folder's `stories/`, never on the photo share. |
+| `back_scan` | The scan of a photo's back attached by hand (`back_scans.py`), which the photo turns over to on its page. The file is in the data folder's `backs/`, never on the photo share. A back the scanner saved beside its front is a photo of its own (`photo_back`); one named as a back (Settings → Folders) points at its front (`image.back_of`, `back_scans.pair` on every ingest pass) and shows only through it, as a Live Photo's clip. |
 | `album`, `album_photo`, `album_passed` | Albums picked by hand (`albums.py`): who made each (NULL: the admins'), its cover and words; its photos in order, each with the album's own caption; and, of a shared album, the photos its maker may pass on (as `tour_photo` for a tour). |
 | `favourite` | Hearts on photos (`favorites.py`; the table keeps the older spelling), one per account (NULL: given at home without accounts). Tours and memories prefer them. |
 | `slideshow_video` | A tour or album someone asked to have as one video file (`slideshow.py`): the slides as they saw them, the music to loop under it (or none), its state for the page, and the file's name in the data folder's `videos/`. |
@@ -381,7 +383,7 @@ translation is a catalog added under `lineagebox/locale/<language>/LC_MESSAGES/`
 | Understanding photos | `dates.py`, `dedup.py`, `folders.py`, `faces.py`, `people.py`, `describe.py`, `llm.py`, `speech.py`, `quality.py`, `orientation.py`, `places.py` (the map, places by hand), `towns.py` (the nearest town, from `data/towns.tsv.gz`), `face_ages.py` (what faces' ages can say: names that don't fit, a birth-year hint), `date_hints.py` (a probable date for a scan), `camera_clock.py`, `scan_dates.py` (scans dated by the day they were scanned: what can tell their real date), `headcount.py` (the AI's careful count of the people in a photo, and how sure it is), `private.py` (photos that look like private papers) |
 | Apps: the API and MCP | `apps.py` (apps registering, letting them in, their codes and tokens: OAuth 2.1 with PKCE), `web/api_tools.py` (every tool: what it takes, its checks, its address), `web/routes/api.py` (the API at `/api/v1/` and the MCP endpoint `/mcp`, both made from the tools), `web/routes/connect.py` (OAuth's discovery, registering, the approval page, tokens, Connected apps); see [The API and MCP](api.md) |
 | Historical papers | `papers.py` (files that are papers: their words and first page), `historical.py` (papers in the catalog: pages, grouping scans, the Historical page's lists: by person, each person's papers in galleries, and all of them), `paper_reading.py` (the AI copying out pages, finding papers among photos), `paper_cards.py` (what each paper is and whom it names), `paper_search.py` (searching their words), `introductions.py` (one paper of one's family at a time), `web/routes/historical.py` |
-| Finding photos | `search.py` (words, filters, suggestions), `embeddings.py` (search by meaning, More like this), `catalog.py` (shared read queries), `tagging.py` (also tags across the library), `tours.py`, `tour_suggestions.py`, `albums.py` (albums picked by hand), `favorites.py` (hearts), `slideshow.py` (a tour or album saved as a video), `journeys.py` (an album as a trip on the map), `memories.py` (Home's memories), `face_years.py` (Through the years), `music.py` (the music behind slideshows), `comments.py` (captions and comments), `stories.py` (recorded stories), `live.py` (Live Photos) |
+| Finding photos | `search.py` (words, filters, suggestions), `embeddings.py` (search by meaning, More like this), `catalog.py` (shared read queries), `tagging.py` (also tags across the library), `tours.py`, `tour_suggestions.py`, `albums.py` (albums picked by hand), `favorites.py` (hearts), `slideshow.py` (a tour or album saved as a video), `journeys.py` (an album as a trip on the map), `memories.py` (Home's memories), `face_years.py` (Through the years), `music.py` (the music behind slideshows), `comments.py` (captions and comments), `stories.py` (recorded stories), `back_scans.py` (the scan of a photo's back), `live.py` (Live Photos) |
 | Family | `family.py` (relationship words from a `Graph`), `family_reader.py` (Read into the family tree), `moments.py` (the Historical page's moments), `gedcom_checks.py` (what may be wrong in an import), `events.py`, `documents.py` (documents and written sources), `family_check.py`, `gedcom.py`, `gedcom_import.py`, `life.py` (a person's life by age, for their page), `book.py` (a family book to print or save as a PDF, `static/book.css`) |
 | Cleanup | `cleanup.py` (moves to Removed, restore, empty; a photo's sidecar goes with it), `writeback.py` (ExifTool: a rotation, what the family gave a photo, or a date from its back, into its file), `png_turn.py` (turning a PNG's picture), `removal.py` (photos members suggest removing), `reorganize.py` (the photo folders moved into year and month folders by LineageBox, the catalog following each file; put back) |
 | Other photo programs | `xmp.py` (XMP written and read, IPTC read), `sidecars.py` (XMP sidecars beside the photos, in zips and the export), `imports.py` (names, tags and dates from other apps, Picasa and Google Takeout) |

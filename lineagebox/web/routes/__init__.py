@@ -11,6 +11,7 @@ from lineagebox.web.routes import albums, book  # albums picked by hand and favo
 from lineagebox.web.routes import face_checks, camera_clock  # ages to check, faces missed; camera clocks
 from lineagebox.web.routes import suggested_dates  # scans dated by when they were scanned
 from lineagebox.web.routes import photo_backs  # the backs of prints scanned front and back
+from lineagebox.web.routes import back_scans  # scans of photos' backs, attached by hand
 from lineagebox.web.routes import first_run  # the first steps on a new LineageBox, on an admin's Home
 from lineagebox.web.routes import language  # the language picked in this browser (i18n.py)
 from lineagebox.web.routes import reorganize  # the photo folders moved into year and month folders
@@ -32,6 +33,7 @@ MODULES += (reorganize,)
 MODULES += (historical,)
 MODULES += (music,)
 MODULES += (photo_backs,)
+MODULES += (back_scans,)
 MODULES += (removal,)
 MODULES += (telemetry,)
 MODULES += (wording,)

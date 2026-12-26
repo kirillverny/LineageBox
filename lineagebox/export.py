@@ -30,6 +30,7 @@ from typing import BinaryIO
 
 from lineagebox import __version__, gedcom, historical, journeys
 from lineagebox import sidecars
+from lineagebox import back_scans  # the scans of photos' backs attached by hand (back_scans.py)
 from lineagebox import stories as recorded  # stories the family recorded (stories.py)
 from lineagebox.config import Config
 
@@ -58,8 +59,11 @@ XMP_FOLDER = "xmp"
 ABOUT += """
 stories/         The stories the family recorded, as they were recorded (WebM, M4A, MP3...): photos.json lists each
                  one, under its photo, or in "stories" for a person or a life event, with its file's name here.
+backs/           The scans of photos' backs attached by hand, as they were sent: photos.json has each one's name here
+                 under its photo, as "back".
 """
 STORIES_FOLDER = "stories"
+BACKS_FOLDER = "backs"
 
 
 def file_name(at: datetime | None = None) -> str:
@@ -92,6 +96,9 @@ def write(con: sqlite3.Connection, cfg: Config, out: str | Path | BinaryIO) -> d
             for st in recorded.for_export(con):
                 if (path := recorded.folder(cfg) / st["file"]).is_file():
                     z.write(path, f"{STORIES_FOLDER}/{st['file']}", compress_type=zipfile.ZIP_STORED)
+            for (file,) in con.execute("SELECT file FROM back_scan WHERE removed_at IS NULL ORDER BY id"):
+                if (path := back_scans.folder(cfg) / file).is_file():
+                    z.write(path, f"{BACKS_FOLDER}/{file}", compress_type=zipfile.ZIP_STORED)
     finally:
         con.rollback()
     return counts
@@ -146,6 +153,10 @@ def _photos(con: sqlite3.Connection, out, head: dict) -> dict:
         record = _photo(image, mine, place_of)
         if image["id"] in told_of_photos:
             record["stories"] = told_of_photos[image["id"]]
+        if mine["back"]:  # the last one attached, as its page shows
+            back = mine["back"][-1]
+            record["back"] = _clean({"file": back["file"], "at": back["at"],
+                                     "by": _clean({"email": back["email"], "person": back["by_person"]}) or None})
         if edits := corrected.get(image["id"]):  # lines of its transcript people put right ("" took one out)
             record["transcript_corrections"] = [{"at": float(at), "text": text} for at, text in sorted(
                 edits.items(), key=lambda e: float(e[0]))]
@@ -191,6 +202,8 @@ _QUERIES = {  # each in image order, for _ByImage
                   FROM citation c LEFT JOIN event e ON e.id = c.event_id ORDER BY c.image_id, c.id""",
     "comments": """SELECT c.image_id, c.kind, c.text, c.at, c.edited_at, a.email, a.person_id AS by_person
                    FROM comment c LEFT JOIN account a ON a.id = c.account_id ORDER BY c.image_id, c.at, c.id""",
+    "back": """SELECT s.image_id, s.file, s.at, a.email, a.person_id AS by_person FROM back_scan s
+               LEFT JOIN account a ON a.id = s.account_id WHERE s.removed_at IS NULL ORDER BY s.image_id, s.id""",
     "placed": "SELECT image_id, lat, lon, name, at FROM image_place ORDER BY image_id",  # put on the map by hand
     "favorites": """SELECT f.image_id, a.email, a.person_id AS by_person FROM favourite f
                      LEFT JOIN account a ON a.id = f.account_id ORDER BY f.image_id, f.at, f.id""",

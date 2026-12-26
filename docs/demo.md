@@ -17,8 +17,8 @@ With `[demo] enabled` on (or `LINEAGEBOX_DEMO_ENABLED=true`):
 - **Shared changes, uploads for members.** Names, dates, captions, comments and people added to the tree are seen by
   everyone trying the demo, until it goes back as it was. Members may upload: `[demo] uploads` files from each address
   (5 by default) of at most `[demo] upload_max_mb` (10 MB) each until the next reset. Other members never see them,
-  whoever is named in them; admins see everything, so they do, and admins can't upload. Sharing and recording stories
-  are off: what one visitor made would reach the others.
+  whoever is named in them; admins see everything, so they do, and admins can't upload. Sharing, recording stories
+  and attaching scans of photos' backs are off: what one visitor made would reach the others.
 - **Link previews.** Shared in a chat app or on a social site, the demo's address shows its title, a line about it
   and `[demo] preview`, a photo of the library (served to anyone at `/demo-preview.jpg`; it needs `[accounts]
   public_url`).
@@ -46,7 +46,7 @@ Every setting is in [Configuration](configuration.md#a-public-demo).
    docker compose run --rm --no-deps web demo save
    ```
 
-   This copies the catalog (checked), the data folder (previews, thumbnails, faces, stories) and every watched folder
+   This copies the catalog (checked), the data folder (previews, thumbnails, faces, stories, scans of backs) and every watched folder
    into `data/demo-seed`, just as they are at that moment. To change the demo later,
    [put it back](#putting-it-back) first, so that nothing visitors did is saved with it.
 

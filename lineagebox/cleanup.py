@@ -951,9 +951,9 @@ def similar_members(con: sqlite3.Connection, only: set[int] | None = None,
 def _held(con: sqlite3.Connection, groups: list[dict]) -> None:
     """Note on each member what goes with it if it is removed, besides its date: the people named on it ("people", by
     hand: on a face, or added to the photo) and the tags given it by hand ("tags"), each {id: name}; the albums it is
-    in; its place on the map by hand, a caption, comments and hearts; and the back of its print (photo_backs.py). In a
-    group where one has people or tags by hand, "named" and "tagged" are every name and tag each has at all: a copy
-    that stays with the same name or tag, however it got it, loses nothing. On a member's connection, of what they see.
+    in; its place on the map by hand, a caption, comments and hearts; and the back of its print (photo_backs.py,
+    back_scans.py). In a group where one has people or tags by hand, "named" and "tagged" are every name and tag each has at all:
+    a copy that stays with the same name or tag, however it got it, loses nothing. On a member's connection, of what they see.
 
     Each query starts from the photos (json_each first, CROSS JOIN): left to choose, SQLite read every named face in
     the library through face_assigned, ten times slower on the router's."""
@@ -1004,7 +1004,11 @@ def _held(con: sqlite3.Connection, groups: list[dict]) -> None:
             members[image_id]["comments"] += 1
     for (image_id,) in rows("SELECT fv.image_id FROM {photos} favourite fv ON fv.image_id = j.value", members):
         members[image_id]["favorite"] = True
-    for (image_id,) in rows("SELECT b.front_id FROM {photos} photo_back b ON b.front_id = j.value", members):
+    for (image_id,) in rows("""
+            SELECT b.front_id FROM {photos} photo_back b ON b.front_id = j.value
+            UNION SELECT s.image_id FROM {photos} back_scan s ON s.image_id = j.value
+            WHERE s.removed_at IS NULL
+            UNION SELECT b.back_of FROM {photos} image b ON b.back_of = j.value""", members):
         members[image_id]["back"] = True
 
 

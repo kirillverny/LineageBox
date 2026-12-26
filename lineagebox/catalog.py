@@ -6,11 +6,11 @@ from dataclasses import dataclass, field
 
 # An image is browsable once decoded and while at least one of its files is still on the share, unless it is the clip
 # of a Live Photo (live.py), shown, played and worked on with its still, or a later page of a paper scanned page by
-# page (historical.py), shown with its first. ON_SHARE counts those too, for what is done to every video (720p
-# copies) and file.
+# page (historical.py), shown with its first, or the back of a print (back_scans.py), shown with its front.
+# ON_SHARE counts those too, for what is done to every video (720p copies) and file.
 _PRESENT = "EXISTS (SELECT 1 FROM file v WHERE v.image_id = i.id AND NOT v.missing)"
 ON_SHARE = f"i.error IS NULL AND {_PRESENT}"
-VISIBLE = f"i.error IS NULL AND i.live_of IS NULL AND i.page_of IS NULL AND {_PRESENT}"
+VISIBLE = f"i.error IS NULL AND i.live_of IS NULL AND i.page_of IS NULL AND i.back_of IS NULL AND {_PRESENT}"
 # A file (as f) waiting to be read (ingest.py): a new one, or one another program saved again, which goes on as the photo
 # it was until it is (scan.py); not one that was read and is damaged since
 UNREAD = "(f.image_id IS NULL OR (f.changed AND f.damage IS NULL))"
@@ -58,7 +58,8 @@ def folder_tree(con: sqlite3.Connection) -> dict[int, Folder]:
     cover: dict[int, str] = {}
     for folder_id, image_id, sha in con.execute("""
             SELECT f.folder_id, i.id, i.sha256 FROM file f JOIN image i ON i.id = f.image_id
-            WHERE NOT f.missing AND i.error IS NULL AND i.live_of IS NULL ORDER BY i.taken_at"""):
+            WHERE NOT f.missing AND i.error IS NULL AND i.live_of IS NULL AND i.back_of IS NULL
+            ORDER BY i.taken_at"""):
         images[folder_id].add(image_id)
         cover.setdefault(folder_id, sha)
     for f in folders.values():
@@ -92,6 +93,7 @@ def folder_images(con: sqlite3.Connection, folder_id: int) -> list[sqlite3.Row]:
         SELECT i.id, i.sha256, i.taken_at, i.taken_at_source, i.media, i.duration, min(f.path) AS path
         FROM file f JOIN image i ON i.id = f.image_id
         WHERE f.folder_id = ? AND NOT f.missing AND i.error IS NULL AND i.live_of IS NULL AND i.page_of IS NULL
+          AND i.back_of IS NULL
         GROUP BY i.id ORDER BY i.taken_at, path""", (folder_id,)).fetchall()
 
 

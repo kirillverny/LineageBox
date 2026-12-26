@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from lineagebox import access, accounts, apps, catalog, devices, memories, outbox, settings, sharing, tours
+from lineagebox import back_scans
 from lineagebox import albums, cleanup, comments, documents, face_ages, favorites, historical, life, places, stories
 from lineagebox.web import app as webapp
 from lineagebox.web import common
@@ -16,6 +17,7 @@ from lineagebox.web.common import from_app
 from lineagebox.web.routes import api as api_routes
 from lineagebox.web.routes import cleanup as cleanup_routes
 from lineagebox.web.routes import naming as naming_routes
+from tests import conftest
 from tests import family_fixture as fx
 from tests.conftest import LAN
 
@@ -92,6 +94,10 @@ def swept(site, cfg, con):
     site["source"] = documents.save_source(con, None, f"{fx.SECRET} diary")
     site["source_citation"] = documents.cite_source(con, site["source"], f"p:{p['Zed']}")
     places.place_photo(con, zed, 51.5, -0.1, sam)
+    site["backs"] = {}
+    for name in ("zed", "cora_bart"):  # the backs of two photos, each a picture of its own
+        received = conftest.write_jpeg(back_scans.folder(cfg) / f"{name}.jpg", color="white")
+        site["backs"][name] = back_scans.attach(con, cfg, ph[f"{name}.jpg"], received, sam)
     site["sams_comment"] = comments.add_comment(con, ph["cora_bart.jpg"], "Sam remembers", sam)
     site["device"] = devices.make(con, "Hall", "memories", home_only=False)[0]
     con.commit()
@@ -221,6 +227,7 @@ def _urls(app, con, site):
         "part": list(cleanup_routes.COUNTS),
         "event_id": [r[0] for r in con.execute("SELECT id FROM outbox")] + [99999],
         "story_id": [r[0] for r in con.execute("SELECT id FROM story")] + [99999],
+        "scan_id": [r[0] for r in con.execute("SELECT id FROM back_scan")] + [99999],
         "track_id": [r[0] for r in con.execute("SELECT id FROM music")] + [99999],
     }
     out = []
@@ -321,6 +328,9 @@ def test_the_leak_sweep(swept, cfg, con, who):
     for story in (site["stories"]["zed"], site["stories"]["zed_photo"]):
         assert c.get(f"/story/{story}").status_code == 404
     assert c.get(f"/story/{site['stories']['picnic']}").status_code == 200
+    assert c.get(f"/back-scan/{site['backs']['zed']}").status_code == 404
+    assert c.get(f"/back-scan/{site['backs']['zed']}/original").status_code == 404
+    assert c.get(f"/back-scan/{site['backs']['cora_bart']}").status_code == 200
     for i in hidden["images"]:
         assert c.get(f"/image/{i}").status_code == 404
         assert c.get(f"/play/{i}").status_code == 404
@@ -477,7 +487,7 @@ def _snapshot(con):
     tables = ("person", "face", "parent", "partner", "sibling", "relation", "image_tag", "tag", "image_person",
               "event", "person_name", "person_group", "document", "citation", "tour", "account", "access_rule",
               "face_question", "face_not_person", "file", "share", "album", "album_photo", "favourite",
-              "slideshow_video", "comment", "story", "source", "source_citation", "image_place", "folder_place",
+              "slideshow_video", "comment", "story", "back_scan", "source", "source_citation", "image_place", "folder_place",
               "describe_request", "device_link", "outbox", "tag_alias", "camera_clock", "scan_reading",
               "paper_page", "paper_check", "wording")
     out = {t: con.execute(f"SELECT * FROM {t} ORDER BY 1, 2").fetchall() for t in tables}
@@ -627,6 +637,10 @@ def test_the_write_sweep(swept, cfg, con):
         (f"/api/stories/{st['zed']}/words", {"title": "x"}), (f"/api/stories/{st['zed']}/remove", None),
         (f"/api/stories/{st['zed_photo']}/remove", None), (f"/api/stories/{st['picnic']}/words", {"title": "x"}),
         (f"/api/stories/{st['picnic']}/remove", None), (f"/api/images/{zed}/transcript", {"start": 0, "text": "x"}),
+        # the back of his photo; the one Sam attached to the picnic photo
+        (f"/api/back-scans?image={zed}&name=back.jpg", None), (f"/api/back-scans/{site['backs']['zed']}/remove", None),
+        (f"/api/back-scans?image={ph['cora_bart.jpg']}&name=back.jpg", None),
+        (f"/api/back-scans/{site['backs']['cora_bart']}/remove", None),
         # his life story, portrait and sources; a portrait of her from a face that isn't hers; his source cited for her
         (f"/api/people/{zp}/story", {"biography": "x"}), (f"/api/people/{zp}/portrait", {"face_id": zface}),
         (f"/api/people/{cora}/portrait", {"face_id": hank_face}),

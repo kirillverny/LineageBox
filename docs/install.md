@@ -414,9 +414,10 @@ Updates** turns that off.
 
 Everything LineageBox knows is in the catalog folder (`DATA`, `./data` by default), and what only your family knows (the
 names on faces, the family tree, dates and tags given by hand, captions and comments) is in one file of it: the catalog,
-`lineagebox.db`. Two other folders there can't be made again: **stories**, the sound of the stories the family records
-on photos and people's pages, kept as they were recorded (a few MB each), never in the photo folders; and **music**, the
-family's own slideshow music (up to 60 MB a track). Thumbnails, previews and video frames can be made again from the
+`lineagebox.db`. Three other folders there can't be made again: **stories**, the sound of the stories the family records
+on photos and people's pages, kept as they were recorded (a few MB each), never in the photo folders; **backs**, the scans
+of photos' backs attached on their pages; and **music**, the family's own slideshow music (up to 60 MB a track).
+Thumbnails, previews and video frames can be made again from the
 photos, though that takes as long as the first pass. The **thumbs2x** folder holds thumbnails at twice the size, made
 from the previews when a phone or another sharp screen first shows them, and kept: they need no backup, and the folder
 can be emptied at any time (they are made again as they are wanted). The **videos** folder holds tours and albums saved
@@ -444,8 +445,9 @@ of a link only its token's SHA-256, so a copy opens no frame.)
 
 **Recorded stories** are copied beside the copies too, into their `stories` folder: each recording once (they never
 change), and deleted there only once the catalog no longer has it (a story taken away is kept a month, so that Undo
-can bring it back, then deleted for good). The family's own **slideshow music** is copied the same way, into `music`. A
-backup program that takes the copies should take those two folders with them. Nothing else in the folder you picked for
+can bring it back, then deleted for good). The **scans of photos' backs** are copied the same way, into
+`backs`, and the family's own **slideshow music**, into `music`. A backup program
+that takes the copies should take those three folders with them. Nothing else in the folder you picked for
 the copies is deleted.
 
 **On another disk.** A copy on the catalog's disk is lost with that disk. To keep the copies somewhere else (a second
@@ -484,14 +486,14 @@ back as below.
    it works when the catalog is what was lost.
 2. Stop LineageBox: `docker compose stop`.
 3. In the catalog folder, move `lineagebox.db`, `lineagebox.db-wal` and `lineagebox.db-shm` aside (keep them until the
-   copy works), and copy the backup in their place as `lineagebox.db`. If the catalog folder's `stories` and `music`
-   folders were lost too, copy the backup folder's in their place, as they are.
+   copy works), and copy the backup in their place as `lineagebox.db`. If the catalog folder's `stories`, `backs` and
+   `music` folders were lost too, copy the backup folder's in their place, as they are.
 4. Start it again: `docker compose up -d`. A copy from an older version is upgraded as it starts, after being copied
    as it was. (`docker compose start` would start the containers as they were, without a version you have just set.)
 
 What was done after the copy was made is gone; photos added since are found again by the next scan. Stories recorded
 since then are not deleted: the catalog no longer knows them, so the next day LineageBox moves their sound into the
-`stories/set-aside` folder, where they stay. If the whole
+`stories/set-aside` folder, where they stay, and scans of photos' backs into `backs/set-aside`. If the whole
 catalog folder was lost, the worker makes the previews and thumbnails again from the photos (it looks for missing ones
 once a day, and a photo's are made at once when a page shows it) and downloads the face models again. From source, stop `serve` and `worker` and do the same in the data
 folder; `python -m lineagebox backup --check <file>` checks a copy.

@@ -292,6 +292,13 @@ h2[id] { scroll-margin-top: 44px; }  /* under the months, which stay in view */
                 font-size: 1rem; gap: .3em; }  /* the gap: a flex item drops its leading space ("←Back") */
 .stage-button:hover { text-decoration: none; background: rgb(0 0 0 / .7); }
 .stage-button[aria-pressed="false"] { opacity: .65; }
+/* the photo turned over to the back of the print (data-turn-over): both sides turn together, each seen from its front */
+.zoom:has(.other-side) { perspective: 2000px; }
+.zoom .other-side { position: absolute; inset: 0; margin: auto; transform: rotateY(180deg); }
+.zoom:has(.other-side) > img { backface-visibility: hidden; transition: transform .5s; }
+.zoom.turned-over > [data-photo] { transform: rotateY(-180deg); }
+.zoom.turned-over > .other-side { transform: none; }
+@media (prefers-reduced-motion: reduce) { .zoom:has(.other-side) > img { transition: none; } }
 /* the faces found on the photo: one clicked or tapped is named in the details */
 .stage video.live { position: absolute; z-index: 1; object-fit: contain; background: none; }
 .face-boxes { position: absolute; pointer-events: none; }
