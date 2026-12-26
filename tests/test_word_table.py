@@ -208,6 +208,15 @@ def test_dates_as_the_table_says_them(con, archive, said, precision, wanted):
     assert dates.photo_date(wanted).text == wanted
 
 
+@pytest.mark.parametrize("worked_out, wanted", [
+    ("виду снимка (1990-е)", "1990s"), ("письму (около 1970)", "about 1970"), ("виду снимка", "1980s")])
+def test_a_date_said_in_another_column(con, archive, worked_out, wanted):
+    row = word_table.Row(2, "T-0001", archive["one"])
+    word_table._date(con, row, archive["columns"], {"Дата": "неизвестна", "Точность": "десятилетие", "Рассчитана по":
+                                                    worked_out, "Дата в файле": "01.07.1985"}, False)
+    assert (row.date, row.problems) == (wanted, [])
+
+
 def test_a_date_that_cant_be_read_is_said(con, archive):
     row = word_table.Row(2, "T-0001", archive["one"])
     word_table._date(con, row, archive["columns"], {"Дата": "давно"}, False)
