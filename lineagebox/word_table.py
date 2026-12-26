@@ -8,8 +8,9 @@ columns are all empty is left out. A date in words of another language ("око�
 by the file's own patterns.
 
 look() only reads: it says for each row which photo it is and what would change, and that is what the command prints.
-save() does it, as one change that Recent changes can undo. Words, dates and places a person already gave a photo stay,
-unless they are to be replaced; the table's row then says so.
+save() does it, as one change that Recent changes can undo. The table goes before what the photo's file says: a caption
+brought in from it (imports.py), its date and its GPS give way. Words, dates and places a person already gave a photo
+here stay, unless they are to be replaced; the table's row then says so.
 """
 import csv
 import json
@@ -204,7 +205,7 @@ def _words(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict, rep
             row.problems.append("caption: only in other languages, so there is nothing to put them beside")
         return
     if now is None or now["text"] != caption:
-        if now is not None and not replace:
+        if now is not None and not replace and not _from_file(con, row.image_id):
             row.kept.append("caption")
             return  # the other languages say the table's caption, not the one that stays
         row.caption = caption
@@ -216,6 +217,14 @@ def _words(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict, rep
             row.kept.append(f"caption:{lang}")
         else:
             row.said[f"text:{lang}"] = text
+
+
+def _from_file(con: sqlite3.Connection, image_id: int) -> bool:
+    """Whether a photo's caption is still the one its file had (imports.py keeps the start of it), not a person's."""
+    row = con.execute("""SELECT c.text, i.value FROM comment c JOIN imported i ON i.image_id = c.image_id
+                         WHERE c.image_id = ? AND c.kind = 'caption' AND c.account_id IS NULL AND c.edited_at IS NULL
+                           AND i.kind = 'caption' ORDER BY i.at DESC LIMIT 1""", (image_id,)).fetchone()
+    return row is not None and " ".join(row["text"].split()).startswith(" ".join(row["value"].split()))
 
 
 def _tags(con: sqlite3.Connection, row: Row, columns: Columns, cells: dict) -> None:

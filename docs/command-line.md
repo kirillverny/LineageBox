@@ -100,8 +100,11 @@ unknown = "not known"                      # no date at all, whatever day the fi
 '(\d{3}0)-е' = '\1s'
 ```
 
+- The table goes before what is in the photo's file: its caption, date and GPS give way, and its keywords stay beside
+  the table's tags.
 - What someone already wrote on a photo here (a caption, a date set by hand, a place put on the map) stays, and the
-  rows that say otherwise are listed; `--replace` takes the table's instead. A tag someone took off stays off.
+  rows that say otherwise are listed; `--replace` takes the table's instead. That goes for what an earlier `table`
+  saved too. A tag someone took off stays off.
 - What is in brackets isn't part of a tag: "city (by the shop's sign)" is the tag "city".
 - A place needs its coordinates: a name alone isn't looked up.
 - The table is read where the command runs. In Docker, put it and `columns.toml` in the data folder:

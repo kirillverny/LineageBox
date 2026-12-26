@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from lineagebox import changes, cli, comments, dates, i18n, places, search, sheets, tagging, word_table, wording
+from lineagebox import (changes, cli, comments, dates, i18n, imports, places, search, sheets, tagging, word_table,
+                        wording, xmp)
 from lineagebox.ingest import ingest
 from lineagebox.scan import scan
 from tests.conftest import write_jpeg
@@ -169,6 +170,22 @@ def test_what_someone_wrote_here_stays_unless_replaced(con, archive):
     assert "отдых" not in row.tags
     word_table.save(con, [row], "list.xlsx")
     assert comments.caption(con, one).startswith("Пикник")
+
+
+def test_the_table_goes_before_a_caption_from_the_photos_file(con, archive):
+    one, two = archive["one"], archive["two"]
+    long = "Picnic  by\nthe lake " * 30
+    for image_id in (one, two):
+        imports.bring_in(con, image_id, con.execute("SELECT * FROM image WHERE id = ?", (image_id,)).fetchone(),
+                         [("xmp", xmp.Found(caption=long, keywords=["scan"], gps=(1.0, 2.0)), 1)])
+    comments.set_caption(con, two, "Grandma, 1948", None)  # put right by someone since
+    con.commit()
+    rows = look(con, archive)
+    assert rows["T-0001"].changes == ["caption", "other languages", "tags", "date", "place"]
+    assert rows["T-0002"].kept == ["caption"]
+    word_table.save(con, list(rows.values()), "list.xlsx")
+    assert comments.caption(con, one).startswith("Пикник")
+    assert "scan" in {t["name"] for t in tagging.for_image(con, one)}
 
 
 def test_two_rows_for_one_photo_and_two_photos_of_one_name(con, cfg, archive, library, tmp_path):
