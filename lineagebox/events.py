@@ -42,6 +42,8 @@ NAME_TYPES = {"birth": N_("Birth name"), "married": N_("Married name"), "aka": N
 PARTICLES = {"van", "von", "de", "der", "den", "del", "della", "di", "da", "du", "la", "le", "st", "st.", "mac", "ter"}
 # what follows a surname and isn't one: "Tom Miller III". Spelled out ("Senior") it may be a surname.
 SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+# names written in Chinese characters, kana or Hangul
+_SURNAME_FIRST = re.compile("[\u3005\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7a3\uf900-\ufaff]")
 
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 _MONTH_NAMES = {m.lower(): i for i, m in enumerate(MONTHS, 1)}
@@ -414,6 +416,12 @@ def split_name(name: str) -> tuple[str, str | None]:
     while start > 1 and words[start - 1].lower() in PARTICLES:
         start -= 1
     return " ".join(words[:start]), " ".join(words[start:])
+
+
+def first_name(name: str) -> str:
+    """What someone is called in a few words: "Anna" for Anna Van Dyke. A Chinese, Japanese or Korean name has the
+    surname first and often no space to tell it by, so it is said whole."""
+    return name if _SURNAME_FIRST.match(name) else (name.split() or [name])[0]
 
 
 def set_name_parts(con: sqlite3.Connection, pid: int, given: str, surname: str, name_type: str) -> None:

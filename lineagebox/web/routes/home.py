@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from lineagebox import access, catalog, clock, family, first_run, i18n, memories, outbox, storage, tours
+from lineagebox import access, catalog, clock, events, family, first_run, i18n, memories, outbox, storage, tours
 from lineagebox.i18n import gettext
 from lineagebox.web.common import (MEMBER, TogetherBody, from_app, people_or_404, shared_with_me, together_faces,
                                    years_of)
@@ -90,7 +90,7 @@ def home_page(request: Request, v: access.Viewer, c) -> HTMLResponse:
     shown = page(request, "home.html", nav="home", days=by_day(stream, today), older=older, added=added, mine=mine,
                  ours=by_day(ours, today), ours_older=ours_older, kin=[p["name"] for p in family_of], me=me,
                  buttons=buttons, kin_words=_kin_words(c, me, [p["id"] for p in family_of]) if family_of else {},
-                 questions=who_is_this(c, v), first_name=you[0].split()[0] if you else None, shared=shared,
+                 questions=who_is_this(c, v), first_name=events.first_name(you[0]) if you else None, shared=shared,
                  formers=formers, had_formers=had,
                  disks=disks, first_run=first_run.checklist(c, s.live(c)) if v.admin and not v.seeing_as else None)
     return _remember_formers(request, shown, formers)

@@ -9,7 +9,7 @@
     missing, and their life events changed where they are in their life. Each form comes up in its place when one of
     those asks for it (app.js: data-open), and its keys still open it. Parts with nothing in them yet (the life story,
     sources, recorded stories) show only once asked for. #}
-{%- set first = (person.given_name or person.name).split()[0] %}
+{%- set first = ((person.given_name if person.name == wordings.name[""] else "") or person.name)|first_name %}
 {%- set birth = life|selectattr("tag", "equalto", "BIRT")|first %}
 {%- set death = life|selectattr("tag", "equalto", "DEAT")|first %}
 {%- set by_birth = fam.parents|selectattr("how", "equalto", "birth")|list %}

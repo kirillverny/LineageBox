@@ -327,6 +327,7 @@ class Site:
         templates.env.filters["photo_date"] = dates.say_date  # a photo's date set by hand
         templates.env.filters["kinship"] = kin_words.say  # what someone is to someone else: "former sister-in-law"
         templates.env.filters["age"] = events.say_age
+        templates.env.filters["first_name"] = events.first_name
         templates.env.filters["kept"] = kept.say  # a sentence kept in English: a change, a problem, a reason
         templates.env.filters["fill_ins"] = tours.fill_ins
         # a photo's date as a date box starts with it (Cleanup → Suggested dates, Backs of prints)

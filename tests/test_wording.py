@@ -85,6 +85,15 @@ def test_a_name_is_shown_in_each_ones_language(home, fam, con):
     assert "Кора" not in home.get("/people", headers=RU).text
 
 
+def test_a_name_in_another_language_is_shortened_as_it_is_written(home, fam, con):
+    cora = fam["cora"]
+    con.execute("UPDATE person SET name = 'Cora Miller', given_name = 'Cora', surname = 'Miller' WHERE id = ?", (cora,))
+    con.commit()
+    post(home, f"/api/people/{cora}/wording", {"name:ru": "Кора Миллер", "name:ja": "三浦 花"})
+    for headers, called in (({}, "Cora"), (RU, "Кора"), (JA, "三浦 花")):  # the surname comes first in Japanese
+        assert f"+ Add to {called}'s page" in home.get(f"/person/{cora}", headers=headers).text
+
+
 def test_a_caption_in_other_languages(home, fam, con):
     photo = fam["photo"]
     post(home, f"/api/images/{photo}/caption/wording", {"text:ru": "На пикнике"})
