@@ -306,9 +306,9 @@ def _face_card(v: access.Viewer, c, w, face_id: int, suggest: tuple | None = Non
                 who, suggest = _who(c, found[0], face_id), found
         card.update(person=who, score=suggest[1] if who else None, sure=suggest[2] if who else None,
                     how="suggested" if who else "open")
-    q = c.execute("""SELECT q.asked_at, p.name AS asker FROM face_question q LEFT JOIN account a ON a.id = q.account_id
+    q = c.execute("""SELECT q.asked_at, q.account_id, p.name AS asker FROM face_question q LEFT JOIN account a ON a.id = q.account_id
                      LEFT JOIN person p ON p.id = a.person_id WHERE q.face_id = ?""", (face_id,)).fetchone()
-    card["asked"] = dict(q) if q else None
+    card["asked"] = {**dict(q), "mine": q["account_id"] is not None and q["account_id"] == v.account_id} if q else None
     them = card["person"]["id"] if card["person"] else None
     card["with"] = [n for pid, n in c.execute("""
         SELECT p.id, p.name FROM face o JOIN person p ON p.id = o.person_id

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LineageBox 1.17.0\n"
 "Report-Msgid-Bugs-To: https://github.com/mutilator/LineageBox/issues\n"
-"POT-Creation-Date: 2026-12-27 03:22+0000\n"
+"POT-Creation-Date: 2026-12-27 03:47+0000\n"
 "PO-Revision-Date: 2026-12-26 11:57+0000\n"
 "Last-Translator: LineageBox contributors\n"
 "Language: ja\n"
@@ -141,7 +141,7 @@ msgstr "確認"
 msgid "Let's Encrypt turned down %(what)s: %(why)s"
 msgstr "Let's Encryptに断られました（%(what)s）: %(why)s"
 
-#: lineagebox/acme.py:163 lineagebox/kept.py:215
+#: lineagebox/acme.py:163 lineagebox/kept.py:216
 msgid "no reason given"
 msgstr "理由の説明なし"
 
@@ -590,7 +590,7 @@ msgstr "カメラの日付がないコピー"
 msgid "Burst shots"
 msgstr "連写"
 
-#: lineagebox/cleanup.py:832 lineagebox/kept.py:473
+#: lineagebox/cleanup.py:832 lineagebox/kept.py:474
 msgid "4 or more photos"
 msgstr "写真4枚以上"
 
@@ -1531,13 +1531,13 @@ msgstr "AIの答えが長くなりすぎました。一度に扱うには人数�
 msgid "The AI's answer didn't make sense, twice. Try again, or with less text."
 msgstr "AIの答えが2回とも意味の通らないものでした。もう一度試すか、文章を短くしてみてください。"
 
-#: lineagebox/family_reader.py:635 lineagebox/kept.py:395
+#: lineagebox/family_reader.py:635 lineagebox/kept.py:396
 #: lineagebox/photo_backs.py:497
 #, python-format
 msgid "The AI couldn't read it: %(why)s"
 msgstr "AIが読み取れませんでした：%(why)s"
 
-#: lineagebox/family_reader.py:637 lineagebox/kept.py:399
+#: lineagebox/family_reader.py:637 lineagebox/kept.py:400
 #: lineagebox/photo_backs.py:499
 #, python-format
 msgid "The AI isn't answering (%(error)s). Is the computer it runs on switched on?"
@@ -1727,17 +1727,17 @@ msgid "%(names)s and others"
 msgstr "%(names)sほか"
 
 #: lineagebox/headcount.py:155 lineagebox/historical.py:96
-#: lineagebox/kept.py:403 lineagebox/photo_backs.py:477
+#: lineagebox/kept.py:404 lineagebox/photo_backs.py:477
 #: lineagebox/scan_dates.py:535 lineagebox/writeback.py:106
 msgid "No such photo."
 msgstr "その写真は見つかりません。"
 
-#: lineagebox/headcount.py:159 lineagebox/kept.py:402
+#: lineagebox/headcount.py:159 lineagebox/kept.py:403
 #: lineagebox/photo_backs.py:482 lineagebox/scan_dates.py:539
 msgid "Its preview isn't made yet: the worker makes it on its next pass."
 msgstr "プレビューがまだありません。次回のバックグラウンド処理で作られます。"
 
-#: lineagebox/headcount.py:164 lineagebox/kept.py:398
+#: lineagebox/headcount.py:164 lineagebox/kept.py:399
 #: lineagebox/photo_backs.py:495
 msgid "The AI's answer didn't make sense."
 msgstr "AIの答えが意味の通らないものでした。"
@@ -2445,3245 +2445,3249 @@ msgid "Asked the family who a face is"
 msgstr "家族にだれの顔かを聞いた"
 
 #: lineagebox/kept.py:82
+msgid "Stopped asking the family who a face is"
+msgstr "家族への顔の質問を取り下げた"
+
+#: lineagebox/kept.py:83
 #, python-format
 msgid "Ignored %(faces)s in a photo"
 msgstr "写真の顔を保留にした（%(faces)s）"
 
-#: lineagebox/kept.py:83
+#: lineagebox/kept.py:84
 #, python-format
 msgid "Ignored %(faces)s in a video"
 msgstr "動画の顔を保留にした（%(faces)s）"
 
-#: lineagebox/kept.py:84
+#: lineagebox/kept.py:85
 #, python-format
 msgid "Renamed %(name)s to %(other)s"
 msgstr "名前を変更：%(name)s → %(other)s"
 
-#: lineagebox/kept.py:85
+#: lineagebox/kept.py:86
 #, python-format
 msgid "Confirmed %(faces)s as %(name)s"
 msgstr "%(faces)sを%(name)sと確認"
 
-#: lineagebox/kept.py:86
+#: lineagebox/kept.py:87
 #, python-format
 msgid "Said a face isn't %(name)s"
 msgstr "顔は%(name)sではないとした"
 
-#: lineagebox/kept.py:87
+#: lineagebox/kept.py:88
 #, python-format
 msgid "Said %(faces)s aren't %(name)s"
 msgstr "%(faces)sは%(name)sではないとした"
 
-#: lineagebox/kept.py:88
+#: lineagebox/kept.py:89
 #, python-format
 msgid "Said yes to %(faces)s at least %(m)s%% sure"
 msgstr "確信度%(m)s%%以上の顔をまとめて確認（%(faces)s）"
 
-#: lineagebox/kept.py:89
+#: lineagebox/kept.py:90
 #, python-format
 msgid "Took off %(b)s as %(a)s's parent"
 msgstr "%(b)sを%(a)sの親から外した"
 
-#: lineagebox/kept.py:90
+#: lineagebox/kept.py:91
 #, python-format
 msgid "Took off %(a)s and %(b)s as brother or sister"
 msgstr "%(a)sと%(b)sのきょうだいのつながりを外した"
 
-#: lineagebox/kept.py:91
+#: lineagebox/kept.py:92
 #, python-format
 msgid "Took off %(a)s and %(b)s as a couple"
 msgstr "%(a)sと%(b)sのパートナーのつながりを外した"
 
-#: lineagebox/kept.py:92
+#: lineagebox/kept.py:93
 #, python-format
 msgid "Took off %(name)s as %(whose)s's %(label)s"
 msgstr "%(name)sを%(whose)sの%(label)sから外した"
 
-#: lineagebox/kept.py:93
+#: lineagebox/kept.py:94
 #, python-format
 msgid "Said %(a)s and %(b)s are partners"
 msgstr "%(a)sと%(b)sを、いまのパートナーにした"
 
-#: lineagebox/kept.py:94
+#: lineagebox/kept.py:95
 #, python-format
 msgid "Said %(a)s and %(b)s are former partners"
 msgstr "%(a)sと%(b)sを、以前のパートナーにした"
 
-#: lineagebox/kept.py:95
+#: lineagebox/kept.py:96
 #, python-format
 msgid "Said %(a)s was born to %(b)s"
 msgstr "%(a)sを%(b)sの実の子とした"
 
-#: lineagebox/kept.py:96
+#: lineagebox/kept.py:97
 #, python-format
 msgid "Said %(a)s was adopted by %(b)s"
 msgstr "%(a)sを%(b)sの養子とした"
 
-#: lineagebox/kept.py:97
+#: lineagebox/kept.py:98
 #, python-format
 msgid "Said %(a)s was fostered by %(b)s"
 msgstr "%(a)sを%(b)sの里子とした"
 
-#: lineagebox/kept.py:98
+#: lineagebox/kept.py:99
 #, python-format
 msgid "Said what the folder %(name)s means"
 msgstr "フォルダー%(name)sの意味を指定"
 
-#: lineagebox/kept.py:99
+#: lineagebox/kept.py:100
 #, python-format
 msgid "Had the folder %(name)s read again"
 msgstr "フォルダー%(name)sの読み直しを依頼"
 
-#: lineagebox/kept.py:100
+#: lineagebox/kept.py:101
 #, python-format
 msgid "Dated a photo by the back of its print: %(date)s"
 msgstr "裏面を見て写真に日付を付けた：%(date)s"
 
-#: lineagebox/kept.py:101
+#: lineagebox/kept.py:102
 msgid "Set aside the date read on the back of a print"
 msgstr "裏面で読み取った日付を保留にした"
 
-#: lineagebox/kept.py:102
+#: lineagebox/kept.py:103
 #, python-format
 msgid "Tagged a photo “%(tag)s”"
 msgstr "写真にタグ「%(tag)s」を付けた"
 
-#: lineagebox/kept.py:103
+#: lineagebox/kept.py:104
 #, python-format
 msgid "Tagged %(photos)s “%(tag)s”"
 msgstr "%(photos)sにタグ「%(tag)s」を付けた"
 
-#: lineagebox/kept.py:104
+#: lineagebox/kept.py:105
 #, python-format
 msgid "Took the tag “%(tag)s” off a photo"
 msgstr "写真からタグ「%(tag)s」を外した"
 
-#: lineagebox/kept.py:105
+#: lineagebox/kept.py:106
 #, python-format
 msgid "Took the tag “%(tag)s” off %(photos)s"
 msgstr "%(photos)sからタグ「%(tag)s」を外した"
 
-#: lineagebox/kept.py:106
+#: lineagebox/kept.py:107
 #, python-format
 msgid "Took the tag “%(tag)s” off every photo"
 msgstr "すべての写真からタグ「%(tag)s」を外した"
 
-#: lineagebox/kept.py:107
+#: lineagebox/kept.py:108
 #, python-format
 msgid "Renamed the tag “%(tag)s” to “%(other)s”"
 msgstr "タグの名前を変更：「%(tag)s」→「%(other)s」"
 
-#: lineagebox/kept.py:108
+#: lineagebox/kept.py:109
 #, python-format
 msgid "Put the tag “%(tag)s” into “%(other)s”"
 msgstr "タグ「%(tag)s」を「%(other)s」に統合"
 
-#: lineagebox/kept.py:109
+#: lineagebox/kept.py:110
 #, python-format
 msgid "Added %(name)s to a photo"
 msgstr "写真に%(name)sを追加"
 
-#: lineagebox/kept.py:110
+#: lineagebox/kept.py:111
 #, python-format
 msgid "Added %(name)s to %(photos)s"
 msgstr "%(photos)sに%(name)sを追加"
 
-#: lineagebox/kept.py:111
+#: lineagebox/kept.py:112
 msgid "Took someone off a photo"
 msgstr "写真から人を外した"
 
-#: lineagebox/kept.py:112
+#: lineagebox/kept.py:113
 #, python-format
 msgid "Dated %(photos)s %(date)s"
 msgstr "%(photos)sの日付を%(date)sにした"
 
-#: lineagebox/kept.py:113
+#: lineagebox/kept.py:114
 #, python-format
 msgid "Dated a photo %(date)s"
 msgstr "写真の日付を%(date)sにした"
 
-#: lineagebox/kept.py:114
+#: lineagebox/kept.py:115
 msgid "Dated a photo automatically"
 msgstr "写真の日付を自動に戻した"
 
-#: lineagebox/kept.py:115
+#: lineagebox/kept.py:116
 #, python-format
 msgid "Said %(photos)s were the right way up as they are"
 msgstr "%(photos)sの向きは正しいと確認"
 
-#: lineagebox/kept.py:116
+#: lineagebox/kept.py:117
 msgid "Took a photo's place off the map"
 msgstr "写真の場所を地図から外した"
 
-#: lineagebox/kept.py:117
+#: lineagebox/kept.py:118
 msgid "Put a photo on the map"
 msgstr "写真を地図に置いた"
 
-#: lineagebox/kept.py:118
+#: lineagebox/kept.py:119
 msgid "Took a folder's place off the map"
 msgstr "フォルダーの場所を地図から外した"
 
-#: lineagebox/kept.py:119
+#: lineagebox/kept.py:120
 msgid "Put a folder on the map"
 msgstr "フォルダーを地図に置いた"
 
-#: lineagebox/kept.py:120
+#: lineagebox/kept.py:121
 #, python-format
 msgid "Took %(photos)s off the map"
 msgstr "%(photos)sを地図から外した"
 
-#: lineagebox/kept.py:121
+#: lineagebox/kept.py:122
 #, python-format
 msgid "Put %(photos)s on the map"
 msgstr "%(photos)sを地図に置いた"
 
-#: lineagebox/kept.py:122
+#: lineagebox/kept.py:123
 #, python-format
 msgid "Said %(photos)s of papers were fine to show"
 msgstr "書類の%(photos)sを見せてよいとした"
 
-#: lineagebox/kept.py:123
+#: lineagebox/kept.py:124
 #, python-format
 msgid "Hid %(photos)s of private papers from family members"
 msgstr "個人的な書類の%(photos)sを家族から隠した"
 
-#: lineagebox/kept.py:124
+#: lineagebox/kept.py:125
 msgid "Hid a photo from family members"
 msgstr "写真を家族から隠した"
 
-#: lineagebox/kept.py:125
+#: lineagebox/kept.py:126
 msgid "Showed a photo to family members again"
 msgstr "写真を家族にまた見せるようにした"
 
-#: lineagebox/kept.py:126
+#: lineagebox/kept.py:127
 #, python-format
 msgid "Hid the folder %(name)s from family members"
 msgstr "フォルダー%(name)sを家族から隠した"
 
-#: lineagebox/kept.py:127
+#: lineagebox/kept.py:128
 #, python-format
 msgid "Showed the folder %(name)s to family members again"
 msgstr "フォルダー%(name)sを家族にまた見せるようにした"
 
-#: lineagebox/kept.py:128
+#: lineagebox/kept.py:129
 #, python-format
 msgid "Suggested removing %(photos)s"
 msgstr "%(photos)sの削除を提案"
 
-#: lineagebox/kept.py:129
+#: lineagebox/kept.py:130
 #, python-format
 msgid "Shared %(what)s with %(whom)s"
 msgstr "%(what)sを共有した。相手：%(whom)s"
 
-#: lineagebox/kept.py:130
+#: lineagebox/kept.py:131
 #, python-format
 msgid "Shared %(what)s with everyone with an account"
 msgstr "アカウントのある全員に共有した：%(what)s"
 
-#: lineagebox/kept.py:131
+#: lineagebox/kept.py:132
 #, python-format
 msgid "Stopped sharing %(what)s"
 msgstr "共有をやめた：%(what)s"
 
-#: lineagebox/kept.py:132
+#: lineagebox/kept.py:133
 msgid "your uploads folder"
 msgstr "アップロード用のフォルダー"
 
-#: lineagebox/kept.py:133
+#: lineagebox/kept.py:134
 #, python-format
 msgid "the folder “%(name)s”"
 msgstr "フォルダー「%(name)s」"
 
-#: lineagebox/kept.py:134
+#: lineagebox/kept.py:135
 #, python-format
 msgid "the album “%(name)s”"
 msgstr "アルバム「%(name)s」"
 
-#: lineagebox/kept.py:135
+#: lineagebox/kept.py:136
 #, python-format
 msgid "the tour “%(name)s”"
 msgstr "ツアー「%(name)s」"
 
-#: lineagebox/kept.py:136
+#: lineagebox/kept.py:137
 msgid "a photo"
 msgstr "写真"
 
-#: lineagebox/kept.py:137
+#: lineagebox/kept.py:138
 msgid "a folder"
 msgstr "フォルダー"
 
-#: lineagebox/kept.py:138
+#: lineagebox/kept.py:139
 msgid "a tour"
 msgstr "ツアー"
 
-#: lineagebox/kept.py:139 lineagebox/web/templates/_macros.html:144
+#: lineagebox/kept.py:140 lineagebox/web/templates/_macros.html:144
 msgid "an album"
 msgstr "アルバム"
 
-#: lineagebox/kept.py:140 lineagebox/web/templates/family_import.html:50
+#: lineagebox/kept.py:141 lineagebox/web/templates/family_import.html:50
 msgid "a life event"
 msgstr "人生の出来事"
 
-#: lineagebox/kept.py:141 lineagebox/web/templates/_macros.html:135
+#: lineagebox/kept.py:142 lineagebox/web/templates/_macros.html:135
 msgid "a person"
 msgstr "人の名前"
 
-#: lineagebox/kept.py:142
+#: lineagebox/kept.py:143
 #, python-format
 msgid "Recorded a story about %(what)s"
 msgstr "思い出話を録音（%(what)s）"
 
-#: lineagebox/kept.py:143
+#: lineagebox/kept.py:144
 msgid "Corrected a recorded story's words"
 msgstr "録音した思い出話の文字を修正"
 
-#: lineagebox/kept.py:144
+#: lineagebox/kept.py:145
 msgid "Took a recorded story away"
 msgstr "録音した思い出話を削除"
 
-#: lineagebox/kept.py:145
+#: lineagebox/kept.py:146
 msgid "Put a transcript's line back as heard"
 msgstr "文字起こしの行を元に戻した"
 
-#: lineagebox/kept.py:146
+#: lineagebox/kept.py:147
 msgid "Corrected a line of a transcript"
 msgstr "文字起こしの行を修正"
 
-#: lineagebox/kept.py:147
+#: lineagebox/kept.py:148
 msgid "Said a scan's date was right as it is"
 msgstr "スキャンの日付は正しいと確認"
 
-#: lineagebox/kept.py:148
+#: lineagebox/kept.py:149
 #, python-format
 msgid "Wrote %(name)s's name in other languages"
 msgstr "%(name)sの名前をほかの言語で書いた"
 
-#: lineagebox/kept.py:149
+#: lineagebox/kept.py:150
 #, python-format
 msgid "Wrote %(name)s's life story in other languages"
 msgstr "%(name)sの生い立ちをほかの言語で書いた"
 
-#: lineagebox/kept.py:150
+#: lineagebox/kept.py:151
 msgid "Wrote a photo's caption in other languages"
 msgstr "写真のキャプションをほかの言語で書いた"
 
-#: lineagebox/kept.py:151
+#: lineagebox/kept.py:152
 #, python-format
 msgid "Wrote the tag “%(tag)s” in other languages"
 msgstr "タグ「%(tag)s」をほかの言語で書いた"
 
-#: lineagebox/kept.py:152
+#: lineagebox/kept.py:153
 #, python-format
 msgid "Wrote the album “%(name)s” in other languages"
 msgstr "アルバム「%(name)s」をほかの言語で書いた"
 
-#: lineagebox/kept.py:153
+#: lineagebox/kept.py:154
 #, python-format
 msgid "Wrote the place “%(name)s” in other languages"
 msgstr "場所「%(name)s」をほかの言語で書いた"
 
-#: lineagebox/kept.py:154
+#: lineagebox/kept.py:155
 #, python-format
 msgid "Wrote “%(name)s” in other languages"
 msgstr "「%(name)s」をほかの言語で書いた"
 
-#: lineagebox/kept.py:155
+#: lineagebox/kept.py:156
 #, python-format
 msgid "Showed %(name)s to %(whom)s"
 msgstr "%(name)sを%(whom)sに見せるようにした"
 
-#: lineagebox/kept.py:156
+#: lineagebox/kept.py:157
 #, python-format
 msgid "Hid %(name)s from %(whom)s"
 msgstr "%(name)sを%(whom)sから隠した"
 
-#: lineagebox/kept.py:157
+#: lineagebox/kept.py:158
 #, python-format
 msgid "Took the exception for %(name)s off %(whom)s"
 msgstr "%(whom)sの例外を外した：%(name)s"
 
-#: lineagebox/kept.py:158
+#: lineagebox/kept.py:159
 #, python-format
 msgid "Added photos to the album “%(name)s”"
 msgstr "アルバム「%(name)s」に写真を追加"
 
-#: lineagebox/kept.py:159
+#: lineagebox/kept.py:160
 #, python-format
 msgid "Put the album “%(name)s” in date order"
 msgstr "アルバム「%(name)s」を日付順にした"
 
-#: lineagebox/kept.py:160
+#: lineagebox/kept.py:161
 #, python-format
 msgid "Took %(photos)s out of the album “%(name)s”"
 msgstr "アルバム「%(name)s」から%(photos)sを外した"
 
-#: lineagebox/kept.py:161
+#: lineagebox/kept.py:162
 #, python-format
 msgid "Deleted the album “%(name)s”"
 msgstr "アルバム「%(name)s」を削除"
 
-#: lineagebox/kept.py:162
+#: lineagebox/kept.py:163
 #, python-format
 msgid "Took the start of the journey of “%(name)s” off the map"
 msgstr "「%(name)s」の旅の出発地を地図から外した"
 
-#: lineagebox/kept.py:163
+#: lineagebox/kept.py:164
 #, python-format
 msgid "Took the end of the journey of “%(name)s” off the map"
 msgstr "「%(name)s」の旅の終点を地図から外した"
 
-#: lineagebox/kept.py:164
+#: lineagebox/kept.py:165
 #, python-format
 msgid "Put where the journey of “%(name)s” started on the map"
 msgstr "「%(name)s」の旅の出発地を地図に置いた"
 
-#: lineagebox/kept.py:165
+#: lineagebox/kept.py:166
 #, python-format
 msgid "Put where the journey of “%(name)s” ended on the map"
 msgstr "「%(name)s」の旅の終点を地図に置いた"
 
-#: lineagebox/kept.py:166
+#: lineagebox/kept.py:167
 #, python-format
 msgid "Put where the journey of “%(name)s” started and ended on the map"
 msgstr "「%(name)s」の旅の出発地と終点を地図に置いた"
 
-#: lineagebox/kept.py:167
+#: lineagebox/kept.py:168
 #, python-format
 msgid "Brought in %(name)s (%(photos)s)"
 msgstr "%(name)sから取り込んだ（%(photos)s）"
 
-#: lineagebox/kept.py:168
+#: lineagebox/kept.py:169
 #, python-format
 msgid "Took a caption off in the album “%(name)s”"
 msgstr "アルバム「%(name)s」のキャプションを消した"
 
-#: lineagebox/kept.py:169
+#: lineagebox/kept.py:170
 #, python-format
 msgid "Wrote a caption in the album “%(name)s” in other languages"
 msgstr "アルバム「%(name)s」のキャプションをほかの言語で書いた"
 
-#: lineagebox/kept.py:170
+#: lineagebox/kept.py:171
 #, python-format
 msgid "Showed %(name)s and their family to %(whom)s"
 msgstr "%(name)sとその家族を%(whom)sに見せた"
 
-#: lineagebox/kept.py:171
+#: lineagebox/kept.py:172
 #, python-format
 msgid "Hid %(name)s and their family from %(whom)s"
 msgstr "%(name)sとその家族を%(whom)sから隠した"
 
-#: lineagebox/kept.py:176
+#: lineagebox/kept.py:177
 #, python-format
 msgid "%(service)s: %(why)s"
 msgstr "%(service)s：%(why)s"
 
-#: lineagebox/kept.py:177
+#: lineagebox/kept.py:178
 #, python-format
 msgid "%(service)s works again"
 msgstr "%(service)sは、また動いています"
 
-#: lineagebox/kept.py:178
+#: lineagebox/kept.py:179
 #, python-format
 msgid "%(name)s (a connected app) was disconnected: it sent a refresh token it had used before, so someone may have copied it. If the app is yours, connect it again."
 msgstr "接続中のアプリ「%(name)s」の接続を切りました。使用済みのトークンが送られてきたため、だれかにコピーされた可能性があります。自分のアプリなら、もう一度接続してください。"
 
-#: lineagebox/kept.py:180
+#: lineagebox/kept.py:181
 #, python-format
 msgid "backup: %(name)s (%(size)s) made and checked in %(secs)s s; %(n)s kept in %(folder)s"
 msgstr "バックアップ：%(name)s（%(size)s）を%(secs)s秒で作成、確認しました。%(folder)sに%(n)s個あります"
 
-#: lineagebox/kept.py:181
+#: lineagebox/kept.py:182
 #, python-format
 msgid ", %(n)s older deleted"
 msgstr "、古いもの%(n)s個を削除"
 
-#: lineagebox/kept.py:182
+#: lineagebox/kept.py:183
 #, python-format
 msgid "backup: %(name)s could not all be copied beside it (%(why)s)"
 msgstr "バックアップ：%(name)sの一部を一緒にコピーできませんでした（%(why)s）"
 
-#: lineagebox/kept.py:183
+#: lineagebox/kept.py:184
 msgid "720p copies: started"
 msgstr "720pのコピー：開始"
 
-#: lineagebox/kept.py:184
+#: lineagebox/kept.py:185
 #, python-format
 msgid "720p copies: made %(n)s in %(m)s min; %(left)s still to make"
 msgstr "720pのコピー：%(m)s分で%(n)s本を作成。残り%(left)s本"
 
-#: lineagebox/kept.py:185
+#: lineagebox/kept.py:186
 #, python-format
 msgid "720p copies failed: %(why)s"
 msgstr "720pのコピー：失敗しました：%(why)s"
 
-#: lineagebox/kept.py:186
+#: lineagebox/kept.py:187
 #, python-format
 msgid "sidecars: wrote %(n)s, took away %(m)s"
 msgstr "XMPファイル：%(n)s件を書き込み、%(m)s件を削除"
 
-#: lineagebox/kept.py:187
+#: lineagebox/kept.py:188
 #, python-format
 msgid "backs of prints: wrote the date into %(photos)s"
 msgstr "写真の裏面：%(photos)sに日付を書き込みました"
 
-#: lineagebox/kept.py:188
+#: lineagebox/kept.py:189
 #, python-format
 msgid "backs of prints: looked at %(n)s backs for writing"
 msgstr "写真の裏面：%(n)s枚に文字があるか調べました"
 
-#: lineagebox/kept.py:189
+#: lineagebox/kept.py:190
 #, python-format
 msgid "backs of prints: looked at %(n)s back for writing"
 msgstr "写真の裏面：%(n)s枚に文字があるか調べました"
 
-#: lineagebox/kept.py:190
+#: lineagebox/kept.py:191
 #, python-format
 msgid "backs of prints: the AI read %(n)s backs"
 msgstr "写真の裏面：AIが%(n)s枚を読みました"
 
-#: lineagebox/kept.py:191
+#: lineagebox/kept.py:192
 #, python-format
 msgid "backs of prints: the AI read %(n)s back"
 msgstr "写真の裏面：AIが%(n)s枚を読みました"
 
-#: lineagebox/kept.py:192
+#: lineagebox/kept.py:193
 #, python-format
 msgid "reorganize folders: moved %(n)s files"
 msgstr "フォルダーの整理：%(n)s件のファイルを移動"
 
-#: lineagebox/kept.py:193
+#: lineagebox/kept.py:194
 #, python-format
 msgid "reorganize folders: put back %(n)s files"
 msgstr "フォルダーの整理：%(n)s件のファイルを元に戻しました"
 
-#: lineagebox/kept.py:194
+#: lineagebox/kept.py:195
 #, python-format
 msgid "reorganize folders: stopped after %(n)s files"
 msgstr "フォルダーの整理：%(n)s件のファイルで止めました"
 
-#: lineagebox/kept.py:195
+#: lineagebox/kept.py:196
 #, python-format
 msgid "; deleted %(n)s junk files"
 msgstr "、不要なファイル%(n)s件を削除"
 
-#: lineagebox/kept.py:196
+#: lineagebox/kept.py:197
 #, python-format
 msgid "; took away %(n)s empty folders"
 msgstr "、空のフォルダー%(n)s個を削除"
 
-#: lineagebox/kept.py:197
+#: lineagebox/kept.py:198
 #, python-format
 msgid "; %(n)s could not be moved"
 msgstr "、%(n)s件は移動できませんでした"
 
-#: lineagebox/kept.py:198
+#: lineagebox/kept.py:199
 #, python-format
 msgid "uploads: deleted %(n)s left half sent when LineageBox was stopped"
 msgstr "アップロード：LineageBoxの停止で途中になった%(n)s件を削除"
 
-#: lineagebox/kept.py:199
+#: lineagebox/kept.py:200
 #, python-format
 msgid "A photo frame link was made: %(name)s"
 msgstr "フォトフレームのリンクを作成：%(name)s"
 
-#: lineagebox/kept.py:200
+#: lineagebox/kept.py:201
 #, python-format
 msgid "A photo frame link was turned off: %(name)s"
 msgstr "フォトフレームのリンクを無効にしました：%(name)s"
 
-#: lineagebox/kept.py:201
+#: lineagebox/kept.py:202
 #, python-format
 msgid "%(who)s signed in with a passkey"
 msgstr "%(who)sがパスキーでログインしました"
 
-#: lineagebox/kept.py:202
+#: lineagebox/kept.py:203
 #, python-format
 msgid "%(who)s made a passkey with a link"
 msgstr "%(who)sがリンクからパスキーを作りました"
 
-#: lineagebox/kept.py:203
+#: lineagebox/kept.py:204
 #, python-format
 msgid "%(who)s added a passkey"
 msgstr "%(who)sがパスキーを追加しました"
 
-#: lineagebox/kept.py:204
+#: lineagebox/kept.py:205
 #, python-format
 msgid "A passkey of %(who)s was taken away (%(name)s)"
 msgstr "%(who)sのパスキーを削除しました（%(name)s）"
 
-#: lineagebox/kept.py:205
+#: lineagebox/kept.py:206
 #, python-format
 msgid "A link for making a passkey was made for %(who)s"
 msgstr "%(who)sがパスキーを作るためのリンクを作成しました"
 
-#: lineagebox/kept.py:206
+#: lineagebox/kept.py:207
 #, python-format
 msgid "A sign-in with a passkey was turned away: %(why)s"
 msgstr "パスキーでのログインを断りました：%(why)s"
 
-#: lineagebox/kept.py:207
+#: lineagebox/kept.py:208
 #, python-format
 msgid "%(who)s signed in"
 msgstr "%(who)sがログインしました"
 
-#: lineagebox/kept.py:208
+#: lineagebox/kept.py:209
 #, python-format
 msgid "%(who)s signed in with a code, at home"
 msgstr "%(who)sが家でコードを使ってログインしました"
 
-#: lineagebox/kept.py:209
+#: lineagebox/kept.py:210
 #, python-format
 msgid "Sign-in turned away: %(who)s has no account"
 msgstr "ログインを断りました：%(who)sのアカウントはありません"
 
-#: lineagebox/kept.py:210
+#: lineagebox/kept.py:211
 #, python-format
 msgid "Sign-in codes for %(who)s were tried too often: stopped for 15 minutes"
 msgstr "%(who)sのログインコードの入力が多すぎるため、15分間止めました"
 
-#: lineagebox/kept.py:211
+#: lineagebox/kept.py:212
 #, python-format
 msgid "A sign-in with a code was turned away (%(who)s)"
 msgstr "コードでのログインを断りました（%(who)s）"
 
-#: lineagebox/kept.py:212
+#: lineagebox/kept.py:213
 #, python-format
 msgid "A sign-in with Google through ourplace.here was turned away: %(why)s"
 msgstr "ourplace.here経由のGoogleログインを断りました：%(why)s"
 
-#: lineagebox/kept.py:213
+#: lineagebox/kept.py:214
 #, python-format
 msgid "Sign-in codes for %(who)s were wrong %(n)s times today: they are stopped until tomorrow"
 msgstr "%(who)sのログインコードが今日%(n)s回間違っていたため、明日まで止めました"
 
-#: lineagebox/kept.py:214
+#: lineagebox/kept.py:215
 #, python-format
 msgid "Google refused a sign-in: %(why)s"
 msgstr "Googleがログインを断りました：%(why)s"
 
-#: lineagebox/kept.py:216
+#: lineagebox/kept.py:217
 #, python-format
 msgid "An upload by %(who)s could not be written: %(why)s"
 msgstr "%(who)sのアップロードを保存できませんでした：%(why)s"
 
-#: lineagebox/kept.py:217
+#: lineagebox/kept.py:218
 #, python-format
 msgid "worker started: watching %(folder)s; Ollama %(url)s; looking for new photos every %(m)s min"
 msgstr "処理を開始：対象は%(folder)s。Ollama %(url)s。%(m)s分ごとに新しい写真を探します"
 
-#: lineagebox/kept.py:218
+#: lineagebox/kept.py:219
 #, python-format
 msgid "worker started: watching no folders yet (pick one on the Settings page); Ollama %(url)s; looking for new photos every %(m)s min"
 msgstr "処理を開始：対象のフォルダーはまだありません（設定ページで選んでください）。Ollama %(url)s。%(m)s分ごとに新しい写真を探します"
 
-#: lineagebox/kept.py:220
+#: lineagebox/kept.py:221
 #, python-format
 msgid "people: recognized %(n)s faces, %(m)s unnamed groups"
 msgstr "人物：顔%(n)s件を認識、名前のないグループ%(m)s個"
 
-#: lineagebox/kept.py:221
+#: lineagebox/kept.py:222
 #, python-format
 msgid "people: named %(n)s faces in videos after the same person on other frames"
 msgstr "人物：ほかのコマの同じ人をもとに、動画の顔%(n)s件に名前を付けました"
 
-#: lineagebox/kept.py:222
+#: lineagebox/kept.py:223
 #, python-format
 msgid "slideshow videos: made %(n)s"
 msgstr "スライドショーの動画：%(n)s本を作成"
 
-#: lineagebox/kept.py:223
+#: lineagebox/kept.py:224
 #, python-format
 msgid "search: indexed %(photos)s"
 msgstr "検索：%(photos)sを索引に追加"
 
-#: lineagebox/kept.py:224
+#: lineagebox/kept.py:225
 #, python-format
 msgid "search: indexed %(n)s new photos"
 msgstr "検索：新しい写真%(n)s枚を索引に追加"
 
-#: lineagebox/kept.py:225
+#: lineagebox/kept.py:226
 #, python-format
 msgid "search by meaning: read %(n)s descriptions"
 msgstr "意味による検索：説明%(n)s件を読みました"
 
-#: lineagebox/kept.py:226
+#: lineagebox/kept.py:227
 #, python-format
 msgid "ingest: previews made again for %(photos)s back in the photo folders"
 msgstr "取り込み：フォルダーに戻った%(photos)sのプレビューを作り直しました"
 
-#: lineagebox/kept.py:227
+#: lineagebox/kept.py:228
 #, python-format
 msgid "ingest: %(n)s folders renamed or moved on the share keep what was set for them"
 msgstr "取り込み：名前の変更や移動があったフォルダー%(n)s個の設定を引き継ぎました"
 
-#: lineagebox/kept.py:228
+#: lineagebox/kept.py:229
 #, python-format
 msgid "ingest: %(n)s new images, %(m)s duplicates, %(failed)s undecodable, %(of)s at a time"
 msgstr "取り込み：新規%(n)s件、重複%(m)s件、読めないもの%(failed)s件。同時に%(of)s件"
 
-#: lineagebox/kept.py:229
+#: lineagebox/kept.py:230
 #, python-format
 msgid "; %(n)s saved again by another program, their names and dates kept"
 msgstr "、別のプログラムで保存し直された%(n)s件は名前と日付を維持"
 
-#: lineagebox/kept.py:230
+#: lineagebox/kept.py:231
 #, python-format
 msgid "ingest: %(n)s files hold another picture than before, without the names, dates and albums of the old one; put that back in the photo folders, and it has them again: %(files)s"
 msgstr "取り込み：%(n)s件のファイルが前と違う写真になり、前の名前、日付、アルバムは付いていません。前の写真をフォルダーに戻すと元どおりになります：%(files)s"
 
-#: lineagebox/kept.py:232
+#: lineagebox/kept.py:233
 #, python-format
 msgid "previews: made %(n)s again in their photos' own colors"
 msgstr "プレビュー：写真本来の色で%(n)s件を作り直しました"
 
-#: lineagebox/kept.py:233
+#: lineagebox/kept.py:234
 #, python-format
 msgid "previews: %(n)s photos and videos had theirs gone; making them again from the originals"
 msgstr "プレビュー：なくなっていた%(n)s件を元の写真や動画から作り直しています"
 
-#: lineagebox/kept.py:234
+#: lineagebox/kept.py:235
 #, python-format
 msgid "previews: deleted those of %(photos)s whose files are gone"
 msgstr "プレビュー：ファイルがなくなった%(photos)sの分を削除"
 
-#: lineagebox/kept.py:235
+#: lineagebox/kept.py:236
 #, python-format
 msgid "other apps: read %(photos)s, %(m)s had names, tags or dates; named %(of)s faces and people in photos"
 msgstr "ほかのアプリ：%(photos)sを読み、%(m)s件に名前、タグ、日付がありました。写真の顔や人%(of)s件に名前を付けました"
 
-#: lineagebox/kept.py:236
+#: lineagebox/kept.py:237
 #, python-format
 msgid "; %(left)s left to read"
 msgstr "、残り%(left)s件"
 
-#: lineagebox/kept.py:237
+#: lineagebox/kept.py:238
 #, python-format
 msgid ", %(failed)s couldn't be written (tried again later)"
 msgstr "、%(failed)s件は書き込めませんでした（あとで再試行）"
 
-#: lineagebox/kept.py:238
+#: lineagebox/kept.py:239
 #, python-format
 msgid "; %(left)s photos left"
 msgstr "、残り%(left)s枚"
 
-#: lineagebox/kept.py:239
+#: lineagebox/kept.py:240
 #, python-format
 msgid "; %(left)s photos to go"
 msgstr "、残り%(left)s枚"
 
-#: lineagebox/kept.py:240
+#: lineagebox/kept.py:241
 msgid "; every photo looked at closely"
 msgstr "、すべての写真を詳しく調べました"
 
-#: lineagebox/kept.py:241
+#: lineagebox/kept.py:242
 #, python-format
 msgid "places: found %(n)s more place names on the map"
 msgstr "場所：地図でさらに%(n)s件の地名を見つけました"
 
-#: lineagebox/kept.py:242
+#: lineagebox/kept.py:243
 #, python-format
 msgid "sharpness: measured %(photos)s"
 msgstr "シャープさ：%(photos)sを測定"
 
-#: lineagebox/kept.py:243
+#: lineagebox/kept.py:244
 #, python-format
 msgid "check files: read %(n)s files whole"
 msgstr "ファイルの確認：%(n)s件を最後まで読みました"
 
-#: lineagebox/kept.py:244
+#: lineagebox/kept.py:245
 #, python-format
 msgid "; %(n)s damaged (Cleanup → Damaged files)"
 msgstr "、破損%(n)s件（クリーンアップ → 壊れたファイル）"
 
-#: lineagebox/kept.py:245
+#: lineagebox/kept.py:246
 msgid ", none damaged"
 msgstr "、破損なし"
 
-#: lineagebox/kept.py:246
+#: lineagebox/kept.py:247
 #, python-format
 msgid "news: %(n)s new on New for you"
 msgstr "お知らせ：「新着」に%(n)s件追加"
 
-#: lineagebox/kept.py:247
+#: lineagebox/kept.py:248
 #, python-format
 msgid ", %(failed)s failed"
 msgstr "、失敗%(failed)s件"
 
-#: lineagebox/kept.py:248
+#: lineagebox/kept.py:249
 #, python-format
 msgid ", %(left)s left"
 msgstr "、残り%(left)s件"
 
-#: lineagebox/kept.py:249
+#: lineagebox/kept.py:250
 #, python-format
 msgid "scan: %(n)s new, %(m)s changed, %(of)s newly missing, %(failed)s errors"
 msgstr "フォルダーの確認：新規%(n)s件、変更%(m)s件、なくなったもの%(of)s件、エラー%(failed)s件"
 
-#: lineagebox/kept.py:250
+#: lineagebox/kept.py:251
 #, python-format
 msgid "scan: %(n)s new, %(m)s changed, %(of)s newly missing, %(failed)s errors (%(said)s)"
 msgstr "フォルダーの確認：新規%(n)s件、変更%(m)s件、なくなったもの%(of)s件、エラー%(failed)s件（%(said)s）"
 
-#: lineagebox/kept.py:251
+#: lineagebox/kept.py:252
 #, python-format
 msgid "scan: left out %(n)s files or folders whose names have characters that can't be read; rename them: %(files)s"
 msgstr "フォルダーの確認：名前に読めない文字があるファイルやフォルダー%(n)s件を飛ばしました。名前を変えてください：%(files)s"
 
-#: lineagebox/kept.py:252
+#: lineagebox/kept.py:253
 #, python-format
 msgid "changes: forgot %(n)s made over %(m)s days ago"
 msgstr "変更の記録：%(m)s日より前の%(n)s件を消去"
 
-#: lineagebox/kept.py:253
+#: lineagebox/kept.py:254
 #, python-format
 msgid "stories: deleted %(n)s recordings taken away or no longer used"
 msgstr "思い出話：削除済みまたは使われていない録音%(n)s件を消去"
 
-#: lineagebox/kept.py:254
+#: lineagebox/kept.py:255
 #, python-format
 msgid "Removed folders: %(n)s files that were deleted there by hand are forgotten"
 msgstr "「削除済み」フォルダー：手動で消されたファイル%(n)s件の記録を消去"
 
-#: lineagebox/kept.py:255
+#: lineagebox/kept.py:256
 #, python-format
 msgid "chapters: %(n)s chapters and %(m)s more frames in %(of)s long videos in %(took)s min"
 msgstr "チャプター：長い動画%(of)s本に%(n)s個のチャプターと%(m)s枚のコマを追加（%(took)s分）"
 
-#: lineagebox/kept.py:256
+#: lineagebox/kept.py:257
 #, python-format
 msgid "Ollama at %(url)s is not answering; descriptions wait for a later pass"
 msgstr "%(url)sのOllamaが応答しません。説明はあとの処理で行います"
 
-#: lineagebox/kept.py:257
+#: lineagebox/kept.py:258
 #, python-format
 msgid "faces: %(n)s faces in %(photos)s (%(secs)s s/photo)"
 msgstr "顔：%(photos)sから%(n)s件（1枚%(secs)s秒）"
 
-#: lineagebox/kept.py:258
+#: lineagebox/kept.py:259
 #, python-format
 msgid "; %(n)s previews couldn't be opened and are made again"
 msgstr "、開けなかったプレビュー%(n)s件を作り直します"
 
-#: lineagebox/kept.py:259
+#: lineagebox/kept.py:260
 #, python-format
 msgid "faces: looked again at %(photos)s, found %(n)s more faces, recognized %(m)s"
 msgstr "顔：%(photos)sを見直し、さらに%(n)s件を発見、%(m)s件を認識"
 
-#: lineagebox/kept.py:260
+#: lineagebox/kept.py:261
 #, python-format
 msgid "faces: looked closely at %(photos)s, found %(n)s more faces, recognized %(m)s"
 msgstr "顔：%(photos)sを詳しく調べ、さらに%(n)s件を発見、%(m)s件を認識"
 
-#: lineagebox/kept.py:261
+#: lineagebox/kept.py:262
 #, python-format
 msgid "transcribe: %(n)s videos and recordings, %(m)s stories (%(of)s min of sound) in %(took)s min, %(failed)s failed, %(left)s left"
 msgstr "文字起こし：動画と録音%(n)s件、思い出話%(m)s件（音声%(of)s分）を%(took)s分で処理、失敗%(failed)s件、残り%(left)s件"
 
-#: lineagebox/kept.py:263
+#: lineagebox/kept.py:264
 msgid " (Whisper stopped answering)"
 msgstr "（Whisperが応答しなくなりました）"
 
-#: lineagebox/kept.py:264
+#: lineagebox/kept.py:265
 msgid " (Ollama stopped answering)"
 msgstr "（Ollamaが応答しなくなりました）"
 
-#: lineagebox/kept.py:265
+#: lineagebox/kept.py:266
 #, python-format
 msgid " (stopped: %(why)s)"
 msgstr "（中断：%(why)s）"
 
-#: lineagebox/kept.py:266
+#: lineagebox/kept.py:267
 msgid "the describing hours are over"
 msgstr "説明の時間帯が終わりました"
 
-#: lineagebox/kept.py:267
+#: lineagebox/kept.py:268
 msgid "time to look for new photos"
 msgstr "新しい写真を探す時間です"
 
-#: lineagebox/kept.py:268
+#: lineagebox/kept.py:269
 msgid "Check now was pressed"
 msgstr "「今すぐ確認」が押されました"
 
-#: lineagebox/kept.py:269
+#: lineagebox/kept.py:270
 msgid "someone asked for a slideshow video"
 msgstr "スライドショーの動画が依頼されました"
 
-#: lineagebox/kept.py:270
+#: lineagebox/kept.py:271
 msgid "the settings changed"
 msgstr "設定が変わりました"
 
-#: lineagebox/kept.py:271
+#: lineagebox/kept.py:272
 #, python-format
 msgid "pass started: %(why)s"
 msgstr "処理を開始：%(why)s"
 
-#: lineagebox/kept.py:272
+#: lineagebox/kept.py:273
 msgid "scheduled"
 msgstr "予定どおり"
 
-#: lineagebox/kept.py:273 lineagebox/web/templates/_progress.html:53
+#: lineagebox/kept.py:274 lineagebox/web/templates/_progress.html:53
 msgid "Check now"
 msgstr "今すぐ確認"
 
-#: lineagebox/kept.py:274
+#: lineagebox/kept.py:275
 msgid "a slideshow video was asked for"
 msgstr "スライドショーの動画が依頼されました"
 
-#: lineagebox/kept.py:275
+#: lineagebox/kept.py:276
 msgid "settings changed"
 msgstr "設定が変わりました"
 
-#: lineagebox/kept.py:276
+#: lineagebox/kept.py:277
 msgid "describing hours started"
 msgstr "説明の時間帯が始まりました"
 
-#: lineagebox/kept.py:277
+#: lineagebox/kept.py:278
 msgid "Ollama is answering again"
 msgstr "Ollamaがまた応答しています"
 
-#: lineagebox/kept.py:278
+#: lineagebox/kept.py:279
 msgid "Ollama's model is ready"
 msgstr "Ollamaのモデルの準備ができました"
 
-#: lineagebox/kept.py:279
+#: lineagebox/kept.py:280
 #, python-format
 msgid "turned photos: the AI looked at %(n)s that their faces say are turned"
 msgstr "回転した写真：顔の向きから回転していそうな%(n)s枚をAIが調べました"
 
-#: lineagebox/kept.py:280
+#: lineagebox/kept.py:281
 #, python-format
 msgid "document dates: the AI read the dates on %(n)s scanned documents"
 msgstr "文書の日付：スキャンした文書%(n)s件の日付をAIが読みました"
 
-#: lineagebox/kept.py:281
+#: lineagebox/kept.py:282
 #, python-format
 msgid "document dates: the AI read the dates on %(n)s scanned document"
 msgstr "文書の日付：スキャンした文書%(n)s件の日付をAIが読みました"
 
-#: lineagebox/kept.py:282
+#: lineagebox/kept.py:283
 #, python-format
 msgid "count people: the AI counted the people in %(photos)s"
 msgstr "人数：AIが%(photos)sの人数を数えました"
 
-#: lineagebox/kept.py:283
+#: lineagebox/kept.py:284
 #, python-format
 msgid "read papers: %(n)s pages read, %(photos)s looked at for papers"
 msgstr "文書の読み取り：%(n)sページを読み、%(photos)sに文書がないか調べました"
 
-#: lineagebox/kept.py:284
+#: lineagebox/kept.py:285
 #, python-format
 msgid "read papers: %(n)s page read, %(photos)s looked at for papers"
 msgstr "文書の読み取り：%(n)sページを読み、%(photos)sに文書がないか調べました"
 
-#: lineagebox/kept.py:285
+#: lineagebox/kept.py:286
 #, python-format
 msgid "sum up papers: %(n)s documents read for what they are"
 msgstr "文書の要約：%(n)s件の内容を調べました"
 
-#: lineagebox/kept.py:286
+#: lineagebox/kept.py:287
 #, python-format
 msgid "sum up papers: %(n)s document read for what they are"
 msgstr "文書の要約：%(n)s件の内容を調べました"
 
-#: lineagebox/kept.py:287
+#: lineagebox/kept.py:288
 #, python-format
 msgid "describe again: %(photos)s as asked, %(failed)s failed"
 msgstr "説明のやり直し：依頼された%(photos)s、失敗%(failed)s件"
 
-#: lineagebox/kept.py:288
+#: lineagebox/kept.py:289
 #, python-format
 msgid "; %(n)s asked of a model that can't (%(why)s)"
 msgstr "、対応していないモデルに依頼された%(n)s件（%(why)s）"
 
-#: lineagebox/kept.py:289
+#: lineagebox/kept.py:290
 #, python-format
 msgid "folders: read %(n)s new folder names"
 msgstr "フォルダー：新しいフォルダー名%(n)s件を読みました"
 
-#: lineagebox/kept.py:290
+#: lineagebox/kept.py:291
 #, python-format
 msgid "worker: %(why)s; trying again in 5 min"
 msgstr "処理：%(why)s。5分後に再試行します"
 
-#: lineagebox/kept.py:291
+#: lineagebox/kept.py:292
 #, python-format
 msgid "describe: %(photos)s in %(m)s min"
 msgstr "説明：%(photos)sを%(m)s分で処理"
 
-#: lineagebox/kept.py:292
+#: lineagebox/kept.py:293
 #, python-format
 msgid " (%(secs)s s each)"
 msgstr "（1枚%(secs)s秒）"
 
-#: lineagebox/kept.py:293
+#: lineagebox/kept.py:294
 #, python-format
 msgid "%(stage)s failed: %(why)s"
 msgstr "%(stage)s：失敗しました：%(why)s"
 
-#: lineagebox/kept.py:298
+#: lineagebox/kept.py:299
 msgid "Free address"
 msgstr "無料アドレス"
 
-#: lineagebox/kept.py:299
+#: lineagebox/kept.py:300
 msgid "Sidecars"
 msgstr "XMPファイル"
 
-#: lineagebox/kept.py:300
+#: lineagebox/kept.py:301
 msgid "Search by meaning"
 msgstr "意味による検索"
 
-#: lineagebox/kept.py:301
+#: lineagebox/kept.py:302
 msgid "Reading documents"
 msgstr "文書の読み取り"
 
-#: lineagebox/kept.py:302
+#: lineagebox/kept.py:303
 msgid "Reading the photo folders"
 msgstr "写真フォルダーの読み取り"
 
-#: lineagebox/kept.py:303
+#: lineagebox/kept.py:304
 #, python-format
 msgid "%(said)s. Without a new one browsers warn about the address, and passkeys and the phone app stop working. LineageBox tries again every few hours. The last try: %(why)s"
 msgstr "%(said)s。新しい証明書がないと、ブラウザーがこのアドレスに警告を出し、パスキーとスマホのアプリが使えなくなります。LineageBoxは数時間ごとに再試行します。前回の結果：%(why)s"
 
-#: lineagebox/kept.py:305
+#: lineagebox/kept.py:306
 #, python-format
 msgid "%(said)s: %(why)s LineageBox tries again every few hours."
 msgstr "%(said)s：%(why)s LineageBoxは数時間ごとに再試行します。"
 
-#: lineagebox/kept.py:306
+#: lineagebox/kept.py:307
 #, python-format
 msgid "The certificate of %(host)s runs out on %(date)s and couldn't be renewed"
 msgstr "%(host)sの証明書は%(date)sに期限が切れますが、更新できませんでした"
 
-#: lineagebox/kept.py:307
+#: lineagebox/kept.py:308
 #, python-format
 msgid "The certificate of %(host)s ran out on %(date)s and couldn't be renewed"
 msgstr "%(host)sの証明書は%(date)sに期限が切れ、更新できませんでした"
 
-#: lineagebox/kept.py:308
+#: lineagebox/kept.py:309
 #, python-format
 msgid "Another LineageBox uses this one's free address, %(host)s, from another house (%(address)s): a copy of this one's data, such as a backup put back on another machine. Each takes the address from the other, so it leads here only some of the time. Stop whichever is the copy."
 msgstr "別の家（%(address)s）のLineageBoxも、この無料アドレス%(host)sを使っています。別の機器に戻したバックアップなど、このデータのコピーです。互いにアドレスを取り合うため、ここにつながらないことがあります。コピーのほうを止めてください。"
 
-#: lineagebox/kept.py:311
+#: lineagebox/kept.py:312
 #, python-format
 msgid "%(host)s is yours, but it has no certificate yet: %(why)s LineageBox tries again by itself within ten minutes, or press Get the certificate."
 msgstr "%(host)sはあなたのものになりましたが、証明書がまだありません：%(why)s LineageBoxが10分以内に自動で再試行します。「証明書を取得」を押してもかまいません。"
 
-#: lineagebox/kept.py:313
+#: lineagebox/kept.py:314
 #, python-format
 msgid "The free address %(host)s: %(why)s"
 msgstr "無料アドレス%(host)s：%(why)s"
 
-#: lineagebox/kept.py:314
+#: lineagebox/kept.py:315
 #, python-format
 msgid "%(why)s. Place names wait to be put on the map."
 msgstr "%(why)s。地名はまだ地図に置かれていません。"
 
-#: lineagebox/kept.py:315
+#: lineagebox/kept.py:316
 #, python-format
 msgid "%(why)s (for “%(name)s”)"
 msgstr "%(why)s（「%(name)s」）"
 
-#: lineagebox/kept.py:316
+#: lineagebox/kept.py:317
 #, python-format
 msgid "OpenStreetMap could not be reached (%(error)s)"
 msgstr "OpenStreetMapに接続できませんでした（%(error)s）"
 
-#: lineagebox/kept.py:317
+#: lineagebox/kept.py:318
 msgid "The photo folders are read-only here, or LineageBox may not write in them, so the XMP sidecars wait: let LineageBox write in them, or turn sidecars off (Settings → Other photo programs)."
 msgstr "写真フォルダーが読み取り専用か、LineageBoxに書き込みの許可がないため、XMPファイルを書けません。書き込みを許可するか、XMPファイルをオフにしてください（設定 → ほかの写真ソフト）。"
 
-#: lineagebox/kept.py:319
+#: lineagebox/kept.py:320
 msgid "ffmpeg wasn't found, so videos are not read, copied or transcribed until it is installed (docs/install.md)."
 msgstr "ffmpegが見つかりません。インストールするまで、動画の読み取り、コピー、文字起こしはできません（docs/install.md）。"
 
-#: lineagebox/kept.py:320
+#: lineagebox/kept.py:321
 #, python-format
 msgid "Ollama has no model named %(model)s: download it with the button in Settings → AI. Until then search finds words only."
 msgstr "Ollamaにモデル%(model)sがありません。設定 → AI のボタンでダウンロードしてください。それまで検索は言葉だけで探します。"
 
-#: lineagebox/kept.py:322
+#: lineagebox/kept.py:323
 #, python-format
 msgid "Transcribing failed: %(why)s"
 msgstr "文字起こしに失敗しました：%(why)s"
 
-#: lineagebox/kept.py:323
+#: lineagebox/kept.py:324
 #, python-format
 msgid "Describing failed: %(why)s"
 msgstr "説明を作れませんでした：%(why)s"
 
-#: lineagebox/kept.py:324
+#: lineagebox/kept.py:325
 #, python-format
 msgid "Ollama answered %(status)s: %(why)s"
 msgstr "Ollamaの応答 %(status)s：%(why)s"
 
-#: lineagebox/kept.py:325
+#: lineagebox/kept.py:326
 #, python-format
 msgid "Whisper answered %(status)s: %(why)s"
 msgstr "Whisperの応答 %(status)s：%(why)s"
 
-#: lineagebox/kept.py:326
+#: lineagebox/kept.py:327
 #, python-format
 msgid "Ollama has no model named %(model)s. Download it with the button on the Settings page, or pick another model."
 msgstr "Ollamaにモデル%(model)sがありません。設定ページのボタンでダウンロードするか、別のモデルを選んでください。"
 
-#: lineagebox/kept.py:327
+#: lineagebox/kept.py:328
 #, python-format
 msgid "Ollama could not say what %(model)s is: %(why)s"
 msgstr "Ollamaから%(model)sの情報を得られませんでした：%(why)s"
 
-#: lineagebox/kept.py:328
+#: lineagebox/kept.py:329
 #, python-format
 msgid "What answers at %(url)s doesn't answer like Ollama: is the address right?"
 msgstr "%(url)sの応答はOllamaのものではないようです。アドレスは正しいですか？"
 
-#: lineagebox/kept.py:329
+#: lineagebox/kept.py:330
 #, python-format
 msgid "%(model)s can't look at pictures (it can do: %(can)s). Pick a model with vision, such as %(models)s."
 msgstr "%(model)sは画像を見ることができません（できること：%(can)s）。%(models)sなど、画像に対応したモデルを選んでください。"
 
-#: lineagebox/kept.py:330
+#: lineagebox/kept.py:331
 #, python-format
 msgid "Not answering (%(error)s). Is the machine on and Ollama running?"
 msgstr "応答がありません（%(error)s）。機器の電源は入っていて、Ollamaは動いていますか？"
 
-#: lineagebox/kept.py:331
+#: lineagebox/kept.py:332
 #, python-format
 msgid "Not answering (%(error)s). Is the machine on and the Whisper service running?"
 msgstr "応答がありません（%(error)s）。機器の電源は入っていて、Whisperは動いていますか？"
 
-#: lineagebox/kept.py:332
+#: lineagebox/kept.py:333
 #, python-format
 msgid "Ollama %(version)s answers, but has no models yet. Download %(model)s with the button below."
 msgstr "Ollama %(version)sは応答していますが、モデルがまだありません。下のボタンで%(model)sをダウンロードしてください。"
 
-#: lineagebox/kept.py:333
+#: lineagebox/kept.py:334
 #, python-format
 msgid "Ollama %(version)s answers, but has no model named %(model)s. It has: %(models)s. Download it with the button below, or pick one of those."
 msgstr "Ollama %(version)sは応答していますが、モデル%(model)sがありません。あるもの：%(models)s。下のボタンでダウンロードするか、この中から選んでください。"
 
-#: lineagebox/kept.py:335
+#: lineagebox/kept.py:336
 #, python-format
 msgid "Ollama %(version)s answers and has %(model)s, but: %(why)s"
 msgstr "Ollama %(version)sは応答し、%(model)sもありますが：%(why)s"
 
-#: lineagebox/kept.py:336
+#: lineagebox/kept.py:337
 #, python-format
 msgid "Ollama %(version)s answers and has %(model)s, which can look at pictures."
 msgstr "Ollama %(version)sは応答しています。%(model)sがあり、画像を見ることができます。"
 
-#: lineagebox/kept.py:337
+#: lineagebox/kept.py:338
 #, python-format
 msgid " It has no %(model)s for search by meaning yet: download it with the button below, and until then search finds words only."
 msgstr " 意味による検索用の%(model)sがまだありません。下のボタンでダウンロードしてください。それまで検索は言葉だけで探します。"
 
-#: lineagebox/kept.py:339
+#: lineagebox/kept.py:340
 #, python-format
 msgid " It has no %(model)s for reading documents yet: download it with the button below, and until then papers and the backs of prints aren't read."
 msgstr " 文書を読むための%(model)sがまだありません。下のボタンでダウンロードしてください。それまで文書と写真の裏面は読み取られません。"
 
-#: lineagebox/kept.py:341
+#: lineagebox/kept.py:342
 #, python-format
 msgid " Papers and the backs of prints aren't read, though: %(why)s"
 msgstr " ただし、文書と写真の裏面は読み取られません：%(why)s"
 
-#: lineagebox/kept.py:342
+#: lineagebox/kept.py:343
 msgid "No speech-to-text service is set, so videos, recordings and stories get no transcripts."
 msgstr "文字起こしのサービスが設定されていないため、動画、録音、思い出話は文字になりません。"
 
-#: lineagebox/kept.py:343
+#: lineagebox/kept.py:344
 #, python-format
 msgid "Whisper answers, and is downloading %(file)s first (see the Status page)."
 msgstr "Whisperは応答しています。先に%(file)sをダウンロードしています（「状態」のページを見てください）。"
 
-#: lineagebox/kept.py:344
+#: lineagebox/kept.py:345
 #, python-format
 msgid "Whisper answers, but: %(why)s"
 msgstr "Whisperは応答していますが：%(why)s"
 
-#: lineagebox/kept.py:345
+#: lineagebox/kept.py:346
 #, python-format
 msgid "Whisper answers: %(model)s on the %(device)s (%(engine)s)."
 msgstr "Whisperは応答しています：%(model)s、%(device)s（%(engine)s）。"
 
-#: lineagebox/kept.py:346
+#: lineagebox/kept.py:347
 #, python-format
 msgid " The same goes for %(n)s more folders."
 msgstr " ほかの%(n)s個のフォルダーも同じです。"
 
-#: lineagebox/kept.py:347
+#: lineagebox/kept.py:348
 #, python-format
 msgid "LineageBox runs as user %(who)s, which may not read %(folders)s. Run it as the user the photos belong to (PUID and PGID), or let its user read them."
 msgstr "LineageBoxはユーザー%(who)sで動いていて、%(folders)sを読む許可がありません。写真の持ち主のユーザー（PUIDとPGID）で動かすか、読み取りを許可してください。"
 
-#: lineagebox/kept.py:349
+#: lineagebox/kept.py:350
 #, python-format
 msgid "LineageBox may not read %(folders)s. Run it as the user the photos belong to, or let its user read them."
 msgstr "LineageBoxに%(folders)sを読む許可がありません。写真の持ち主のユーザーで動かすか、読み取りを許可してください。"
 
-#: lineagebox/kept.py:350
+#: lineagebox/kept.py:351
 #, python-format
 msgid "%(folder)s can't be read (%(error)s)."
 msgstr "%(folder)sを読めません（%(error)s）。"
 
-#: lineagebox/kept.py:351
+#: lineagebox/kept.py:352
 #, python-format
 msgid "%(folder)s isn't there. Was it moved or renamed, or is its disk or share not connected? If it is gone for good, stop watching it in Settings → Watched folders."
 msgstr "%(folder)sがありません。移動や名前の変更をしたか、ディスクや共有フォルダーが接続されていない可能性があります。もう使わないなら、設定 → 対象のフォルダー で外してください。"
 
-#: lineagebox/kept.py:353
+#: lineagebox/kept.py:354
 #, python-format
 msgid "%(folder)s: only %(n)s of the %(photos)s and videos it had. Is its disk or share connected? Nothing in it is marked missing until it is back. If you emptied it yourself, say so in Settings → Watched folders."
 msgstr "%(folder)s：前は%(photos)sと動画がありましたが、今は%(n)s件だけです。ディスクや共有フォルダーは接続されていますか？戻るまで、中のファイルは「なくなった」とは扱いません。自分で空にしたなら、設定 → 対象のフォルダー で知らせてください。"
 
-#: lineagebox/kept.py:355
+#: lineagebox/kept.py:356
 #, python-format
 msgid "%(folder)s: no photos or videos found, but %(n)s were there before. Is its disk or share connected? Nothing in it is marked missing until it is back. If you emptied it yourself, say so in Settings → Watched folders."
 msgstr "%(folder)s：写真も動画も見つかりませんが、前は%(n)s件ありました。ディスクや共有フォルダーは接続されていますか？戻るまで、中のファイルは「なくなった」とは扱いません。自分で空にしたなら、設定 → 対象のフォルダー で知らせてください。"
 
-#: lineagebox/kept.py:358
+#: lineagebox/kept.py:359
 #, python-format
 msgid "The site is on plain HTTP, because its certificate could not be used. %(why)s"
 msgstr "証明書を使えなかったため、サイトは通常のHTTPで動いています。%(why)s"
 
-#: lineagebox/kept.py:359
+#: lineagebox/kept.py:360
 #, python-format
 msgid "The copy of the catalog made at %(time)s failed: %(why)s"
 msgstr "%(time)sのカタログのコピーに失敗しました：%(why)s"
 
-#: lineagebox/kept.py:360
+#: lineagebox/kept.py:361
 #, python-format
 msgid "No copy of the catalog has been made since %(time)s. The worker makes one a day: is it running?"
 msgstr "%(time)sからカタログのコピーが作られていません。1日に1回作るはずですが、処理のプログラムは動いていますか？"
 
-#: lineagebox/kept.py:361
+#: lineagebox/kept.py:362
 #, python-format
 msgid "LineageBox can't write in %(folder)s: give the user it runs as (PUID) that folder, or pick another one under Settings → Backup."
 msgstr "LineageBoxは%(folder)sに書き込めません。動作しているユーザー（PUID）に許可するか、設定 → バックアップ で別のフォルダーを選んでください。"
 
-#: lineagebox/kept.py:363
+#: lineagebox/kept.py:364
 #, python-format
 msgid "The disk of %(folder)s is full: make room there, or pick another folder under Settings → Backup."
 msgstr "%(folder)sのディスクがいっぱいです。空きを作るか、設定 → バックアップ で別のフォルダーを選んでください。"
 
-#: lineagebox/kept.py:364
+#: lineagebox/kept.py:365
 #, python-format
 msgid "The copy couldn't be written in %(folder)s: %(why)s."
 msgstr "%(folder)sにコピーを書き込めませんでした：%(why)s。"
 
-#: lineagebox/kept.py:365
+#: lineagebox/kept.py:366
 #, python-format
 msgid "The copy couldn't be made: %(why)s."
 msgstr "コピーを作れませんでした：%(why)s。"
 
-#: lineagebox/kept.py:366
+#: lineagebox/kept.py:367
 #, python-format
 msgid "The catalog couldn't be opened to copy it: %(why)s."
 msgstr "コピーのためにカタログを開けませんでした：%(why)s。"
 
-#: lineagebox/kept.py:367
+#: lineagebox/kept.py:368
 #, python-format
 msgid "It hasn't answered since %(time)s, so photos wait to be described. Is the PC it runs on on?"
 msgstr "%(time)sから応答がないため、写真の説明が止まっています。動かしているパソコンの電源は入っていますか？"
 
-#: lineagebox/kept.py:368
+#: lineagebox/kept.py:369
 #, python-format
 msgid "%(repository)s has no releases on GitHub yet."
 msgstr "%(repository)sには、GitHubのリリースがまだありません。"
 
-#: lineagebox/kept.py:369
+#: lineagebox/kept.py:370
 #, python-format
 msgid "GitHub answered %(status)s."
 msgstr "GitHubの応答：%(status)s"
 
-#: lineagebox/kept.py:370
+#: lineagebox/kept.py:371
 #, python-format
 msgid "The newest release's name (%(name)s) isn't a version number."
 msgstr "最新リリースの名前（%(name)s）がバージョン番号ではありません。"
 
-#: lineagebox/kept.py:371
+#: lineagebox/kept.py:372
 #, python-format
 msgid "GitHub could not be reached (%(error)s)."
 msgstr "GitHubに接続できませんでした（%(error)s）。"
 
-#: lineagebox/kept.py:372
+#: lineagebox/kept.py:373
 #, python-format
 msgid "Docker could not be reached (%(error)s)"
 msgstr "Dockerに接続できませんでした（%(error)s）"
 
-#: lineagebox/kept.py:373
+#: lineagebox/kept.py:374
 #, python-format
 msgid "%(image)s could not be downloaded: %(why)s"
 msgstr "%(image)sをダウンロードできませんでした：%(why)s"
 
-#: lineagebox/kept.py:374
+#: lineagebox/kept.py:375
 #, python-format
 msgid "The updater can't work: %(why)s"
 msgstr "アップデート用のプログラムが動けません：%(why)s"
 
-#: lineagebox/kept.py:375
+#: lineagebox/kept.py:376
 #, python-format
 msgid "Downloading %(image)s…"
 msgstr "%(image)sをダウンロード中…"
 
-#: lineagebox/kept.py:376
+#: lineagebox/kept.py:377
 #, python-format
 msgid "Restarting %(name)s with the new version…"
 msgstr "%(name)sを新しいバージョンで再起動中…"
 
-#: lineagebox/kept.py:377
+#: lineagebox/kept.py:378
 msgid "Waiting for Docker to answer…"
 msgstr "Dockerの応答を待っています…"
 
-#: lineagebox/kept.py:378
+#: lineagebox/kept.py:379
 msgid "LineageBox is up to date: there was no newer version to install."
 msgstr "LineageBoxは最新です。新しいバージョンはありませんでした。"
 
-#: lineagebox/kept.py:379
+#: lineagebox/kept.py:380
 #, python-format
 msgid "Updated %(names)s."
 msgstr "アップデートしました：%(names)s。"
 
-#: lineagebox/kept.py:380
+#: lineagebox/kept.py:381
 #, python-format
 msgid "The last update stopped half way, and went on later. %(why)s"
 msgstr "前回のアップデートは途中で止まり、あとで続きを行いました。%(why)s"
 
-#: lineagebox/kept.py:381
+#: lineagebox/kept.py:382
 #, python-format
 msgid "The last update stopped half way, and not all of it could be put right. %(why)s"
 msgstr "前回のアップデートが途中で止まり、一部を直せませんでした。%(why)s"
 
-#: lineagebox/kept.py:382
+#: lineagebox/kept.py:383
 msgid "The last update stopped half way; what it had stopped was started again. Try again."
 msgstr "前回のアップデートが途中で止まりました。止めたものは再び起動しました。もう一度試してください。"
 
-#: lineagebox/kept.py:383
+#: lineagebox/kept.py:384
 msgid " The rest still run the version before, which may not start again after a restart: press Update now again to finish."
 msgstr " 残りは前のバージョンのままで、再起動すると動かないことがあります。もう一度「今すぐアップデート」を押して終わらせてください。"
 
-#: lineagebox/kept.py:385
+#: lineagebox/kept.py:386
 msgid " While one of LineageBox's containers doesn't stay up, the updater tries again by itself every ten minutes."
 msgstr " LineageBoxのコンテナーが止まっている間は、10分ごとに自動で再試行します。"
 
-#: lineagebox/kept.py:386
+#: lineagebox/kept.py:387
 msgid " The one before goes on."
 msgstr " 前のコンテナーが動き続けます。"
 
-#: lineagebox/kept.py:387
+#: lineagebox/kept.py:388
 msgid " The one before was put back."
 msgstr " 前のコンテナーに戻しました。"
 
-#: lineagebox/kept.py:388
+#: lineagebox/kept.py:389
 #, python-format
 msgid " The one before couldn't be put back yet (%(why)s): the updater tries again every minute."
 msgstr " 前のコンテナーにまだ戻せていません（%(why)s）。1分ごとに再試行します。"
 
-#: lineagebox/kept.py:389
+#: lineagebox/kept.py:390
 msgid " Once what stopped the new version is cured, press Update now again."
 msgstr " 原因を直したら、もう一度「今すぐアップデート」を押してください。"
 
-#: lineagebox/kept.py:390
+#: lineagebox/kept.py:391
 #, python-format
 msgid "The new version of %(name)s stopped: %(why)s."
 msgstr "新しいバージョンの%(name)sが止まりました：%(why)s。"
 
-#: lineagebox/kept.py:391
+#: lineagebox/kept.py:392
 #, python-format
 msgid " The one before was put back, but it stopped: %(why)s."
 msgstr " 前のコンテナーに戻しましたが、止まりました：%(why)s。"
 
-#: lineagebox/kept.py:392 lineagebox/paper_cards.py:145
+#: lineagebox/kept.py:393 lineagebox/paper_cards.py:145
 msgid "The AI's answer ran too long."
 msgstr "AIの答えが長くなりすぎました。"
 
-#: lineagebox/kept.py:393 lineagebox/paper_cards.py:147
+#: lineagebox/kept.py:394 lineagebox/paper_cards.py:147
 #: lineagebox/paper_reading.py:214
 msgid "The AI's answer wasn't JSON."
 msgstr "AIの答えがJSONではありませんでした。"
 
-#: lineagebox/kept.py:394 lineagebox/paper_reading.py:219
+#: lineagebox/kept.py:395 lineagebox/paper_reading.py:219
 msgid "The AI's answer ran past its room twice: the page may be too dense, or it repeated itself."
 msgstr "AIの答えが2回とも上限を超えました。ページの文字が多すぎるか、AIが同じことを繰り返したようです。"
 
-#: lineagebox/kept.py:396
+#: lineagebox/kept.py:397
 #, python-format
 msgid "The AI couldn't count them: %(why)s"
 msgstr "AIが数えられませんでした：%(why)s"
 
-#: lineagebox/kept.py:397 lineagebox/scan_dates.py:545
+#: lineagebox/kept.py:398 lineagebox/scan_dates.py:545
 msgid "The AI's answer didn't make sense. Try again."
 msgstr "AIの答えが意味の通らないものでした。もう一度試してください。"
 
-#: lineagebox/kept.py:400
+#: lineagebox/kept.py:401
 #, python-format
 msgid "Its picture can't be read just now: %(why)s"
 msgstr "今は画像を読めません：%(why)s"
 
-#: lineagebox/kept.py:401
+#: lineagebox/kept.py:402
 #, python-format
 msgid "Its preview can't be read just now: %(why)s"
 msgstr "今はプレビューを読めません：%(why)s"
 
-#: lineagebox/kept.py:404
+#: lineagebox/kept.py:405
 #, python-format
 msgid "video: %(why)s"
 msgstr "動画：%(why)s"
 
-#: lineagebox/kept.py:405
+#: lineagebox/kept.py:406
 #, python-format
 msgid "paper: %(why)s"
 msgstr "文書：%(why)s"
 
-#: lineagebox/kept.py:406
+#: lineagebox/kept.py:407
 msgid "no picture or sound in it"
 msgstr "映像も音声もありません"
 
-#: lineagebox/kept.py:407
+#: lineagebox/kept.py:408
 msgid "its sound wave could not be drawn"
 msgstr "音の波形を描けませんでした"
 
-#: lineagebox/kept.py:408
+#: lineagebox/kept.py:409
 #, python-format
 msgid "no frame at %(secs)s s"
 msgstr "%(secs)s秒の位置にコマがありません"
 
-#: lineagebox/kept.py:409
+#: lineagebox/kept.py:410
 msgid "no frame could be read"
 msgstr "コマを1つも読めませんでした"
 
-#: lineagebox/kept.py:410
+#: lineagebox/kept.py:411
 msgid "its length can't be read, or is over 12 hours: no copy is made"
 msgstr "長さを読めないか、12時間を超えているため、コピーは作りません"
 
-#: lineagebox/kept.py:411
+#: lineagebox/kept.py:412
 msgid "not a paper: too few words for a letter or a page of notes"
 msgstr "文書ではありません：手紙やメモにしては言葉が少なすぎます"
 
-#: lineagebox/kept.py:412
+#: lineagebox/kept.py:413
 msgid "song: tagged as a song from an album (its artist, album and track), so left out as music"
 msgstr "曲：アルバムの曲として情報（アーティスト、アルバム、曲順）が付いているため、音楽として除外"
 
-#: lineagebox/kept.py:413
+#: lineagebox/kept.py:414
 msgid "it is cut short"
 msgstr "途中で切れています"
 
-#: lineagebox/kept.py:414
+#: lineagebox/kept.py:415
 msgid "photos and videos to describe"
 msgstr "説明する写真と動画"
 
-#: lineagebox/kept.py:415
+#: lineagebox/kept.py:416
 msgid "videos and recordings to transcribe"
 msgstr "文字起こしする動画と録音"
 
-#: lineagebox/kept.py:416
+#: lineagebox/kept.py:417
 msgid "videos to make 720p copies of"
 msgstr "720pのコピーを作る動画"
 
-#: lineagebox/kept.py:417
+#: lineagebox/kept.py:418
 msgid "folders to read the names of"
 msgstr "名前を読み取るフォルダー"
 
-#: lineagebox/kept.py:418
+#: lineagebox/kept.py:419
 msgid "files to check for damage"
 msgstr "破損を確認するファイル"
 
-#: lineagebox/kept.py:419
+#: lineagebox/kept.py:420
 msgid "recorded stories to transcribe"
 msgstr "文字起こしする録音の思い出話"
 
-#: lineagebox/kept.py:420
+#: lineagebox/kept.py:421
 msgid "long videos to find chapters in"
 msgstr "チャプターを探す長い動画"
 
-#: lineagebox/kept.py:421
+#: lineagebox/kept.py:422
 msgid "descriptions to read for search by meaning"
 msgstr "意味による検索のために読む説明"
 
-#: lineagebox/kept.py:422
+#: lineagebox/kept.py:423
 msgid "place names to find on the map"
 msgstr "地図で探す地名"
 
-#: lineagebox/kept.py:423
+#: lineagebox/kept.py:424
 msgid "photos to write XMP sidecars beside"
 msgstr "XMPファイルを書く写真"
 
-#: lineagebox/kept.py:424
+#: lineagebox/kept.py:425
 msgid "photos to read other apps' names from"
 msgstr "ほかのアプリの名前を読み取る写真"
 
-#: lineagebox/kept.py:425
+#: lineagebox/kept.py:426
 msgid "files to read that couldn't be read whole the last time"
 msgstr "前回最後まで読めなかったファイル"
 
-#: lineagebox/kept.py:426
+#: lineagebox/kept.py:427
 msgid "Looking for new and changed files"
 msgstr "新しいファイルと変更されたファイルを探しています"
 
-#: lineagebox/kept.py:427
+#: lineagebox/kept.py:428
 msgid "Backing up the catalog"
 msgstr "カタログをバックアップしています"
 
-#: lineagebox/kept.py:428
+#: lineagebox/kept.py:429
 msgid "Reading new photos"
 msgstr "新しい写真を読み取っています"
 
-#: lineagebox/kept.py:429
+#: lineagebox/kept.py:430
 msgid "Grouping similar shots"
 msgstr "似た写真をまとめています"
 
-#: lineagebox/kept.py:430
+#: lineagebox/kept.py:431
 msgid "Reading folder names (AI)"
 msgstr "フォルダー名を読み取っています（AI）"
 
-#: lineagebox/kept.py:431
+#: lineagebox/kept.py:432
 msgid "Dating photos from folder names"
 msgstr "フォルダー名から写真に日付を付けています"
 
-#: lineagebox/kept.py:432
+#: lineagebox/kept.py:433
 msgid "Finding faces"
 msgstr "顔を探しています"
 
-#: lineagebox/kept.py:433
+#: lineagebox/kept.py:434
 msgid "Recognizing named people"
 msgstr "名前の付いた人を認識しています"
 
-#: lineagebox/kept.py:434
+#: lineagebox/kept.py:435
 msgid "Grouping faces"
 msgstr "顔をまとめています"
 
-#: lineagebox/kept.py:435
+#: lineagebox/kept.py:436
 msgid "Measuring sharpness"
 msgstr "シャープさを測っています"
 
-#: lineagebox/kept.py:436
+#: lineagebox/kept.py:437
 msgid "Finding places on the map"
 msgstr "地図で場所を探しています"
 
-#: lineagebox/kept.py:437
+#: lineagebox/kept.py:438
 msgid "Updating the search"
 msgstr "検索を更新しています"
 
-#: lineagebox/kept.py:438
+#: lineagebox/kept.py:439
 msgid "Describing photos and videos (AI)"
 msgstr "写真と動画の説明を書いています（AI）"
 
-#: lineagebox/kept.py:439
+#: lineagebox/kept.py:440
 msgid "Saving tours and albums as videos"
 msgstr "ツアーとアルバムを動画として保存しています"
 
-#: lineagebox/kept.py:440
+#: lineagebox/kept.py:441
 msgid "Transcribing videos, recordings and stories (Whisper)"
 msgstr "動画、録音、思い出話を文字にしています（Whisper）"
 
-#: lineagebox/kept.py:441
+#: lineagebox/kept.py:442
 msgid "Finding chapters in long videos"
 msgstr "長い動画のチャプターを探しています"
 
-#: lineagebox/kept.py:442
+#: lineagebox/kept.py:443
 msgid "Tidying recorded stories"
 msgstr "録音した思い出話を整理しています"
 
-#: lineagebox/kept.py:443
+#: lineagebox/kept.py:444
 msgid "Tidying slideshow music"
 msgstr "スライドショーの音楽を整理しています"
 
-#: lineagebox/kept.py:444
+#: lineagebox/kept.py:445
 msgid "Asking Ollama about its models"
 msgstr "Ollamaにモデルを問い合わせています"
 
-#: lineagebox/kept.py:445
+#: lineagebox/kept.py:446
 msgid "Describing photos again, as asked (AI)"
 msgstr "依頼された写真の説明を書き直しています（AI）"
 
-#: lineagebox/kept.py:446
+#: lineagebox/kept.py:447
 msgid "Reading descriptions for search by meaning (AI)"
 msgstr "意味による検索のために説明を読んでいます（AI）"
 
-#: lineagebox/kept.py:447
+#: lineagebox/kept.py:448
 msgid "Looking for faces again, as asked"
 msgstr "依頼された顔探しをやり直しています"
 
-#: lineagebox/kept.py:448
+#: lineagebox/kept.py:449
 msgid "Looking closely at every photo for faces"
 msgstr "すべての写真で顔を詳しく探しています"
 
-#: lineagebox/kept.py:449
+#: lineagebox/kept.py:450
 msgid "Counting the people in photos whose faces don't add up (AI)"
 msgstr "顔の数が合わない写真の人数を数えています（AI）"
 
-#: lineagebox/kept.py:450
+#: lineagebox/kept.py:451
 msgid "Working out how sure each recognized face is"
 msgstr "認識した顔の確信度を計算しています"
 
-#: lineagebox/kept.py:451
+#: lineagebox/kept.py:452
 msgid "Working out who the unnamed faces beside people named may be"
 msgstr "名前の付いた人のそばにいる、名前のない顔を推定しています"
 
-#: lineagebox/kept.py:452
+#: lineagebox/kept.py:453
 msgid "has a port that isn't a number from 1 to 65535"
 msgstr "のポートが1から65535の数字ではありません"
 
-#: lineagebox/kept.py:453
+#: lineagebox/kept.py:454
 msgid "isn't an address starting with http:// and a machine's name or address"
 msgstr "がhttp://と機器の名前またはアドレスで始まっていません"
 
-#: lineagebox/kept.py:454
+#: lineagebox/kept.py:455
 msgid "should be only the machine and port, with nothing after them"
 msgstr "には機器とポートだけを書き、後ろには何も付けないでください"
 
-#: lineagebox/kept.py:455
+#: lineagebox/kept.py:456
 #, python-format
 msgid "OpenStreetMap refused the lookups (%(status)s), so none are made for a day"
 msgstr "OpenStreetMapに問い合わせを断られたため（%(status)s）、1日のあいだ問い合わせません"
 
-#: lineagebox/kept.py:456
+#: lineagebox/kept.py:457
 #, python-format
 msgid "OpenStreetMap refused the lookups (%(status)s), so none are made for %(n)s minutes"
 msgstr "OpenStreetMapに問い合わせを断られたため（%(status)s）、%(n)s分のあいだ問い合わせません"
 
-#: lineagebox/kept.py:457
+#: lineagebox/kept.py:458
 #, python-format
 msgid "OpenStreetMap answered %(status)s"
 msgstr "OpenStreetMapの応答は%(status)sでした"
 
-#: lineagebox/kept.py:458
+#: lineagebox/kept.py:459
 msgid "The name is too long to ask OpenStreetMap for"
 msgstr "名前が長すぎてOpenStreetMapで調べられません"
 
-#: lineagebox/kept.py:459
+#: lineagebox/kept.py:460
 msgid "OpenStreetMap's answer could not be read"
 msgstr "OpenStreetMapの応答を読み取れませんでした"
 
-#: lineagebox/kept.py:464
+#: lineagebox/kept.py:465
 #, python-format
 msgid "similar shots: %(what)s"
 msgstr "似た写真：%(what)s"
 
-#: lineagebox/kept.py:465
+#: lineagebox/kept.py:466
 msgid "all groups"
 msgstr "すべてのグループ"
 
-#: lineagebox/kept.py:466
+#: lineagebox/kept.py:467
 msgid "smaller copies"
 msgstr "小さいコピー"
 
-#: lineagebox/kept.py:467
+#: lineagebox/kept.py:468
 msgid "same-size copies"
 msgstr "同じサイズのコピー"
 
-#: lineagebox/kept.py:468
+#: lineagebox/kept.py:469
 msgid "raw + jpeg"
 msgstr "RAW + JPEG"
 
-#: lineagebox/kept.py:469
+#: lineagebox/kept.py:470
 msgid "raw + jpeg (kept the RAW)"
 msgstr "RAW + JPEG（RAWを残した）"
 
-#: lineagebox/kept.py:470
+#: lineagebox/kept.py:471
 msgid "raw + jpeg (kept the JPEG)"
 msgstr "RAW + JPEG（JPEGを残した）"
 
-#: lineagebox/kept.py:471
+#: lineagebox/kept.py:472
 msgid "copies without the camera date"
 msgstr "カメラの日付がないコピー"
 
-#: lineagebox/kept.py:472
+#: lineagebox/kept.py:473
 msgid "burst shots"
 msgstr "連写"
 
-#: lineagebox/kept.py:474
+#: lineagebox/kept.py:475
 #, python-format
 msgid "extra copies in %(folder)s"
 msgstr "%(folder)sの余分なコピー"
 
-#: lineagebox/kept.py:475
+#: lineagebox/kept.py:476
 #, python-format
 msgid "copies in %(folder)s (kept in %(other)s)"
 msgstr "%(folder)sのコピー（%(other)sに残した）"
 
-#: lineagebox/kept.py:476
+#: lineagebox/kept.py:477
 msgid "removed on its photo page"
 msgstr "写真のページで削除"
 
-#: lineagebox/kept.py:477
+#: lineagebox/kept.py:478
 msgid "a copy removed on its photo page"
 msgstr "写真のページでコピーを削除"
 
-#: lineagebox/kept.py:478
+#: lineagebox/kept.py:479
 msgid "the back of a print, its date given to its front"
 msgstr "写真の裏面。日付は表の写真に付けました"
 
-#: lineagebox/kept.py:479
+#: lineagebox/kept.py:480
 #, python-format
 msgid "the folder %(name)s removed"
 msgstr "フォルダー%(name)sを削除"
 
-#: lineagebox/kept.py:480
+#: lineagebox/kept.py:481
 msgid "no faces found"
 msgstr "顔が見つからない写真"
 
-#: lineagebox/kept.py:481
+#: lineagebox/kept.py:482
 msgid "suggested for removal"
 msgstr "削除の提案"
 
-#: lineagebox/kept.py:482
+#: lineagebox/kept.py:483
 msgid "damaged"
 msgstr "破損"
 
-#: lineagebox/kept.py:483
+#: lineagebox/kept.py:484
 msgid "private papers"
 msgstr "個人的な書類"
 
-#: lineagebox/kept.py:484
+#: lineagebox/kept.py:485
 msgid "blank or blurry"
 msgstr "真っ白・ぼやけ"
 
-#: lineagebox/kept.py:485
+#: lineagebox/kept.py:486
 #, python-format
 msgid "folder: %(name)s"
 msgstr "フォルダー：%(name)s"
 
-#: lineagebox/kept.py:486
+#: lineagebox/kept.py:487
 #, python-format
 msgid "tour: %(name)s"
 msgstr "ツアー：%(name)s"
 
-#: lineagebox/kept.py:487
+#: lineagebox/kept.py:488
 #, python-format
 msgid "search: %(name)s"
 msgstr "検索：%(name)s"
 
-#: lineagebox/kept.py:488
+#: lineagebox/kept.py:489
 #, python-format
 msgid "person: %(name)s"
 msgstr "人物：%(name)s"
 
-#: lineagebox/kept.py:489
+#: lineagebox/kept.py:490
 #, python-format
 msgid "album: %(name)s"
 msgstr "アルバム：%(name)s"
 
-#: lineagebox/kept.py:490
+#: lineagebox/kept.py:491
 #, python-format
 msgid "year: %(name)s"
 msgstr "年：%(name)s"
 
-#: lineagebox/kept.py:491
+#: lineagebox/kept.py:492
 #, python-format
 msgid "tag: %(name)s"
 msgstr "タグ：%(name)s"
 
-#: lineagebox/kept.py:492
+#: lineagebox/kept.py:493
 #, python-format
 msgid "%(name)s: only %(other)s is entered"
 msgstr "%(name)s：登録されている親は%(other)sだけです"
 
-#: lineagebox/kept.py:493
+#: lineagebox/kept.py:494
 #, python-format
 msgid "%(name)s: only %(other)s is entered as an adoptive parent"
 msgstr "%(name)s：登録されている養親は%(other)sだけです"
 
-#: lineagebox/kept.py:494
+#: lineagebox/kept.py:495
 #, python-format
 msgid "%(name)s: %(people)s are all entered"
 msgstr "%(name)s：%(people)sがすべて登録されています"
 
-#: lineagebox/kept.py:495
+#: lineagebox/kept.py:496
 #, python-format
 msgid "%(people)s, parents of %(children)s"
 msgstr "%(people)s。子ども：%(children)s"
 
-#: lineagebox/kept.py:496
+#: lineagebox/kept.py:497
 #, python-format
 msgid "%(name)s, parent of %(children)s"
 msgstr "%(name)s。子ども：%(children)s"
 
-#: lineagebox/kept.py:497
+#: lineagebox/kept.py:498
 #, python-format
 msgid "%(name)s: died %(died)s, before being born %(born)s"
 msgstr "%(name)s：死亡（%(died)s）が誕生（%(born)s）より前です"
 
-#: lineagebox/kept.py:498
+#: lineagebox/kept.py:499
 #, python-format
 msgid "%(name)s: born %(born)s, when %(parent)s (born %(date)s) was not yet born"
 msgstr "%(name)s：誕生（%(born)s）が親の%(parent)sの誕生（%(date)s）より前です"
 
-#: lineagebox/kept.py:499
+#: lineagebox/kept.py:500
 #, python-format
 msgid "%(name)s: born %(born)s, when %(parent)s (born %(date)s) was at most %(n)s"
 msgstr "%(name)s：誕生（%(born)s）のとき、親の%(parent)s（%(date)s生まれ）は%(n)s歳以下でした"
 
-#: lineagebox/kept.py:500
+#: lineagebox/kept.py:501
 #, python-format
 msgid "%(name)s: born %(born)s, when %(parent)s (born %(date)s) was %(n)s"
 msgstr "%(name)s：誕生（%(born)s）のとき、親の%(parent)s（%(date)s生まれ）は%(n)s歳でした"
 
-#: lineagebox/kept.py:501
+#: lineagebox/kept.py:502
 #, python-format
 msgid "%(name)s: born %(born)s, when %(parent)s was at least %(n)s"
 msgstr "%(name)s：誕生（%(born)s）のとき、親の%(parent)sは%(n)s歳以上でした"
 
-#: lineagebox/kept.py:502
+#: lineagebox/kept.py:503
 #, python-format
 msgid "%(name)s: born %(born)s, when %(parent)s was %(n)s"
 msgstr "%(name)s：誕生（%(born)s）のとき、親の%(parent)sは%(n)s歳でした"
 
-#: lineagebox/kept.py:503
+#: lineagebox/kept.py:504
 #, python-format
 msgid "%(name)s: born %(born)s, after %(parent)s died %(died)s"
 msgstr "%(name)s：誕生（%(born)s）が親の%(parent)sの死亡（%(died)s）より後です"
 
-#: lineagebox/kept.py:504
+#: lineagebox/kept.py:505
 #, python-format
 msgid "%(name)s: %(event)s %(date)s, after dying %(died)s"
 msgstr "%(name)s：「%(event)s」（%(date)s）が死亡（%(died)s）より後です"
 
-#: lineagebox/kept.py:505
+#: lineagebox/kept.py:506
 #, python-format
 msgid "%(name)s: %(event)s %(date)s, at %(n)s at most"
 msgstr "%(name)s：「%(event)s」（%(date)s）のとき%(n)s歳以下"
 
-#: lineagebox/kept.py:506
+#: lineagebox/kept.py:507
 #, python-format
 msgid "%(name)s: %(event)s %(date)s, at %(n)s"
 msgstr "%(name)s：「%(event)s」（%(date)s）のとき%(n)s歳"
 
-#: lineagebox/kept.py:507 lineagebox/kept.py:814
+#: lineagebox/kept.py:508 lineagebox/kept.py:815
 #, python-format
 msgid "in %(year)s"
 msgstr "%(year)s年"
 
-#: lineagebox/kept.py:508
+#: lineagebox/kept.py:509
 #, python-format
 msgid "lived in %(place)s"
 msgstr "%(place)sに住んでいた"
 
-#: lineagebox/kept.py:509
+#: lineagebox/kept.py:510
 msgid "had a home"
 msgstr "住まい"
 
-#: lineagebox/kept.py:510
+#: lineagebox/kept.py:511
 msgid "an event"
 msgstr "出来事"
 
-#: lineagebox/kept.py:511
+#: lineagebox/kept.py:512
 msgid "worked"
 msgstr "仕事"
 
-#: lineagebox/kept.py:512
+#: lineagebox/kept.py:513
 msgid "had a nationality"
 msgstr "国籍"
 
-#: lineagebox/kept.py:513
+#: lineagebox/kept.py:514
 msgid "had a religion"
 msgstr "宗教"
 
-#: lineagebox/kept.py:514
+#: lineagebox/kept.py:515
 msgid "had a title"
 msgstr "称号"
 
-#: lineagebox/kept.py:515
+#: lineagebox/kept.py:516
 msgid "in military service"
 msgstr "兵役"
 
-#: lineagebox/kept.py:516
+#: lineagebox/kept.py:517
 #, python-format
 msgid "%(name)s: in %(photos)s from %(years)s, before being born %(born)s"
 msgstr "%(name)s：誕生（%(born)s）より前の%(years)sの%(photos)sに写っています"
 
-#: lineagebox/kept.py:517
+#: lineagebox/kept.py:518
 #, python-format
 msgid "%(name)s: in %(photos)s from %(years)s, years after dying %(died)s"
 msgstr "%(name)s：死亡（%(died)s）から何年も後の%(years)sの%(photos)sに写っています"
 
-#: lineagebox/kept.py:518
+#: lineagebox/kept.py:519
 #, python-format
 msgid "%(name)s: in a photo from %(year)s, before %(parent)s (a parent) was born %(born)s"
 msgstr "%(name)s：親の%(parent)sの誕生（%(born)s）より前の%(year)s年の写真に写っています"
 
-#: lineagebox/kept.py:519
+#: lineagebox/kept.py:520
 #, python-format
 msgid "Probably %(date)s"
 msgstr "おそらく%(date)s"
 
-#: lineagebox/kept.py:520
+#: lineagebox/kept.py:521
 #, python-format
 msgid "Not before %(year)s"
 msgstr "%(year)s年より前ではない"
 
-#: lineagebox/kept.py:521
+#: lineagebox/kept.py:522
 msgid "It looks like winter to the AI."
 msgstr "AIには冬に見えます。"
 
-#: lineagebox/kept.py:522
+#: lineagebox/kept.py:523
 msgid "It looks like spring to the AI."
 msgstr "AIには春に見えます。"
 
-#: lineagebox/kept.py:523
+#: lineagebox/kept.py:524
 msgid "It looks like summer to the AI."
 msgstr "AIには夏に見えます。"
 
-#: lineagebox/kept.py:524
+#: lineagebox/kept.py:525
 msgid "It looks like fall to the AI."
 msgstr "AIには秋に見えます。"
 
-#: lineagebox/kept.py:525
+#: lineagebox/kept.py:526
 #, python-format
 msgid "The photos just before and after it in its folder were taken in %(date)s."
 msgstr "フォルダーで前後に並ぶ写真の撮影は%(date)sです。"
 
-#: lineagebox/kept.py:526
+#: lineagebox/kept.py:527
 #, python-format
 msgid "%(photos)s beside it in its folder were taken in %(date)s."
 msgstr "フォルダーで隣にある%(photos)sの撮影は%(date)sです。"
 
-#: lineagebox/kept.py:527
+#: lineagebox/kept.py:528
 #, python-format
 msgid "Most of the %(photos)s beside it in its folder were taken in %(date)s."
 msgstr "フォルダーで隣にある%(photos)sのほとんどの撮影は%(date)sです。"
 
-#: lineagebox/kept.py:528 lineagebox/kept.py:816
+#: lineagebox/kept.py:529 lineagebox/kept.py:817
 #, python-format
 msgid "%(year)s and %(other)s"
 msgstr "%(year)s年と%(other)s年"
 
-#: lineagebox/kept.py:529
+#: lineagebox/kept.py:530
 #, python-format
 msgid "%(name)s, in it, was born %(born)s."
 msgstr "写っている%(name)sの誕生：%(born)s。"
 
-#: lineagebox/kept.py:530
+#: lineagebox/kept.py:531
 #, python-format
 msgid "%(name)s looks like a young child in it."
 msgstr "%(name)sは幼い子どもに見えます。"
 
-#: lineagebox/kept.py:531
+#: lineagebox/kept.py:532
 #, python-format
 msgid "%(name)s, in it, died in %(year)s."
 msgstr "写っている%(name)sは%(year)s年に亡くなりました。"
 
-#: lineagebox/kept.py:532
+#: lineagebox/kept.py:533
 #, python-format
 msgid "%(file)s: %(why)s"
 msgstr "%(file)s：%(why)s"
 
-#: lineagebox/kept.py:533
+#: lineagebox/kept.py:534
 msgid "it was moved or changed just now"
 msgstr "たった今、移動または変更されました"
 
-#: lineagebox/kept.py:534
+#: lineagebox/kept.py:535
 msgid "something else is already at that path"
 msgstr "その場所には別のファイルがあります"
 
-#: lineagebox/kept.py:535
+#: lineagebox/kept.py:536
 msgid "kept, as the other pages of its document would be lost from view: take them out of the document first"
 msgstr "残しました。文書のほかのページが見えなくなるためです。先に文書から外してください"
 
-#: lineagebox/kept.py:536
+#: lineagebox/kept.py:537
 msgid "kept, as it is new or was changed, and hasn't been read again yet"
 msgstr "残しました。新しいか変更されたファイルで、まだ読み直していません"
 
-#: lineagebox/kept.py:537
+#: lineagebox/kept.py:538
 msgid "kept, as its other copy is damaged or no longer there"
 msgstr "残しました。もう1つのコピーが壊れているか、なくなっています"
 
-#: lineagebox/kept.py:538
+#: lineagebox/kept.py:539
 msgid "kept, it is the only copy"
 msgstr "残しました。これが唯一のコピーです"
 
-#: lineagebox/kept.py:539
+#: lineagebox/kept.py:540
 msgid "kept, as the photo that would stay instead is damaged or no longer there"
 msgstr "残しました。代わりに残すはずの写真が壊れているか、なくなっています"
 
-#: lineagebox/kept.py:540
+#: lineagebox/kept.py:541
 msgid "its disk or share isn't connected just now, so what was removed from it is still there"
 msgstr "ディスクや共有フォルダーが接続されていないため、削除したものがまだ残っています"
 
-#: lineagebox/kept.py:541
+#: lineagebox/kept.py:542
 msgid "kept, as the photo that was to stay in the library is damaged or no longer there: restore this one"
 msgstr "残しました。ライブラリに残すはずの写真が壊れているか、なくなっています。こちらを元に戻してください"
 
-#: lineagebox/kept.py:542
+#: lineagebox/kept.py:543
 #, python-format
 msgid "%(format)s files can't be turned here, only JPEG, TIFF, NEF and PNG"
 msgstr "%(format)sファイルはここでは回転できません。JPEG、TIFF、NEF、PNGだけです"
 
-#: lineagebox/kept.py:543
+#: lineagebox/kept.py:544
 #, python-format
 msgid "%(format)s files can't be changed here, only JPEG, TIFF and NEF"
 msgstr "%(format)sファイルはここでは変更できません。JPEG、TIFF、NEFだけです"
 
-#: lineagebox/kept.py:544
+#: lineagebox/kept.py:545
 msgid "LineageBox needs ExifTool to change photo files, and it isn't installed here"
 msgstr "写真ファイルの変更にはExifToolが必要ですが、インストールされていません"
 
-#: lineagebox/kept.py:545
+#: lineagebox/kept.py:546
 msgid "only one face says so"
 msgstr "そう見える顔は1つだけです"
 
-#: lineagebox/kept.py:546
+#: lineagebox/kept.py:547
 msgid "the AI thinks it is the right way up"
 msgstr "AIはいまの向きで正しいと見ています"
 
-#: lineagebox/kept.py:547
+#: lineagebox/kept.py:548
 #, python-format
 msgid "smaller copy (%(share)s of the pixels)"
 msgstr "小さいコピー（画素数は%(share)s）"
 
-#: lineagebox/kept.py:548
+#: lineagebox/kept.py:549
 msgid "same picture, same size"
 msgstr "同じ写真、同じサイズ"
 
-#: lineagebox/kept.py:549
+#: lineagebox/kept.py:550
 msgid "the JPEG"
 msgstr "JPEGファイル"
 
-#: lineagebox/kept.py:550
+#: lineagebox/kept.py:551
 msgid "the RAW file"
 msgstr "RAWファイル"
 
-#: lineagebox/kept.py:551
+#: lineagebox/kept.py:552
 msgid "no camera date"
 msgstr "カメラの日付なし"
 
-#: lineagebox/kept.py:552
+#: lineagebox/kept.py:553
 msgid "is cut short"
 msgstr "途中で切れています"
 
-#: lineagebox/kept.py:553
+#: lineagebox/kept.py:554
 msgid "is cut short, before its picture"
 msgstr "画像の前で切れています"
 
-#: lineagebox/kept.py:554
+#: lineagebox/kept.py:555
 msgid "isn't a JPEG any more"
 msgstr "もうJPEGではありません"
 
-#: lineagebox/kept.py:555
+#: lineagebox/kept.py:556
 #, python-format
 msgid "has a blank stretch of %(size)s KB in its picture, as a failing disk leaves"
 msgstr "画像の中に%(size)s KBの空白があります。故障しかけたディスクが残すものです"
 
-#: lineagebox/kept.py:556
+#: lineagebox/kept.py:557
 #, python-format
 msgid "doesn't decode (%(error)s)"
 msgstr "読み込めません（%(error)s）"
 
-#: lineagebox/kept.py:557
+#: lineagebox/kept.py:558
 #, python-format
 msgid "can't be read (%(error)s)"
 msgstr "読み取れません（%(error)s）"
 
-#: lineagebox/kept.py:558
+#: lineagebox/kept.py:559
 #, python-format
 msgid "changed, and can't be read whole since: %(why)s"
 msgstr "変更されてから、最後まで読み取れません：%(why)s"
 
-#: lineagebox/kept.py:559
+#: lineagebox/kept.py:560
 msgid "its bytes changed since it was cataloged, though its size and date didn't"
 msgstr "カタログに登録した後、サイズと日付は同じまま中身が変わっています"
 
-#: lineagebox/kept.py:560
+#: lineagebox/kept.py:561
 msgid "on its photo page"
 msgstr "写真のページで"
 
-#: lineagebox/kept.py:561
+#: lineagebox/kept.py:562
 msgid "on Suggested dates"
 msgstr "「日付の提案」で"
 
-#: lineagebox/kept.py:562
+#: lineagebox/kept.py:563
 msgid "removed on Suggested dates"
 msgstr "「日付の提案」で削除"
 
-#: lineagebox/kept.py:563
+#: lineagebox/kept.py:564
 msgid "papers and documents"
 msgstr "書類と文書"
 
-#: lineagebox/kept.py:564
+#: lineagebox/kept.py:565
 msgid "screens and screenshots"
 msgstr "画面とスクリーンショット"
 
-#: lineagebox/kept.py:565
+#: lineagebox/kept.py:566
 msgid "wiring, parts and repairs"
 msgstr "配線・部品・修理"
 
-#: lineagebox/kept.py:566
+#: lineagebox/kept.py:567
 #, python-format
 msgid "a document of the kind %(what)s"
 msgstr "文書の種類：%(what)s"
 
-#: lineagebox/kept.py:567
+#: lineagebox/kept.py:568
 msgid "passport or id"
 msgstr "パスポート・身分証"
 
-#: lineagebox/kept.py:568
+#: lineagebox/kept.py:569
 msgid "money or tax paper"
 msgstr "お金や税金の書類"
 
-#: lineagebox/kept.py:569
+#: lineagebox/kept.py:570
 msgid "a number set out like a Social Security number"
 msgstr "米国の社会保障番号のような番号"
 
-#: lineagebox/kept.py:570
+#: lineagebox/kept.py:571
 msgid "a number set out like a bank card's"
 msgstr "銀行カードの番号のような番号"
 
-#: lineagebox/kept.py:571
+#: lineagebox/kept.py:572
 msgid "the words Social Security"
 msgstr "「Social Security」という言葉"
 
-#: lineagebox/kept.py:572
+#: lineagebox/kept.py:573
 msgid "a driver's license's words"
 msgstr "運転免許証にある言葉"
 
-#: lineagebox/kept.py:573
+#: lineagebox/kept.py:574
 msgid "a date of birth"
 msgstr "生年月日"
 
-#: lineagebox/kept.py:578
+#: lineagebox/kept.py:579
 msgid "driver's license"
 msgstr "運転免許証"
 
-#: lineagebox/kept.py:578
+#: lineagebox/kept.py:579
 msgid "drivers license"
 msgstr "運転免許証"
 
-#: lineagebox/kept.py:578
+#: lineagebox/kept.py:579
 msgid "driver license"
 msgstr "運転免許証"
 
-#: lineagebox/kept.py:578
+#: lineagebox/kept.py:579
 msgid "driver's licence"
 msgstr "運転免許証"
 
-#: lineagebox/kept.py:579
+#: lineagebox/kept.py:580
 msgid "driving licence"
 msgstr "運転免許証"
 
-#: lineagebox/kept.py:579
+#: lineagebox/kept.py:580
 msgid "id card"
 msgstr "身分証"
 
-#: lineagebox/kept.py:579
+#: lineagebox/kept.py:580
 msgid "identification card"
 msgstr "身分証"
 
-#: lineagebox/kept.py:579
+#: lineagebox/kept.py:580
 msgid "identity card"
 msgstr "身分証"
 
-#: lineagebox/kept.py:579
+#: lineagebox/kept.py:580
 msgid "photo id"
 msgstr "写真付き身分証"
 
-#: lineagebox/kept.py:580
+#: lineagebox/kept.py:581
 msgid "state id"
 msgstr "州の身分証"
 
-#: lineagebox/kept.py:580
+#: lineagebox/kept.py:581
 msgid "passport"
 msgstr "パスポート"
 
-#: lineagebox/kept.py:580
+#: lineagebox/kept.py:581
 msgid "social security card"
 msgstr "社会保障カード"
 
-#: lineagebox/kept.py:580
+#: lineagebox/kept.py:581
 msgid "social security number"
 msgstr "社会保障番号"
 
-#: lineagebox/kept.py:580
+#: lineagebox/kept.py:581
 msgid "green card"
 msgstr "グリーンカード"
 
-#: lineagebox/kept.py:581
+#: lineagebox/kept.py:582
 msgid "permanent resident card"
 msgstr "永住者カード"
 
-#: lineagebox/kept.py:581
+#: lineagebox/kept.py:582
 msgid "military id"
 msgstr "軍の身分証"
 
-#: lineagebox/kept.py:581
+#: lineagebox/kept.py:582
 msgid "student id"
 msgstr "学生証"
 
-#: lineagebox/kept.py:581
+#: lineagebox/kept.py:582
 msgid "credit card"
 msgstr "クレジットカード"
 
-#: lineagebox/kept.py:581
+#: lineagebox/kept.py:582
 msgid "debit card"
 msgstr "デビットカード"
 
-#: lineagebox/kept.py:582
+#: lineagebox/kept.py:583
 msgid "bank card"
 msgstr "銀行カード"
 
-#: lineagebox/kept.py:582
+#: lineagebox/kept.py:583
 msgid "bank statement"
 msgstr "銀行の取引明細"
 
-#: lineagebox/kept.py:582
+#: lineagebox/kept.py:583
 msgid "checkbook"
 msgstr "小切手帳"
 
-#: lineagebox/kept.py:582
+#: lineagebox/kept.py:583
 msgid "check book"
 msgstr "小切手帳"
 
-#: lineagebox/kept.py:582
+#: lineagebox/kept.py:583
 msgid "personal check"
 msgstr "個人小切手"
 
-#: lineagebox/kept.py:582
+#: lineagebox/kept.py:583
 msgid "bank check"
 msgstr "銀行小切手"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:584
 msgid "cheque"
 msgstr "小切手"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:584
 msgid "pay stub"
 msgstr "給与明細"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:584
 msgid "paystub"
 msgstr "給与明細"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:584
 msgid "payslip"
 msgstr "給与明細"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:584
 msgid "pay slip"
 msgstr "給与明細"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:584
 msgid "tax return"
 msgstr "確定申告書"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:584
 msgid "tax form"
 msgstr "税金の用紙"
 
-#: lineagebox/kept.py:584
+#: lineagebox/kept.py:585
 msgid "tax forms"
 msgstr "税金の用紙"
 
-#: lineagebox/kept.py:584
+#: lineagebox/kept.py:585
 msgid "w-2"
 msgstr "W-2の用紙"
 
-#: lineagebox/kept.py:584
+#: lineagebox/kept.py:585
 msgid "w2 form"
 msgstr "W-2の用紙"
 
-#: lineagebox/kept.py:584
+#: lineagebox/kept.py:585
 msgid "1099"
 msgstr "1099の用紙"
 
-#: lineagebox/kept.py:584
+#: lineagebox/kept.py:585
 msgid "form 1040"
 msgstr "1040の用紙"
 
-#: lineagebox/kept.py:584
+#: lineagebox/kept.py:585
 msgid "account number"
 msgstr "口座番号"
 
-#: lineagebox/kept.py:585
+#: lineagebox/kept.py:586
 msgid "routing number"
 msgstr "銀行の支店番号"
 
-#: lineagebox/kept.py:585
+#: lineagebox/kept.py:586
 msgid "password"
 msgstr "パスワード"
 
-#: lineagebox/kept.py:585
+#: lineagebox/kept.py:586
 msgid "pin number"
 msgstr "暗証番号"
 
-#: lineagebox/kept.py:585
+#: lineagebox/kept.py:586
 msgid "insurance card"
 msgstr "保険証"
 
-#: lineagebox/kept.py:585
+#: lineagebox/kept.py:586
 msgid "health insurance"
 msgstr "健康保険"
 
-#: lineagebox/kept.py:586
+#: lineagebox/kept.py:587
 msgid "medicare card"
 msgstr "メディケアのカード"
 
-#: lineagebox/kept.py:586
+#: lineagebox/kept.py:587
 msgid "medicaid card"
 msgstr "メディケイドのカード"
 
-#: lineagebox/kept.py:586
+#: lineagebox/kept.py:587
 msgid "medical record"
 msgstr "医療の記録"
 
-#: lineagebox/kept.py:586
+#: lineagebox/kept.py:587
 msgid "medical records"
 msgstr "医療の記録"
 
-#: lineagebox/kept.py:586
+#: lineagebox/kept.py:587
 msgid "lab results"
 msgstr "検査結果"
 
-#: lineagebox/kept.py:587
+#: lineagebox/kept.py:588
 msgid "lab report"
 msgstr "検査報告書"
 
-#: lineagebox/kept.py:587
+#: lineagebox/kept.py:588
 msgid "test results"
 msgstr "検査結果"
 
-#: lineagebox/kept.py:587
+#: lineagebox/kept.py:588
 msgid "blood test"
 msgstr "血液検査"
 
-#: lineagebox/kept.py:587
+#: lineagebox/kept.py:588
 msgid "vaccination card"
 msgstr "予防接種カード"
 
-#: lineagebox/kept.py:587
+#: lineagebox/kept.py:588
 msgid "vaccination record"
 msgstr "予防接種の記録"
 
-#: lineagebox/kept.py:588
+#: lineagebox/kept.py:589
 msgid "immunization record"
 msgstr "予防接種の記録"
 
-#: lineagebox/kept.py:588
+#: lineagebox/kept.py:589
 msgid "immunization records"
 msgstr "予防接種の記録"
 
-#: lineagebox/kept.py:588
+#: lineagebox/kept.py:589
 msgid "prescription"
 msgstr "処方箋"
 
-#: lineagebox/kept.py:588
+#: lineagebox/kept.py:589
 msgid "hospital bill"
 msgstr "病院の請求書"
 
-#: lineagebox/kept.py:589
+#: lineagebox/kept.py:590
 msgid "hospital statement"
 msgstr "病院の明細書"
 
-#: lineagebox/kept.py:589
+#: lineagebox/kept.py:590
 msgid "hospital account"
 msgstr "病院の会計"
 
-#: lineagebox/kept.py:589
+#: lineagebox/kept.py:590
 msgid "medical bill"
 msgstr "医療費の請求書"
 
-#: lineagebox/kept.py:589
+#: lineagebox/kept.py:590
 msgid "medical bills"
 msgstr "医療費の請求書"
 
-#: lineagebox/kept.py:589
+#: lineagebox/kept.py:590
 msgid "medical expenses"
 msgstr "医療費"
 
-#: lineagebox/kept.py:590
+#: lineagebox/kept.py:591
 msgid "doctor's bill"
 msgstr "医師の請求書"
 
-#: lineagebox/kept.py:590
+#: lineagebox/kept.py:591
 msgid "discharge summary"
 msgstr "退院時の記録"
 
-#: lineagebox/kept.py:590
+#: lineagebox/kept.py:591
 msgid "birth certificate"
 msgstr "出生証明書"
 
-#: lineagebox/kept.py:590
+#: lineagebox/kept.py:591
 msgid "certificate of birth"
 msgstr "出生証明書"
 
-#: lineagebox/kept.py:591
+#: lineagebox/kept.py:592
 msgid "certificate of live birth"
 msgstr "出生証明書"
 
-#: lineagebox/kept.py:591
+#: lineagebox/kept.py:592
 msgid "marriage certificate"
 msgstr "結婚証明書"
 
-#: lineagebox/kept.py:591
+#: lineagebox/kept.py:592
 msgid "marriage license"
 msgstr "結婚許可証"
 
-#: lineagebox/kept.py:591
+#: lineagebox/kept.py:592
 msgid "adoption papers"
 msgstr "養子縁組の書類"
 
-#: lineagebox/kept.py:592
+#: lineagebox/kept.py:593
 msgid "adoption decree"
 msgstr "養子縁組の決定書"
 
-#: lineagebox/kept.py:592
+#: lineagebox/kept.py:593
 msgid "adoption certificate"
 msgstr "養子縁組の証明書"
 
-#: lineagebox/kept.py:592
+#: lineagebox/kept.py:593
 msgid "receipt"
 msgstr "レシート"
 
-#: lineagebox/kept.py:592
+#: lineagebox/kept.py:593
 msgid "receipts"
 msgstr "レシート"
 
-#: lineagebox/kept.py:592
+#: lineagebox/kept.py:593
 msgid "invoice"
 msgstr "請求書"
 
-#: lineagebox/kept.py:592
+#: lineagebox/kept.py:593
 msgid "paperwork"
 msgstr "書類"
 
-#: lineagebox/kept.py:593
+#: lineagebox/kept.py:594
 msgid "printed page"
 msgstr "印刷されたページ"
 
-#: lineagebox/kept.py:593
+#: lineagebox/kept.py:594
 msgid "printed document"
 msgstr "印刷された文書"
 
-#: lineagebox/kept.py:593
+#: lineagebox/kept.py:594
 msgid "document"
 msgstr "文書"
 
-#: lineagebox/kept.py:593
+#: lineagebox/kept.py:594
 msgid "documents"
 msgstr "文書"
 
-#: lineagebox/kept.py:593
+#: lineagebox/kept.py:594
 msgid "handwritten note"
 msgstr "手書きのメモ"
 
-#: lineagebox/kept.py:594
+#: lineagebox/kept.py:595
 msgid "sticky note"
 msgstr "付箋"
 
-#: lineagebox/kept.py:594
+#: lineagebox/kept.py:595
 msgid "whiteboard"
 msgstr "ホワイトボード"
 
-#: lineagebox/kept.py:594
+#: lineagebox/kept.py:595
 msgid "business card"
 msgstr "名刺"
 
-#: lineagebox/kept.py:594
+#: lineagebox/kept.py:595
 msgid "price tag"
 msgstr "値札"
 
-#: lineagebox/kept.py:594
+#: lineagebox/kept.py:595
 msgid "instruction manual"
 msgstr "取扱説明書"
 
-#: lineagebox/kept.py:595
+#: lineagebox/kept.py:596
 msgid "user manual"
 msgstr "ユーザーマニュアル"
 
-#: lineagebox/kept.py:595
+#: lineagebox/kept.py:596
 msgid "shipping label"
 msgstr "配送ラベル"
 
-#: lineagebox/kept.py:595
+#: lineagebox/kept.py:596
 msgid "packing slip"
 msgstr "納品書"
 
-#: lineagebox/kept.py:595
+#: lineagebox/kept.py:596
 msgid "bill of sale"
 msgstr "売買証書"
 
-#: lineagebox/kept.py:595
+#: lineagebox/kept.py:596
 msgid "screenshot"
 msgstr "スクリーンショット"
 
-#: lineagebox/kept.py:596
+#: lineagebox/kept.py:597
 msgid "computer screen"
 msgstr "パソコンの画面"
 
-#: lineagebox/kept.py:596
+#: lineagebox/kept.py:597
 msgid "laptop screen"
 msgstr "ノートパソコンの画面"
 
-#: lineagebox/kept.py:596
+#: lineagebox/kept.py:597
 msgid "phone screen"
 msgstr "電話の画面"
 
-#: lineagebox/kept.py:596
+#: lineagebox/kept.py:597
 msgid "tablet screen"
 msgstr "タブレットの画面"
 
-#: lineagebox/kept.py:596
+#: lineagebox/kept.py:597
 msgid "tv screen"
 msgstr "テレビの画面"
 
-#: lineagebox/kept.py:597
+#: lineagebox/kept.py:598
 msgid "television screen"
 msgstr "テレビの画面"
 
-#: lineagebox/kept.py:597
+#: lineagebox/kept.py:598
 msgid "monitor showing"
 msgstr "モニターの表示"
 
-#: lineagebox/kept.py:597
+#: lineagebox/kept.py:598
 msgid "monitor displaying"
 msgstr "モニターの表示"
 
-#: lineagebox/kept.py:597
+#: lineagebox/kept.py:598
 msgid "screen showing"
 msgstr "画面の表示"
 
-#: lineagebox/kept.py:598
+#: lineagebox/kept.py:599
 msgid "screen displaying"
 msgstr "画面の表示"
 
-#: lineagebox/kept.py:598
+#: lineagebox/kept.py:599
 msgid "error message"
 msgstr "エラーメッセージ"
 
-#: lineagebox/kept.py:598
+#: lineagebox/kept.py:599
 msgid "blue screen"
 msgstr "ブルースクリーン"
 
-#: lineagebox/kept.py:598
+#: lineagebox/kept.py:599
 msgid "wiring"
 msgstr "配線"
 
-#: lineagebox/kept.py:598
+#: lineagebox/kept.py:599
 msgid "exposed wires"
 msgstr "むき出しの電線"
 
-#: lineagebox/kept.py:599
+#: lineagebox/kept.py:600
 msgid "circuit board"
 msgstr "回路基板"
 
-#: lineagebox/kept.py:599
+#: lineagebox/kept.py:600
 msgid "circuit boards"
 msgstr "回路基板"
 
-#: lineagebox/kept.py:599
+#: lineagebox/kept.py:600
 msgid "electrical panel"
 msgstr "分電盤"
 
-#: lineagebox/kept.py:599
+#: lineagebox/kept.py:600
 msgid "electrical box"
 msgstr "電気ボックス"
 
-#: lineagebox/kept.py:599
+#: lineagebox/kept.py:600
 msgid "electrical outlet"
 msgstr "コンセント"
 
-#: lineagebox/kept.py:600
+#: lineagebox/kept.py:601
 msgid "breaker box"
 msgstr "ブレーカーボックス"
 
-#: lineagebox/kept.py:600
+#: lineagebox/kept.py:601
 msgid "breaker panel"
 msgstr "ブレーカー盤"
 
-#: lineagebox/kept.py:600
+#: lineagebox/kept.py:601
 msgid "fuse box"
 msgstr "ヒューズボックス"
 
-#: lineagebox/kept.py:600
+#: lineagebox/kept.py:601
 msgid "junction box"
 msgstr "ジャンクションボックス"
 
-#: lineagebox/kept.py:600
+#: lineagebox/kept.py:601
 msgid "serial number"
 msgstr "シリアル番号"
 
-#: lineagebox/kept.py:601
+#: lineagebox/kept.py:602
 msgid "model number"
 msgstr "型番"
 
-#: lineagebox/kept.py:601
+#: lineagebox/kept.py:602
 msgid "barcode"
 msgstr "バーコード"
 
-#: lineagebox/kept.py:601
+#: lineagebox/kept.py:602
 msgid "server rack"
 msgstr "サーバーラック"
 
-#: lineagebox/kept.py:601
+#: lineagebox/kept.py:602
 msgid "water heater"
 msgstr "給湯器"
 
-#: lineagebox/kept.py:601
+#: lineagebox/kept.py:602
 msgid "furnace"
 msgstr "暖房炉"
 
-#: lineagebox/kept.py:601
+#: lineagebox/kept.py:602
 msgid "thermostat"
 msgstr "サーモスタット"
 
-#: lineagebox/kept.py:602
+#: lineagebox/kept.py:603
 msgid "plumbing"
 msgstr "配管"
 
-#: lineagebox/kept.py:602
+#: lineagebox/kept.py:603
 msgid "water damage"
 msgstr "水による傷み"
 
-#: lineagebox/kept.py:602
+#: lineagebox/kept.py:603
 msgid "disassembled"
 msgstr "分解されたもの"
 
-#: lineagebox/kept.py:602
+#: lineagebox/kept.py:603
 msgid "internal components"
 msgstr "内部の部品"
 
-#: lineagebox/kept.py:607
+#: lineagebox/kept.py:608
 #, python-format
 msgid "Only the one name %(name)s is known about them, and nothing in their family agrees."
 msgstr "分かっているのは「%(name)s」という名前だけで、家族にも一致するところがありません。"
 
-#: lineagebox/kept.py:608
+#: lineagebox/kept.py:609
 #, python-format
 msgid "Here they are only %(name)s, and nothing in their family agrees."
 msgstr "ここでは「%(name)s」としか分からず、家族にも一致するところがありません。"
 
-#: lineagebox/kept.py:609
+#: lineagebox/kept.py:610
 #, python-format
 msgid "In the file, %(name)s's %(kin)s is %(other)s (%(ours)s here); here, %(person)s's %(kin)s is %(parent)s."
 msgstr "ファイルでは%(name)sの%(kin)sは%(other)s（ここでは%(ours)s）ですが、ここでは%(person)sの%(kin)sは%(parent)sです。"
 
-#: lineagebox/kept.py:610
+#: lineagebox/kept.py:611
 #, python-format
 msgid "Here, %(person)s is %(name)s's %(kin)s; in the file, %(other)s's %(kin)s is %(parent)s."
 msgstr "ここでは%(person)sは%(name)sの%(kin)sですが、ファイルでは%(other)sの%(kin)sは%(parent)sです。"
 
-#: lineagebox/kept.py:611
+#: lineagebox/kept.py:612
 #, python-format
 msgid "Born in %(year)s here, and in %(other)s in the file."
 msgstr "誕生はここでは%(year)s年、ファイルでは%(other)s年です。"
 
-#: lineagebox/kept.py:612
+#: lineagebox/kept.py:613
 #, python-format
 msgid "The file says born in %(year)s, but here %(why)s."
 msgstr "ファイルでは%(year)s年生まれですが、ここでは%(why)s。"
 
-#: lineagebox/kept.py:613
+#: lineagebox/kept.py:614
 #, python-format
 msgid "Born in %(year)s here, but in the file %(why)s."
 msgstr "ここでは%(year)s年生まれですが、ファイルでは%(why)s。"
 
-#: lineagebox/kept.py:614
+#: lineagebox/kept.py:615
 #, python-format
 msgid "their %(kin)s %(name)s was born in %(year)s"
 msgstr "%(kin)sの%(name)sが%(year)s年生まれです"
 
-#: lineagebox/kept.py:615
+#: lineagebox/kept.py:616
 #, python-format
 msgid "they are in photos from %(year)s"
 msgstr "%(year)s年の写真に写っています"
 
-#: lineagebox/kept.py:616
+#: lineagebox/kept.py:617
 #, python-format
 msgid "they died in %(year)s"
 msgstr "%(year)s年に亡くなっています"
 
-#: lineagebox/kept.py:617
+#: lineagebox/kept.py:618
 #, python-format
 msgid "%(person)s is in photos from %(year)s, named by hand, after the file says they died (%(other)s)."
 msgstr "%(person)sは手動で名前を付けた%(year)s年の写真に写っていますが、ファイルでは%(other)s年に亡くなっています。"
 
-#: lineagebox/kept.py:618
+#: lineagebox/kept.py:619
 #, python-format
 msgid "%(person)s is in photos from %(year)s, named by hand, before the file says they were born (%(other)s)."
 msgstr "%(person)sは手動で名前を付けた%(year)s年の写真に写っていますが、ファイルでは%(other)s年生まれです。"
 
-#: lineagebox/kept.py:619
+#: lineagebox/kept.py:620
 #, python-format
 msgid "Here, %(name)s is %(person)s's descendant, and the file makes them %(other)s's parent."
 msgstr "ここでは%(name)sは%(person)sの子孫ですが、ファイルでは%(other)sの親になっています。"
 
-#: lineagebox/kept.py:620
+#: lineagebox/kept.py:621
 #, python-format
 msgid "Here, %(name)s is %(person)s's ancestor, and the file makes them %(other)s's child."
 msgstr "ここでは%(name)sは%(person)sの先祖ですが、ファイルでは%(other)sの子になっています。"
 
-#: lineagebox/kept.py:621
+#: lineagebox/kept.py:622
 #, python-format
 msgid "Here, %(a)s and %(b)s are %(how)s, and the file makes them a couple."
 msgstr "ここでは%(a)sと%(b)sは%(how)sですが、ファイルではカップルになっています。"
 
-#: lineagebox/kept.py:622
+#: lineagebox/kept.py:623
 msgid "parent and child"
 msgstr "親子"
 
-#: lineagebox/kept.py:623
+#: lineagebox/kept.py:624
 msgid "grandparent and grandchild"
 msgstr "祖父母と孫"
 
-#: lineagebox/kept.py:624
+#: lineagebox/kept.py:625
 msgid "brother and sister"
 msgstr "きょうだい"
 
-#: lineagebox/kept.py:625
+#: lineagebox/kept.py:626
 msgid "close relatives"
 msgstr "近い親族"
 
-#: lineagebox/kept.py:626
+#: lineagebox/kept.py:627
 #, python-format
 msgid "%(person)s is also chosen for %(names)s in the file."
 msgstr "%(person)sは、ファイルの%(names)sにも選ばれています。"
 
-#: lineagebox/kept.py:627
+#: lineagebox/kept.py:628
 #, python-format
 msgid "Found through the family, not by name: %(why)s."
 msgstr "名前ではなく、家族のつながりから見つけました：%(why)s。"
 
-#: lineagebox/kept.py:628
+#: lineagebox/kept.py:629
 #, python-format
 msgid "%(n)s people in the file are called %(name)s: check that this one is %(person)s."
 msgstr "ファイルには%(name)sが%(n)s人います。この人が%(person)sか確認してください。"
 
-#: lineagebox/kept.py:629
+#: lineagebox/kept.py:630
 #, python-format
 msgid "Here, %(person)s's partners are %(names)s; in the file, %(name)s's are %(others)s."
 msgstr "ここでの%(person)sのパートナーは%(names)s、ファイルでの%(name)sのパートナーは%(others)sです。"
 
-#: lineagebox/kept.py:630
+#: lineagebox/kept.py:631
 #, python-format
 msgid "%(person)s's %(kin)s here is %(name)s, with the same first name as %(other)s"
 msgstr "ここでの%(person)sの%(kin)sは%(name)sで、%(other)sと同じ名前です"
 
-#: lineagebox/kept.py:631
+#: lineagebox/kept.py:632
 #, python-format
 msgid "the only %(kin)s %(person)s has here is %(name)s"
 msgstr "ここでの%(person)sの%(kin)sは%(name)sだけです"
 
-#: lineagebox/kept.py:632
+#: lineagebox/kept.py:633
 #, python-format
 msgid "%(event)s: %(fact)s here, %(other_fact)s in the file."
 msgstr "%(event)s：ここでは%(fact)s、ファイルでは%(other_fact)s。"
 
-#: lineagebox/kept.py:633
+#: lineagebox/kept.py:634
 #, python-format
 msgid "%(event)s (%(a)s and %(b)s): %(fact)s here, %(other_fact)s in the file."
 msgstr "%(event)s（%(a)sと%(b)s）：ここでは%(fact)s、ファイルでは%(other_fact)s。"
 
-#: lineagebox/kept.py:634
+#: lineagebox/kept.py:635
 #, python-format
 msgid "%(person)s is %(sex)s here, and %(was_sex)s in the file."
 msgstr "%(person)sの性別は、ここでは%(sex)s、ファイルでは%(was_sex)sです。"
 
-#: lineagebox/kept.py:635
+#: lineagebox/kept.py:636
 #, python-format
 msgid "Here they are called %(person)s, and in the file %(name)s."
 msgstr "ここでの名前は%(person)s、ファイルでは%(name)sです。"
 
-#: lineagebox/kept.py:636
+#: lineagebox/kept.py:637
 #, python-format
 msgid "%(person)s's %(kin)s here is %(parent)s; the file gives %(name)s."
 msgstr "ここでの%(person)sの%(kin)sは%(parent)sですが、ファイルでは%(name)sです。"
 
-#: lineagebox/kept.py:637
+#: lineagebox/kept.py:638
 #, python-format
 msgid "%(person)s is chosen for %(names)s now."
 msgstr "%(person)sは今、%(names)sに選ばれています。"
 
-#: lineagebox/kept.py:638
+#: lineagebox/kept.py:639
 #, python-format
 msgid "%(names)s in the file fit %(person)s here as well as each other."
 msgstr "ファイルの%(names)sは、どちらもここの%(person)sに同じくらい合います。"
 
-#: lineagebox/kept.py:639
+#: lineagebox/kept.py:640
 #, python-format
 msgid "%(why)s. Not made by itself: %(reason)s"
 msgstr "%(why)s。自動では結び付けていません：%(reason)s"
 
-#: lineagebox/kept.py:640
+#: lineagebox/kept.py:641
 msgid "the same person (same UID)"
 msgstr "同じ人（同じUID）"
 
-#: lineagebox/kept.py:641
+#: lineagebox/kept.py:642
 msgid "same UID"
 msgstr "同じUID"
 
-#: lineagebox/kept.py:642
+#: lineagebox/kept.py:643
 msgid "nobody here like them"
 msgstr "ここには似た人がいません"
 
-#: lineagebox/kept.py:643
+#: lineagebox/kept.py:644
 msgid "you said they are someone else"
 msgstr "別の人だと指定されています"
 
-#: lineagebox/kept.py:644
+#: lineagebox/kept.py:645
 #, python-format
 msgid "same name (%(name)s)"
 msgstr "同じ名前（%(name)s）"
 
-#: lineagebox/kept.py:645
+#: lineagebox/kept.py:646
 #, python-format
 msgid "only the one name '%(word)s' is the same as '%(name)s'"
 msgstr "「%(name)s」と同じなのは「%(word)s」だけです"
 
-#: lineagebox/kept.py:646
+#: lineagebox/kept.py:647
 #, python-format
 msgid "same first name and surname as %(name)s"
 msgstr "%(name)sと同じ姓と名"
 
-#: lineagebox/kept.py:647
+#: lineagebox/kept.py:648
 #, python-format
 msgid "name '%(word)s' ≈ '%(name)s'"
 msgstr "名前「%(word)s」≈「%(name)s」"
 
-#: lineagebox/kept.py:648
+#: lineagebox/kept.py:649
 #, python-format
 msgid ", but one is %(a)s, the other %(b)s"
 msgstr "。ただし一方は%(a)s、もう一方は%(b)s"
 
-#: lineagebox/kept.py:649
+#: lineagebox/kept.py:650
 #, python-format
 msgid ", but only one is %(a)s"
 msgstr "。ただし%(a)sは一方だけ"
 
-#: lineagebox/kept.py:650
+#: lineagebox/kept.py:651
 #, python-format
 msgid ", born %(year)s"
 msgstr "、%(year)s年生まれ"
 
-#: lineagebox/kept.py:651
+#: lineagebox/kept.py:652
 msgid ", born the same day"
 msgstr "、誕生日も同じ"
 
-#: lineagebox/kept.py:652
+#: lineagebox/kept.py:653
 #, python-format
 msgid ", and %(relatives)s match"
 msgstr "、%(relatives)sも一致"
 
-#: lineagebox/kept.py:653
+#: lineagebox/kept.py:654
 #, python-format
 msgid ", and %(relatives)s have the same first names"
 msgstr "、%(relatives)sの名前も同じ"
 
-#: lineagebox/kept.py:654
+#: lineagebox/kept.py:655
 msgid "parents"
 msgstr "親"
 
-#: lineagebox/kept.py:655 lineagebox/tours.py:691
+#: lineagebox/kept.py:656 lineagebox/tours.py:691
 #: lineagebox/web/templates/tour_wizard.html:36
 msgid "children"
 msgstr "子ども"
 
-#: lineagebox/kept.py:656 lineagebox/tours.py:690
+#: lineagebox/kept.py:657 lineagebox/tours.py:690
 #: lineagebox/web/templates/tour_wizard.html:36
 msgid "partners"
 msgstr "パートナー"
 
-#: lineagebox/kept.py:657
+#: lineagebox/kept.py:658
 msgid "children and parents"
 msgstr "子どもと親"
 
-#: lineagebox/kept.py:658
+#: lineagebox/kept.py:659
 msgid "children and partners"
 msgstr "子どもとパートナー"
 
-#: lineagebox/kept.py:659
+#: lineagebox/kept.py:660
 msgid "parents and partners"
 msgstr "親とパートナー"
 
-#: lineagebox/kept.py:660
+#: lineagebox/kept.py:661
 msgid "children and parents and partners"
 msgstr "子どもと親とパートナー"
 
-#: lineagebox/kept.py:661
+#: lineagebox/kept.py:662
 msgid "; but two others in the file fit them as well"
 msgstr "。ただしファイルのほかの2人も当てはまります"
 
-#: lineagebox/kept.py:662
+#: lineagebox/kept.py:663
 #, python-format
 msgid "; %(names)s in the file fit as well"
 msgstr "。ファイルの%(names)sも当てはまります"
 
-#: lineagebox/kept.py:663
+#: lineagebox/kept.py:664
 #, python-format
 msgid "%(name)s: %(sex)s, as in the file (was %(was_sex)s)"
 msgstr "%(name)s：性別をファイルどおり%(sex)sに変更（前は%(was_sex)s）"
 
-#: lineagebox/kept.py:664
+#: lineagebox/kept.py:665
 #, python-format
 msgid "%(name)s: the file says %(sex)s, here %(was_sex)s (kept)"
 msgstr "%(name)s：性別はファイルでは%(sex)s、ここでは%(was_sex)s（そのまま）"
 
-#: lineagebox/kept.py:665
+#: lineagebox/kept.py:666
 #, python-format
 msgid "%(name)s: the file has another life story, “%(text)s” (the one here kept)"
 msgstr "%(name)s：ファイルには別の生い立ちがあります「%(text)s」（ここのものを維持）"
 
-#: lineagebox/kept.py:666
+#: lineagebox/kept.py:667
 #, python-format
 msgid "%(name)s: the group “%(group)s”. %(why)s"
 msgstr "%(name)s：グループ「%(group)s」。%(why)s"
 
-#: lineagebox/kept.py:667
+#: lineagebox/kept.py:668
 #, python-format
 msgid "%(name)s: %(event)s %(date)s in the file, %(ourdate)s here (kept)"
 msgstr "%(name)s：%(event)s：ファイルでは%(date)s、ここでは%(ourdate)s（そのまま）"
 
-#: lineagebox/kept.py:668
+#: lineagebox/kept.py:669
 #, python-format
 msgid ". Its note in the file: “%(text)s”"
 msgstr "。ファイルのメモ：「%(text)s」"
 
-#: lineagebox/kept.py:669
+#: lineagebox/kept.py:670
 #, python-format
 msgid "%(name)s: %(event)s %(date)s, as in the file (was %(ourdate)s)"
 msgstr "%(name)s：%(event)s：ファイルどおり%(date)sに変更（前は%(ourdate)s）"
 
-#: lineagebox/kept.py:670
+#: lineagebox/kept.py:671
 #, python-format
 msgid "%(name)s: %(event)s in %(place)s, as in the file (was %(other)s)"
 msgstr "%(name)s：%(event)s：場所をファイルどおり%(place)sに変更（前は%(other)s）"
 
-#: lineagebox/kept.py:671
+#: lineagebox/kept.py:672
 #, python-format
 msgid "%(name)s: %(event)s in %(place)s in the file, %(ours)s here (kept)"
 msgstr "%(name)s：%(event)s：場所はファイルでは%(place)s、ここでは%(ours)s（そのまま）"
 
-#: lineagebox/kept.py:672
+#: lineagebox/kept.py:673
 #, python-format
 msgid "%(names)s: added as former partners, since one of them has another current partner here"
 msgstr "%(names)s：一方に別のパートナーがいるため、以前のパートナーとして追加しました"
 
-#: lineagebox/kept.py:673
+#: lineagebox/kept.py:674
 #, python-format
 msgid "%(name)s: %(parent)s not linked as a parent, as chosen"
 msgstr "%(name)s：選択のとおり、%(parent)sは親としてつなげていません"
 
-#: lineagebox/kept.py:674
+#: lineagebox/kept.py:675
 #, python-format
 msgid "%(name)s: %(parent)s as a parent in place of %(other)s, as chosen"
 msgstr "%(name)s：選択のとおり、親を%(other)sから%(parent)sに変えました"
 
-#: lineagebox/kept.py:675
+#: lineagebox/kept.py:676
 #, python-format
 msgid "Of a family with no couple in the file: %(text)s"
 msgstr "ファイルにカップルの記載がない家族の情報：%(text)s"
 
-#: lineagebox/kept.py:676
+#: lineagebox/kept.py:677
 msgid "nobody in the tree like them"
 msgstr "家系図に似た人がいません"
 
-#: lineagebox/kept.py:677
+#: lineagebox/kept.py:678
 #, python-format
 msgid "%(person)s's %(kin)s in the tree, %(name)s"
 msgstr "家系図では%(person)sの%(kin)s、%(name)s"
 
-#: lineagebox/kept.py:678
+#: lineagebox/kept.py:679
 #, python-format
 msgid "%(person)s's %(kin)s in the tree"
 msgstr "家系図では%(person)sの%(kin)s"
 
-#: lineagebox/kept.py:679
+#: lineagebox/kept.py:680
 #, python-format
 msgid "%(kin)s of %(person)s in the tree, %(name)s"
 msgstr "家系図では%(person)sを%(kin)sに持つ人、%(name)s"
 
-#: lineagebox/kept.py:680
+#: lineagebox/kept.py:681
 #, python-format
 msgid "%(kin)s of %(person)s in the tree"
 msgstr "家系図では%(person)sを%(kin)sに持つ人"
 
-#: lineagebox/kept.py:681
+#: lineagebox/kept.py:682
 #, python-format
 msgid "the only %(kin)s of %(person)s in the tree, %(name)s, by another first name"
 msgstr "家系図で%(person)sのただ1人の%(kin)s、%(name)s。名前は違います"
 
-#: lineagebox/kept.py:682
+#: lineagebox/kept.py:683
 #, python-format
 msgid "; but the tree has them as %(person)s's %(kin)s"
 msgstr "。ただし家系図では%(person)sの%(kin)sです"
 
-#: lineagebox/kept.py:683
+#: lineagebox/kept.py:684
 #, python-format
 msgid ", and the tree has them as %(relations)s"
 msgstr "、家系図のつながりとも一致：%(relations)s"
 
-#: lineagebox/kept.py:684 lineagebox/web/templates/family_read_review.html:98
+#: lineagebox/kept.py:685 lineagebox/web/templates/family_read_review.html:98
 msgid "added from this"
 msgstr "ここから追加"
 
-#: lineagebox/kept.py:685
+#: lineagebox/kept.py:686
 #, python-format
 msgid "Add %(name)s"
 msgstr "%(name)sを追加"
 
-#: lineagebox/kept.py:686
+#: lineagebox/kept.py:687
 #, python-format
 msgid " (born %(name)s)"
 msgstr "（旧姓名 %(name)s）"
 
-#: lineagebox/kept.py:687
+#: lineagebox/kept.py:688
 #, python-format
 msgid " (called %(name)s)"
 msgstr "（呼び名 %(name)s）"
 
-#: lineagebox/kept.py:688
+#: lineagebox/kept.py:689
 msgid "The surname is worked out from the family"
 msgstr "姓は家族から推定しました"
 
-#: lineagebox/kept.py:689
+#: lineagebox/kept.py:690
 msgid "The birth name is worked out from the family"
 msgstr "旧姓は家族から推定しました"
 
-#: lineagebox/kept.py:690
+#: lineagebox/kept.py:691
 #, python-format
 msgid "%(name)s is male"
 msgstr "%(name)sは男性"
 
-#: lineagebox/kept.py:691
+#: lineagebox/kept.py:692
 #, python-format
 msgid "%(name)s is female"
 msgstr "%(name)sは女性"
 
-#: lineagebox/kept.py:692
+#: lineagebox/kept.py:693
 msgid "The text has them living, and the tree as having died: check this is the same person."
 msgstr "文章では存命ですが、家系図では亡くなっています。同じ人か確認してください。"
 
-#: lineagebox/kept.py:693
+#: lineagebox/kept.py:694
 #, python-format
 msgid "Goes with \"%(text)s\": %(why)s"
 msgstr "「%(text)s」に伴うもの：%(why)s"
 
-#: lineagebox/kept.py:694
+#: lineagebox/kept.py:695
 #, python-format
 msgid "Full name: %(name)s"
 msgstr "フルネーム：%(name)s"
 
-#: lineagebox/kept.py:695
+#: lineagebox/kept.py:696
 #, python-format
 msgid "Also known as %(name)s"
 msgstr "別名：%(name)s"
 
-#: lineagebox/kept.py:696
+#: lineagebox/kept.py:697
 #, python-format
 msgid "Also known as: %(name)s"
 msgstr "別名：%(name)s"
 
-#: lineagebox/kept.py:697
+#: lineagebox/kept.py:698
 #, python-format
 msgid "Married name: %(name)s"
 msgstr "結婚後の名前：%(name)s"
 
-#: lineagebox/kept.py:698
+#: lineagebox/kept.py:699
 #, python-format
 msgid "Birth name: %(name)s"
 msgstr "旧姓名：%(name)s"
 
-#: lineagebox/kept.py:699
+#: lineagebox/kept.py:700
 #, python-format
 msgid "Nickname: %(name)s"
 msgstr "ニックネーム：%(name)s"
 
-#: lineagebox/kept.py:700
+#: lineagebox/kept.py:701
 #, python-format
 msgid "The text calls them %(name)s"
 msgstr "文章では%(name)sと呼ばれています"
 
-#: lineagebox/kept.py:701
+#: lineagebox/kept.py:702
 #, python-format
 msgid "The text spells the surname %(name)s"
 msgstr "文章では姓が%(name)sと書かれています"
 
-#: lineagebox/kept.py:702
+#: lineagebox/kept.py:703
 #, python-format
 msgid "the tree has %(fact)s"
 msgstr "家系図では：%(fact)s"
 
-#: lineagebox/kept.py:703
+#: lineagebox/kept.py:704
 msgid "no date or place"
 msgstr "日付も場所もなし"
 
-#: lineagebox/kept.py:704 lineagebox/web/templates/cleanup_similar.html:78
+#: lineagebox/kept.py:705 lineagebox/web/templates/cleanup_similar.html:78
 msgid "no date"
 msgstr "日付なし"
 
-#: lineagebox/kept.py:705
+#: lineagebox/kept.py:706
 #, python-format
 msgid "%(event)s: %(fact)s"
 msgstr "%(event)s：%(fact)s"
 
-#: lineagebox/kept.py:706
+#: lineagebox/kept.py:707
 #, python-format
 msgid "%(event)s in %(place)s"
 msgstr "%(event)s：%(place)s"
 
-#: lineagebox/kept.py:707
+#: lineagebox/kept.py:708
 #, python-format
 msgid "%(name)s died %(died)s"
 msgstr "%(name)s：死亡、%(died)s"
 
-#: lineagebox/kept.py:708
+#: lineagebox/kept.py:709
 #, python-format
 msgid "%(name)s has died"
 msgstr "%(name)sは亡くなっています"
 
-#: lineagebox/kept.py:709
+#: lineagebox/kept.py:710
 msgid "Worked out from their age when they died"
 msgstr "亡くなったときの年齢から計算"
 
-#: lineagebox/kept.py:710
+#: lineagebox/kept.py:711
 msgid "the text doesn't say how they are related"
 msgstr "文章に続柄の説明がありません"
 
-#: lineagebox/kept.py:711
+#: lineagebox/kept.py:712
 #, python-format
 msgid "%(person)s's %(kin)s: the text doesn't say whose child or partner they are"
 msgstr "%(person)sの%(kin)s：だれの子か、だれのパートナーかが文章にありません"
 
-#: lineagebox/kept.py:712
+#: lineagebox/kept.py:713
 #, python-format
 msgid "%(name)s is %(person)s's %(kin)s"
 msgstr "%(name)sは%(person)sの%(kin)s"
 
-#: lineagebox/kept.py:713
+#: lineagebox/kept.py:714
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child by birth"
 msgstr "家系図では%(name)sは%(person)sの実の子です"
 
-#: lineagebox/kept.py:714
+#: lineagebox/kept.py:715
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child by adoption"
 msgstr "家系図では%(name)sは%(person)sの養子です"
 
-#: lineagebox/kept.py:715
+#: lineagebox/kept.py:716
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child fostered"
 msgstr "家系図では%(name)sは%(person)sの里子です"
 
-#: lineagebox/kept.py:716
+#: lineagebox/kept.py:717
 #, python-format
 msgid "the tree has %(name)s as %(person)s's %(kin)s"
 msgstr "家系図では%(name)sは%(person)sの%(kin)sです"
 
-#: lineagebox/kept.py:717
+#: lineagebox/kept.py:718
 #, python-format
 msgid "the tree has %(name)s as his %(kin)s"
 msgstr "家系図では彼の%(kin)sは%(name)sです"
 
-#: lineagebox/kept.py:718
+#: lineagebox/kept.py:719
 #, python-format
 msgid "the tree has %(name)s as her %(kin)s"
 msgstr "家系図では彼女の%(kin)sは%(name)sです"
 
-#: lineagebox/kept.py:719
+#: lineagebox/kept.py:720
 #, python-format
 msgid "the tree has %(name)s as their %(kin)s"
 msgstr "家系図ではこの人の%(kin)sは%(name)sです"
 
-#: lineagebox/kept.py:720
+#: lineagebox/kept.py:721
 #, python-format
 msgid "the text gives %(person)s %(name)s as %(kin)s"
 msgstr "文章では%(person)sの%(kin)sは%(name)sです"
 
-#: lineagebox/kept.py:721
+#: lineagebox/kept.py:722
 #, python-format
 msgid "the tree already has two parents for %(name)s"
 msgstr "家系図では%(name)sに親が2人います"
 
-#: lineagebox/kept.py:722
+#: lineagebox/kept.py:723
 #, python-format
 msgid "%(a)s and %(b)s were together"
 msgstr "%(a)sと%(b)sは以前一緒でした"
 
-#: lineagebox/kept.py:723
+#: lineagebox/kept.py:724
 msgid "the tree has them as former partners"
 msgstr "家系図では以前のパートナーです"
 
-#: lineagebox/kept.py:724
+#: lineagebox/kept.py:725
 #, python-format
 msgid "The text calls them %(person)s's %(kin)s"
 msgstr "文章では%(person)sの%(kin)sです"
 
-#: lineagebox/kept.py:725
+#: lineagebox/kept.py:726
 #, python-format
 msgid "%(person)s's parent's son-in-law, with %(person)s's surname"
 msgstr "%(person)sの親の婿で、%(person)sと同じ姓です"
 
-#: lineagebox/kept.py:726
+#: lineagebox/kept.py:727
 #, python-format
 msgid "%(person)s's partner since is %(name)s"
 msgstr "%(person)sのその後のパートナーは%(name)sです"
 
-#: lineagebox/kept.py:727
+#: lineagebox/kept.py:728
 #, python-format
 msgid "the tree has %(name)s as %(person)s's partner now"
 msgstr "家系図では%(person)sの今のパートナーは%(name)sです"
 
-#: lineagebox/kept.py:728
+#: lineagebox/kept.py:729
 #, python-format
 msgid "%(person)s's %(kin)s"
 msgstr "%(person)sの%(kin)s"
 
-#: lineagebox/kept.py:729
+#: lineagebox/kept.py:730
 #, python-format
 msgid "%(a)s and %(b)s married %(fact)s"
 msgstr "%(a)sと%(b)sの結婚：%(fact)s"
 
-#: lineagebox/kept.py:730
+#: lineagebox/kept.py:731
 #, python-format
 msgid "%(change)s: only with %(others)s"
 msgstr "%(change)s：%(others)sと一緒の場合だけ"
 
-#: lineagebox/kept.py:731
+#: lineagebox/kept.py:732
 msgid "the text has them as a friend"
 msgstr "文章では友人です"
 
-#: lineagebox/kept.py:732
+#: lineagebox/kept.py:733
 #, python-format
 msgid "the text has it only as %(name)s's surname"
 msgstr "文章では%(name)sの姓として出てくるだけです"
 
-#: lineagebox/kept.py:733
+#: lineagebox/kept.py:734
 #, python-format
 msgid "%(kin)s of %(person)s"
 msgstr "%(person)sを%(kin)sに持つ人"
 
-#: lineagebox/kept.py:734
+#: lineagebox/kept.py:735
 msgid "sure"
 msgstr "確実"
 
-#: lineagebox/kept.py:735
+#: lineagebox/kept.py:736
 msgid "likely"
 msgstr "おそらく"
 
-#: lineagebox/kept.py:736 lineagebox/web/templates/family_import.html:42
+#: lineagebox/kept.py:737 lineagebox/web/templates/family_import.html:42
 msgid "unsure"
 msgstr "不確か"
 
-#: lineagebox/kept.py:737 lineagebox/web/templates/family_import.html:42
+#: lineagebox/kept.py:738 lineagebox/web/templates/family_import.html:42
 #: lineagebox/web/templates/family_read_review.html:6
 msgid "new"
 msgstr "新規"
 
-#: lineagebox/kept.py:738
+#: lineagebox/kept.py:739
 msgid "chosen"
 msgstr "選択済み"
 
-#: lineagebox/kept.py:739
+#: lineagebox/kept.py:740
 msgid "family"
 msgstr "家族から"
 
-#: lineagebox/kept.py:740
+#: lineagebox/kept.py:741
 msgid "ai"
 msgstr "AI"
 
-#: lineagebox/kept.py:741
+#: lineagebox/kept.py:742
 msgid "uid"
 msgstr "UID"
 
-#: lineagebox/kept.py:802 lineagebox/memories.py:262 lineagebox/tours.py:534
+#: lineagebox/kept.py:803 lineagebox/memories.py:262 lineagebox/tours.py:534
 #: lineagebox/web/common.py:652
 #: lineagebox/web/templates/cleanup_camera_clock.html:101
 #: lineagebox/web/templates/cleanup_camera_clock.html:137
@@ -5694,7 +5698,7 @@ msgid "%(n)s photo"
 msgid_plural "%(n)s photos"
 msgstr[0] "写真%(n)s枚"
 
-#: lineagebox/kept.py:806
+#: lineagebox/kept.py:807
 #, python-format
 msgid "%(n)s face"
 msgid_plural "%(n)s faces"
@@ -8073,11 +8077,11 @@ msgstr "その写真は見つかりません"
 #: lineagebox/web/common.py:292 lineagebox/web/common.py:716
 #: lineagebox/web/common.py:721 lineagebox/web/routes/face_checks.py:101
 #: lineagebox/web/routes/faces.py:108 lineagebox/web/routes/faces.py:150
-#: lineagebox/web/routes/faces.py:162 lineagebox/web/routes/home.py:379
-#: lineagebox/web/routes/home.py:397 lineagebox/web/routes/naming.py:358
-#: lineagebox/web/routes/naming.py:388 lineagebox/web/routes/naming.py:399
-#: lineagebox/web/routes/naming.py:423 lineagebox/web/routes/naming.py:467
-#: lineagebox/web/routes/naming.py:500
+#: lineagebox/web/routes/faces.py:162 lineagebox/web/routes/home.py:380
+#: lineagebox/web/routes/home.py:397 lineagebox/web/routes/home.py:415
+#: lineagebox/web/routes/naming.py:359 lineagebox/web/routes/naming.py:389
+#: lineagebox/web/routes/naming.py:400 lineagebox/web/routes/naming.py:424
+#: lineagebox/web/routes/naming.py:468 lineagebox/web/routes/naming.py:501
 msgid "No such face"
 msgstr "その顔は見つかりません"
 
@@ -8966,8 +8970,8 @@ msgid "Not a face hides a pattern, a statue or a poster. Ask the family puts a f
 msgstr "「顔ではない」は、模様や像、ポスターなどを隠します。「家族に聞く」は、その写真を見られる全員のホームに顔を出します。「写真を開く」は、一緒に写っている人も含めて写真を表示します。間違えて押したときは、結果を知らせるメッセージの横に「元に戻す」があります。"
 
 #: lineagebox/web/help.py:361
-msgid "Skipped, You don't know and You asked the family, at the top, hold the faces you left without a name: open one to answer about them after all. Log of answers, for admins, lists the answers about faces: tap a face to answer again, or Undo."
-msgstr "上の「スキップした顔」「わからない顔」「家族に聞いた顔」には、名前を付けずに残した顔があります。開くと、あらためて答えられます。管理者用の「答えの記録」には顔についての答えが並びます。顔をタップしてもう一度答えるか、「元に戻す」を押してください。"
+msgid "Skipped, You don't know and You asked the family, at the top, hold the faces you left without a name: open one to answer about them after all. Stop asking the family takes your question off everyone's Home. Log of answers, for admins, lists the answers about faces: tap a face to answer again, or Undo."
+msgstr "上の「スキップした顔」「わからない顔」「家族に聞いた顔」には、名前を付けずに残した顔があります。開くと、あらためて答えられます。「家族に聞くのをやめる」を押すと、質問が全員のホームから消えます。管理者用の「答えの記録」には顔についての答えが並びます。顔をタップしてもう一度答えるか、「元に戻す」を押してください。"
 
 #: lineagebox/web/help.py:364
 msgid "skip, as S does"
@@ -10605,7 +10609,7 @@ msgstr "この顔の画像は、まだありません"
 msgid "Busy making other pictures: try again in a moment"
 msgstr "ほかの画像を作っています。少ししてからもう一度試してください"
 
-#: lineagebox/web/routes/faces.py:143 lineagebox/web/routes/naming.py:443
+#: lineagebox/web/routes/faces.py:143 lineagebox/web/routes/naming.py:444
 #: lineagebox/web/templates/_name_card.html:89
 #, python-format
 msgid "Named %(name)s."
@@ -10802,23 +10806,35 @@ msgstr "独立した文書になりました。"
 msgid "Nobody from your part of the family is known to be on it, so you don't see it any more."
 msgstr "この文書に、自分の家族の範囲の人がいるとわかっていないため、もう表示されません。"
 
-#: lineagebox/web/routes/home.py:206
+#: lineagebox/web/routes/home.py:207
 msgid "Today"
 msgstr "今日"
 
-#: lineagebox/web/routes/home.py:206
+#: lineagebox/web/routes/home.py:207
 msgid "Yesterday"
 msgstr "昨日"
 
-#: lineagebox/web/routes/home.py:381
+#: lineagebox/web/routes/home.py:382
 msgid "This face already has a name."
 msgstr "この顔には、すでに名前が付いています。"
 
-#: lineagebox/web/routes/home.py:389
+#: lineagebox/web/routes/home.py:390
 msgid "Asked: it is on Home for everyone who sees this photo."
 msgstr "質問しました。この写真を見られる人全員のホームに表示されます。"
 
-#: lineagebox/web/routes/home.py:412
+#: lineagebox/web/routes/home.py:401
+msgid "You aren't asking the family about this face."
+msgstr "この顔について家族に質問していません。"
+
+#: lineagebox/web/routes/home.py:407
+msgid "The family isn't asked any more. The face is under You don't know."
+msgstr "家族への質問を取り下げました。顔は「わからない顔」にあります。"
+
+#: lineagebox/web/routes/home.py:432
+msgid "Noted: you don't know them. The family is still asked."
+msgstr "「わからない」と記録しました。家族への質問は続いています。"
+
+#: lineagebox/web/routes/home.py:433
 msgid "Noted: you don't know them."
 msgstr "「わからない」と記録しました。"
 
@@ -10886,40 +10902,40 @@ msgstr "わからない顔"
 msgid "You asked the family"
 msgstr "家族に聞いた顔"
 
-#: lineagebox/web/routes/naming.py:436
+#: lineagebox/web/routes/naming.py:437
 msgid "Someone said this isn't a face. Look for faces again, on its photo, brings it back."
 msgstr "だれかが、これは顔ではないと答えました。写真のページの「顔をもう一度探す」で元に戻せます。"
 
-#: lineagebox/web/routes/naming.py:438
+#: lineagebox/web/routes/naming.py:439
 msgid "Someone has named this face by hand since: Fix, on its photo, puts a wrong name right."
 msgstr "その後、だれかがこの顔に手動で名前を付けました。名前が違っていたら、写真のページの「修正」で直せます。"
 
-#: lineagebox/web/routes/naming.py:458
+#: lineagebox/web/routes/naming.py:459
 #, python-format
 msgid "Not %(names)s: noted."
 msgstr "%(names)sではない、と記録しました。"
 
-#: lineagebox/web/routes/naming.py:459
+#: lineagebox/web/routes/naming.py:460
 #, python-format
 msgctxt "names, any of them"
 msgid "%(first)s or %(last)s"
 msgstr "%(first)sまたは%(last)s"
 
-#: lineagebox/web/routes/naming.py:482
+#: lineagebox/web/routes/naming.py:483
 msgid "Only recognized faces and those that look like someone can be said yes to at once."
 msgstr "まとめて「はい」と答えられるのは、認識された顔と、だれかに似ている顔だけです。"
 
-#: lineagebox/web/routes/naming.py:486
+#: lineagebox/web/routes/naming.py:487
 msgid "No faces are that sure just now."
 msgstr "いまは、そこまで確実な顔はありません。"
 
-#: lineagebox/web/routes/naming.py:491
+#: lineagebox/web/routes/naming.py:492
 #, python-format
 msgid "Said yes to %(n)s face."
 msgid_plural "Said yes to %(n)s faces."
 msgstr[0] "顔%(n)s件に「はい」と答えました。"
 
-#: lineagebox/web/routes/naming.py:507
+#: lineagebox/web/routes/naming.py:508
 #, python-format
 msgid "%(n)s face confirmed as %(name)s."
 msgid_plural "%(n)s faces confirmed as %(name)s."
@@ -13343,15 +13359,23 @@ msgstr "家族に聞く"
 msgid "Don't know them? Ask the family: the face goes on Home for everyone who sees this photo"
 msgstr "知らない人なら家族に聞けます。この写真を見られる全員のホームに、この顔が出ます"
 
-#: lineagebox/web/templates/_name_card.html:184
+#: lineagebox/web/templates/_name_card.html:183
+msgid "Take your question back: the face leaves everyone's Home, and goes under You don't know"
+msgstr "質問を取り下げます。顔は全員のホームから消え、「わからない顔」に移ります"
+
+#: lineagebox/web/templates/_name_card.html:183
+msgid "Stop asking the family"
+msgstr "家族に聞くのをやめる"
+
+#: lineagebox/web/templates/_name_card.html:187
 msgid "Set aside: nobody is asked about the unnamed faces in this video again."
 msgstr "一覧から外しました。この動画の名前のない顔については、もうだれにもたずねません。"
 
-#: lineagebox/web/templates/_name_card.html:185
+#: lineagebox/web/templates/_name_card.html:188
 msgid "Set aside every face in this video that nobody has named, for everyone"
 msgstr "この動画でまだ名前の付いていない顔を、全員の一覧からすべて外す"
 
-#: lineagebox/web/templates/_name_card.html:185
+#: lineagebox/web/templates/_name_card.html:188
 #: lineagebox/web/templates/_to_finish.html:32
 msgid "Ignore every unnamed face in this video"
 msgstr "この動画の名前のない顔をすべて無視"
@@ -16112,7 +16136,6 @@ msgid "<b>Everyone's changes</b> <a href=\"/cleanup/changes?members=1\">Family m
 msgstr "<b>全員の変更</b> <a href=\"/cleanup/changes?members=1\">家族メンバーの変更だけ</a>"
 
 #: lineagebox/web/templates/cleanup_changes.html:12
-#: lineagebox/web/templates/cleanup_changes.html:13
 msgid "All changes"
 msgstr "すべての変更"
 

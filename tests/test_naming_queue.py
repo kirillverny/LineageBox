@@ -526,3 +526,26 @@ def test_the_log_goes_on_with_older_answers(queue, cfg, monkeypatch):
     assert f"face={q['brother']}" in newest and f"face={q['recognized']}" not in newest
     older = client.get(re.search(r'href="(/cleanup/changes\?[^"]*before=[^"]+)"', newest).group(1).replace("&amp;", "&")).text
     assert f"face={q['recognized']}" in older and "before=" not in older
+
+
+def test_whoever_asked_the_family_can_stop_asking(family, cfg, con):
+    """Don't know leaves the family asked; Stop asking takes the question back for everyone, with an Undo."""
+    fam, face = family, family["new"]["like_hank"]
+    sam = dict(con.execute("SELECT * FROM account WHERE role = 'admin'").fetchone())
+    c, other = member(cfg, con, fam["cora"]), member(cfg, con, sam)
+    con.execute("INSERT INTO face_question(face_id, account_id, asked_at) VALUES (?, ?, '2026-01-02T09:00')",
+                (face, fam["cora"]["id"]))  # asked before the log kept such answers
+    con.commit()
+    in_list = lambda only: f'data-face="{face}"' in c.get(f"/people/name?only={only}").text
+    asked_of_others = lambda: f'id="q{face}"' in other.get("/home").text
+    unask = f'data-url="/api/faces/{face}/unask"'
+    assert unask in c.get("/people/name?only=family").text and unask not in other.get(f"/people/name?face={face}").text
+    assert other.post(f"/api/faces/{face}/unask", headers=APP).status_code == 409  # not theirs to take back
+
+    assert "still asked" in c.post(f"/api/faces/{face}/skip", headers=APP).json()["message"]
+    assert in_list("family") and not in_list("unknown") and asked_of_others()
+    said = c.post(f"/api/faces/{face}/unask", headers=APP).json()
+    assert in_list("unknown") and not in_list("family") and not asked_of_others()
+    assert "stopped asking the family who a face is" in other.get("/cleanup/changes?faces=1").text
+    assert c.post(f"/api/changes/{said['undo']}/undo-own", headers=APP).status_code == 200
+    assert in_list("family") and asked_of_others()

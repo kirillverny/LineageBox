@@ -24,6 +24,7 @@ ACCESS = {
     "/home/person/{person_id}/memories": MEMBER,
     "/home/person/{person_id}/years": MEMBER,
     "/api/faces/{face_id}/ask": MEMBER,
+    "/api/faces/{face_id}/unask": MEMBER,
     "/api/faces/{face_id}/skip": MEMBER,
 }
 
@@ -389,6 +390,23 @@ def ask_who(face_id: int, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
     return {"message": gettext("Asked: it is on Home for everyone who sees this photo."), "undo": kept.id}
 
 
+@router.post("/api/faces/{face_id}/unask", dependencies=[Depends(from_app)])
+def stop_asking(face_id: int, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
+    """Whoever asked takes the question back: it leaves everyone's Home, and the face is one they don't know."""
+    if catalog.face(c, face_id) is None:
+        raise HTTPException(404, "No such face")
+    mine = v.account_id is not None and c.execute("SELECT 1 FROM face_question WHERE face_id = ? AND account_id = ?",
+                                                  (face_id, v.account_id)).fetchone()
+    if not mine:
+        raise HTTPException(409, "You aren't asking the family about this face.")
+    with changes.tracking(w, v, "faces", "Stopped asking the family who a face is", lambda new: [
+            ("face_question", "face_id = ?", (face_id,)),
+            ("face_question_skip", "face_id = ? AND account_id = ?", (face_id, v.account_id))]) as kept:
+        w.execute("DELETE FROM face_question WHERE face_id = ?", (face_id,))
+        w.execute("INSERT OR IGNORE INTO face_question_skip(face_id, account_id) VALUES (?, ?)", (face_id, v.account_id))
+    return {"message": gettext("The family isn't asked any more. The face is under You don't know."), "undo": kept.id}
+
+
 @router.post("/api/faces/{face_id}/skip", dependencies=[Depends(from_app)])
 def skip_who(face_id: int, body: TogetherBody | None = None, v=Depends(viewer), c=Depends(con),
              w=Depends(writer)):
@@ -409,4 +427,7 @@ def skip_who(face_id: int, body: TogetherBody | None = None, v=Depends(viewer), 
                           (face, v.account_id))
     if kept.id is None:
         return {}
-    return {"message": gettext("Noted: you don't know them."), "undo": kept.id}
+    asking = v.account_id is not None and w.execute(
+        "SELECT 1 FROM main.face_question WHERE face_id = ? AND account_id = ?", (face_id, v.account_id)).fetchone()
+    return {"message": gettext("Noted: you don't know them. The family is still asked.") if asking else
+            gettext("Noted: you don't know them."), "undo": kept.id}

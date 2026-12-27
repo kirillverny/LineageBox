@@ -359,7 +359,7 @@ PAGES = {
            "its photo. Open the photo shows it with the others in it. Tapped the wrong answer? The message that says "
            "what it did has Undo beside it."),
         N_("Skipped, You don't know and You asked the family, at the top, hold the faces you left without a name: open "
-           "one to answer about them after all. Log of answers, for admins, lists the answers about faces: tap a face "
+           "one to answer about them after all. Stop asking the family takes your question off everyone's Home. Log of answers, for admins, lists the answers about faces: tap a face "
            "to answer again, or Undo.")),
         keys=(("→", N_("skip, as S does")),)),
     "cleanup_faces": Page(N_("Confirm faces"), (
