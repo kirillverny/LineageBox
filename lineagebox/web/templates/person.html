@@ -90,7 +90,7 @@
     <dl class="facts-view">
       <dt>{% trans %}Born{% endtrans %}</dt><dd>
         {%- if birth and (birth.date or birth.place) %}{{ birth.date|gdate }}{% if birth.place %} <span class="hint inline">{{ birth.place }}</span>{% endif %}
-        {%- elif born_hint %}<span class="hint inline">{% trans value=born_hint[0] if born_hint[0] == born_hint[1] else "between %d and %d"|format(*born_hint) %}not known: the photos say {{ value }}{% endtrans %}</span>
+        {%- elif born_hint %}<span class="hint inline">{% trans value=born_hint[0] if born_hint[0] == born_hint[1] else _("between %(first)s and %(last)s", first=born_hint[0], last=born_hint[1]) %}not known: the photos say {{ value }}{% endtrans %}</span>
         {%- else %}<span class="hint inline">{% trans %}not known yet{% endtrans %}</span>{% endif %}</dd>
       {%- if death or person.deceased %}
       <dt>{% trans %}Died{% endtrans %}</dt><dd>
@@ -170,7 +170,7 @@
           <label><input type="checkbox" name="deceased[]" value="yes"{% if person.deceased %} checked{% endif %} data-key="d" data-key-label="{{ _('Passed away (Space ticks, Enter saves)') }}"> {% trans %}passed away{% endtrans %}</label>
           <button type="submit">{% trans %}Save{% endtrans %}</button><span class="hint inline" id="details-saved">{% trans %}Ages come from the birth date. Places and other events: ✎ beside them in their life, below.{% endtrans %}</span>
           {%- if born_hint and not birth %}{# face_ages.birth_hint: they look like a young child in photos of those years #}
-          <span class="hint inline">{% trans value=born_hint[0] if born_hint[0] == born_hint[1] else "between %d and %d"|format(*born_hint) %}the photos say born {{ value }}: they look like a young child in some{% endtrans %}</span>
+          <span class="hint inline">{% trans value=born_hint[0] if born_hint[0] == born_hint[1] else _("between %(first)s and %(last)s", first=born_hint[0], last=born_hint[1]) %}the photos say born {{ value }}: they look like a young child in some{% endtrans %}</span>
           {%- endif %}
         </form>
         <span class="label">{% trans %}Name{% endtrans %}</span>

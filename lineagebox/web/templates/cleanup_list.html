@@ -11,7 +11,7 @@ someone wants. Tick those that should go and suggest them for removal: an admin 
 keeps them.{% endtrans %}</p>
 {% elif viewer.limited %}
 <p class="meta">{% trans total=total|number %}{{ total }} of the photos you see have no people, and their AI description mentions{% endtrans %}
-{% for p in phrases[:8] %}“{{ p }}”{{ ", " if not loop.last }}{% endfor %} {% trans %}or similar: pictures taken to remember
+{% for p in phrases[:8] %}“{{ p|kept }}”{{ ", " if not loop.last }}{% endfor %} {% trans %}or similar: pictures taken to remember
 something rather than to keep. Tick those that should go and suggest them for removal: an admin looks at them, and
 removes them or keeps them.{% endtrans %}</p>
 {% elif kind == "blurry" %}
@@ -20,7 +20,7 @@ frames, blank sky and lens-cap shots; further on, soft but wanted photos (babies
 look before you tick. Tick the ones you want and press Keep, and they are not listed again.{% endtrans %}{% if unmeasured %} {% trans unmeasured=unmeasured|number %}{{ unmeasured }} photos have not been measured yet.{% endtrans %}{% endif %}</p>
 {% else %}
 <p class="meta">{% trans total=total|number %}{{ total }} photos without people whose AI description mentions{% endtrans %}
-{% for p in phrases[:8] %}“{{ p }}”{{ ", " if not loop.last }}{% endfor %} {% trans %}or similar. The matched words are on each
+{% for p in phrases[:8] %}“{{ p|kept }}”{{ ", " if not loop.last }}{% endfor %} {% trans %}or similar. The matched words are on each
 photo; hover for the description. Tick the ones you want and press Keep, and they are not listed again.{% endtrans %}
 {%- if described < to_describe %} {% trans described=described|number, to_describe=to_describe|number %}Covers the {{ described }} of {{ to_describe }} photos described so far.{% endtrans %}{% endif %}</p>
 {% endif %}

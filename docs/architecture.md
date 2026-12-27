@@ -377,10 +377,11 @@ LineageBox is written in English, and what the web app shows goes through gettex
   stored; `tests/test_kept_sentences.py` goes through the code for those missing.
 - **Relationships** (`kin_words.py`): `family.py` works relationships out in English, and the `kinship` filter says
   them in the viewer's language from their parts. A word typed or picked comes back through `kin_words.entered`.
-- **Dates of the family tree**: `events.show_date` is what a date box holds and reads back, always English;
-  `events.say_date` (the `gdate` filter) is what a page says. A photo's date set by hand (`image.date_text`) is kept and
-  typed in `dates.photo_date`'s English words, and said by `dates.say_date` (the `photo_date` filter).
-  Both read a date typed in Russian, Japanese or Korean too, through `date_words.english`.
+- **Dates of the family tree**: `events.show_date` says one in English, and `events.say_date` (the `gdate` filter) as
+  a page does. A photo's date set by hand (`image.date_text`) is kept in `dates.photo_date`'s English words, and said by
+  `dates.say_date` (the `photo_date` filter). Both read a date typed in Russian, Japanese or Korean too, through
+  `date_words.english`; a date box holds the viewer's words (each module's `box_date`) where they are read back as the
+  same date, else the English ones.
 - **The family's words** (`wording.py`, the table `wording`): a name or caption said in several languages. For a GET,
   `deps.con` has `access.scope` read `person`, `comment`, `album`, `album_photo`, `document`, `image_place` and
   `folder_place` through temporary views whose words are those in the request's language, where there are any, so no

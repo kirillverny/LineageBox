@@ -168,7 +168,7 @@ def show_date(gedcom: str | None) -> str:
 
 
 def say_date(gedcom: str | None) -> str:
-    """show_date in the viewer's language, to read only: a date box holds show_date's words, which parse_date reads."""
+    """show_date in the viewer's language, to read only: a date box holds box_date."""
     if not gedcom or i18n.language() == i18n.ENGLISH:
         return show_date(gedcom)
     if m := re.fullmatch(r"(BET|FROM) (.+) (?:AND|TO) (.+)", gedcom):
@@ -187,6 +187,16 @@ def say_date(gedcom: str | None) -> str:
         return show_date(gedcom)
     return (i18n.date(sort) if len(sort) == 10 else i18n.month_year(sort) if len(sort) == 7 else
             pgettext("a date", "{year}").format(year=gedcom))
+
+
+def box_date(gedcom: str | None) -> str:
+    """What a date box holds of a GEDCOM date: say_date's words where parse_date reads the same date back from them,
+    else show_date's."""
+    said = say_date(gedcom)
+    try:
+        return said if (back := parse_date(said)) and back.gedcom == gedcom else show_date(gedcom)
+    except Problem:
+        return show_date(gedcom)
 
 
 def span(gedcom: str | None, sort: str | None, about: int = ABOUT) -> tuple[str | None, str | None]:

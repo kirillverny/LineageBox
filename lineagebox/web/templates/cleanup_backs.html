@@ -73,7 +73,7 @@ Removed folder until it is emptied, and Cleanup → Removed puts them back.{% en
       </p>
       {%- endif %}
       <form class="name-form compact scan-type back-apply" data-api="/api/backs/{{ b.image_id }}/date" autocomplete="off">
-        <input name="date" maxlength="80" value="{{ b.date_text or (f|date_box if f else '') }}" placeholder="{{ _('When? June 1952, about 1950') }}" aria-label="{{ _('The date of the photo') }}">
+        <input name="date" maxlength="80" value="{{ (b.date_text or (f|date_box if f else ''))|photo_date_box }}" placeholder="{{ _('When? June 1952, about 1950') }}" aria-label="{{ _('The date of the photo') }}">
         {%- if show != "more" %}
         <label class="back-tick"><input type="checkbox" name="remove" checked> {% trans %}Remove the back{% endtrans %}</label>
         <button type="submit" class="primary" data-when="remove" data-when-on="{{ _('Apply date and remove back') }}" data-when-off="{{ _('Apply date') }}">{% trans %}Apply date and remove back{% endtrans %}</button>

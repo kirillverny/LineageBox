@@ -449,6 +449,8 @@ def test_turned_photos_pages(con, cfg, turned, monkeypatch):
     assert f'value="{turned["alone"]}"' not in page  # one face: only when the setting asks for more
     client.post("/api/settings", json={"turn_suggest": "more"}, headers=APP)
     assert "Worth a look" in client.get("/cleanup/turned").text
+    page = client.get("/cleanup/turned", headers={"accept-language": "ru"}).text
+    assert 'title="Судя по лицам, фото повёрнуто: 2 лица"' in page and "судя только по одному лицу" in page
     assert client.post("/api/images/turn-ok", json={"image_ids": [turned["alone"]]}, headers=APP).status_code == 200
     assert f'value="{turned["alone"]}"' not in client.get("/cleanup/turned").text
 

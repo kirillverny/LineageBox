@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from lineagebox import events, i18n, kept
+from lineagebox import cleanup, events, i18n, kept, private
 
 CODE = Path(kept.__file__).parent
 # what writes a sentence down, and which of its arguments is the sentence
@@ -100,7 +100,23 @@ def test_every_sentence_the_code_keeps_is_known():
     assert not unknown, "add these to kept.py, and translate them: " + "\n".join(map(str, sorted(unknown)))
 
 
+def test_what_cleanup_says_a_photo_was_found_by_is_known():
+    """The words it looks for in a description, and why it ticks or lists a photo, shown on the photo."""
+    looked_for = {word for words in (*private.PHRASES.values(), *cleanup.REFERENCE.values()) for word in words}
+    assert looked_for <= set(kept.WORDS), "add these to kept.WORDS, and translate them"
+    reasons = [*(why for _, why, _, _ in private.READ), *(label.lower() for label in cleanup.REFERENCE_LABELS.values()),
+               *(private.paper_private(kind, None, None)[1] for kind in private.PAPER_KINDS)]
+    with i18n.speaking("ru"):
+        assert not [why for why in reasons if not _known((why,))]
+
+
 @pytest.mark.parametrize("lang, kept_text, said", [
+    ("ru", "smaller copy (44% of the pixels)", "уменьшенная копия (44% пикселей)"),
+    ("ru", "has a blank stretch of 64 KB in its picture, as a failing disk leaves",
+     "в изображении пустой участок (64 КБ), какой оставляет неисправный диск"),
+    ("ru", "changed, and can't be read whole since: it is cut short",
+     "изменился, и с тех пор не читается целиком: файл обрывается"),
+    ("ru", "a document of the kind passport or id", "документ: паспорт или удостоверение"),
     ("ru", "Tagged 3 photos “beach”", "Поставлена метка «beach»: 3 фотографии"),
     ("ja", "Tagged 3 photos “beach”", "写真3枚にタグ「beach」を付けた"),
     ("ko", "Tagged 3 photos “beach”", "사진 3장에 “beach” 태그를 붙임"),

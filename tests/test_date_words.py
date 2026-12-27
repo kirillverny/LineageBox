@@ -38,7 +38,21 @@ def test_a_photos_date(typed, english):
 def test_a_date_as_the_pages_say_it_can_be_typed_back(lang, english):
     kept = events.parse_date(english)
     with i18n.speaking(lang):
-        assert events.parse_date(events.show_date(kept.gedcom)).gedcom == kept.gedcom
+        assert events.parse_date(events.say_date(kept.gedcom)).gedcom == kept.gedcom
+        assert events.box_date(kept.gedcom) == events.say_date(kept.gedcom)
+
+
+@pytest.mark.parametrize("lang, day, summer", [("en", "Jul 15, 1991", "summer 1987"),
+                                               ("ru", "15 июл. 1991", "лето 1987"),
+                                               ("ja", "1991年7月15日", "1987年の夏"), ("ko", "1991년 7월 15일", "1987년 여름")])
+def test_a_date_box_holds_the_viewers_words_where_they_can_be_read_back(lang, day, summer):
+    with i18n.speaking(lang):
+        assert dates.box_date("Jul 15, 1991") == day and dates.photo_date(day).text == "Jul 15, 1991"
+        assert dates.box_date("summer 1987") == summer and dates.photo_date(summer).text == "summer 1987"
+        # "Рождество" is another day in Russian, and nobody types an Easter in Japanese: these stay as they are kept
+        assert dates.box_date("Easter 1987") == "Easter 1987"
+        assert events.parse_date(events.box_date("FROM 1950 TO 1955")).gedcom == "FROM 1950 TO 1955"
+        assert dates.box_date("") == dates.box_date(None) == events.box_date(None) == ""
 
 
 def test_english_and_what_it_cannot_read_are_left_alone():

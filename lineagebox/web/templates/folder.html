@@ -51,7 +51,7 @@
   <form class="meaning-form" data-api="/api/folders/{{ folder.id }}/meaning" data-settings>
     <label>{% trans %}Place{% endtrans %} <input name="place" value="{{ meaning.place }}" maxlength="120" placeholder="{{ _('Grand Canyon, Arizona') }}"></label>
     <label>{% trans %}Occasion{% endtrans %} <input name="event" value="{{ meaning.event }}" maxlength="120" placeholder="{{ _("Emma's 5th birthday") }}"></label>
-    <label>{% trans %}When{% endtrans %} <input name="when" value="{{ meaning.when }}" maxlength="80" placeholder="{{ _('1987, June 1987 or 1987-06-14') }}" aria-describedby="meaning-when"></label>
+    <label>{% trans %}When{% endtrans %} <input name="when" value="{{ meaning.when|photo_date_box }}" maxlength="80" placeholder="{{ _('1987, June 1987 or 1987-06-14') }}" aria-describedby="meaning-when"></label>
     <span class="hint" id="meaning-when">{% trans %}A year, a month or a day. Photos dated only by their file get it.{% endtrans %}</span>
     <label>{% trans %}Names in it{% endtrans %} <input name="people" value="{{ meaning.people }}" maxlength="600" placeholder="{{ _('Emma, Jack') }}" aria-describedby="meaning-people"></label>
     <span class="hint" id="meaning-people">{% trans %}Hints for the AI, with commas between; faces are named on the photos.{% endtrans %}</span>

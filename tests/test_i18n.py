@@ -294,7 +294,7 @@ def test_a_problem_is_answered_in_the_language(family, cfg):
 def test_a_date_of_the_family_tree_in_a_language():
     with i18n.speaking("ru"):
         assert events.say_date("BET 1950 AND 1955") != events.show_date("BET 1950 AND 1955")
-        assert events.show_date("ABT 1950") == "about 1950"  # what a date box holds is read back in English
+        assert events.show_date("ABT 1950") == "about 1950"  # English, as the code compares it
     assert events.say_date("ABT 1950") == "about 1950"
 
 

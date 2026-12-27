@@ -4,12 +4,12 @@
 {% macro turned_grid(found) %}
 <div class="grid selectable">
 {%- for s in found %}
-  <label class="tile pick" title="{{ s.doubt or ('%d faces say it is turned'|format(s.faces)) }}">
+  <label class="tile pick" title="{{ s.doubt|kept or ngettext('%(n)s face says it is turned', '%(n)s faces say it is turned', s.faces, n=s.faces|number) }}">
     {#- ticked even when it can't be turned here (a PNG), to say it is fine as it is #}
     <input type="checkbox" name="image" value="{{ s.id }}">
     <img src="/t/{{ s.image.sha256 }}" class="turn-{{ s.turn }}" loading="lazy" alt="{{ _('Photo from %(taken_at)s, shown turned', taken_at=s.image.taken_at|date(false)) }}">
     <a class="open" href="/image/{{ s.id }}" target="_blank" title="{{ _('Open it as it is now, in a new tab') }}">↗</a>
-    {%- if s.problem %}<span class="badge wide">{{ s.problem }}</span>{% elif s.doubt %}<span class="badge wide">{{ s.doubt }}</span>{% endif %}
+    {%- if s.problem %}<span class="badge wide">{{ s.problem|kept }}</span>{% elif s.doubt %}<span class="badge wide">{{ s.doubt|kept }}</span>{% endif %}
   </label>
 {%- endfor %}
 </div>

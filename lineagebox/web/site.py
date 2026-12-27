@@ -323,8 +323,9 @@ class Site:
         i18n.install(templates.env)
         templates.env.filters["duration"] = fmt_duration
         templates.env.filters["gdate"] = events.say_date
-        templates.env.filters["gdate_box"] = events.show_date  # as a box holds it: read back by events.parse_date
+        templates.env.filters["gdate_box"] = events.box_date  # as a box holds it: read back by events.parse_date
         templates.env.filters["photo_date"] = dates.say_date  # a photo's date set by hand
+        templates.env.filters["photo_date_box"] = dates.box_date  # as a box holds it: read back by dates.photo_date
         templates.env.filters["kinship"] = kin_words.say  # what someone is to someone else: "former sister-in-law"
         templates.env.filters["age"] = events.say_age
         templates.env.filters["first_name"] = events.first_name

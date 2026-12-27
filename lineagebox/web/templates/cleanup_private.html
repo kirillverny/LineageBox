@@ -59,7 +59,7 @@ some here are something else. Certificates of people who have all died are famil
       <input type="checkbox" name="image" value="{{ im.id }}" aria-label="{{ alts[im.id] }}">
       {{ m.tile_img(im, alts) }}
       <a class="open" href="/image/{{ im.id }}" target="_blank" title="{{ _('Open in a new tab') }}" aria-label="{{ _('Open in a new tab') }}">↗</a>
-      <span class="badge wide why" title="{{ _(kinds[im.kind]) }}">{{ im.why }}{% if im.named %}<br><b>{% trans %}someone named in it{% endtrans %}</b>{% endif %}</span>
+      <span class="badge wide why" title="{{ _(kinds[im.kind]) }}">{{ im.why|kept }}{% if im.named %}<br><b>{% trans %}someone named in it{% endtrans %}</b>{% endif %}</span>
     </label>
     {%- endfor %}
   </div>
