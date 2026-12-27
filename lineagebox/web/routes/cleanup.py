@@ -119,6 +119,7 @@ MEMBER_COUNTS = {
     "turned": lambda c, now, v, w: {"turned": len(turned(c, v, now.turn_suggest))},
     "family": lambda c, now, v, w: {"issues": len(family_check.check(c, w))},
 }
+CHANGES_SHOWN = 300  # on a page of Recent changes
 COUNTS_FOR = 60  # seconds each part's numbers are kept
 
 
@@ -229,12 +230,17 @@ def damaged_ok(body: ImageIds, c=Depends(con)):
 
 
 @router.get("/cleanup/changes", response_class=HTMLResponse)
-def recent_changes_page(request: Request, members: bool = False, c=Depends(con)):
+def recent_changes_page(request: Request, members: bool = False, faces: bool = False, before: int | None = None,
+                        c=Depends(con)):
     """What was changed, newest first, with undo; members' changes that let someone see more are marked.
-    members: only family members' changes."""
-    rows = changes.recent(c, members_only=members)
+    members: only family members' changes; faces: only the answers about faces, each with the faces it was about;
+    before: older ones than this change."""
+    rows = changes.recent(c, CHANGES_SHOWN + 1, members, "faces" if faces else None, before)
+    older = rows[CHANGES_SHOWN - 1]["id"] if len(rows) > CHANGES_SHOWN else None
+    rows = rows[:CHANGES_SHOWN]
     everyone = accounts.everyone(c)
-    return page(request, "cleanup_changes.html", nav="cleanup", rows=rows, members=members,
+    return page(request, "cleanup_changes.html", nav="cleanup", rows=rows, members=members, faces=faces,
+                older=older, faces_in=changes.faces_in(c, [r["id"] for r in rows]) if faces else {},
                 widened=sum(1 for r in rows if r["widened"] and not r["undone_at"]),
                 has_members=any(a["role"] == "member" for a in everyone),
                 emails={a["id"]: a["email"] for a in everyone})

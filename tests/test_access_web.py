@@ -273,7 +273,7 @@ def _urls(app, con, site):
     queries += [f"/image/{i}?ctx=tag:{n}" for i in first for n in ids["name"]]
     # a frame of a tour, the queue of faces to name a step at a time, cleanup's lists of their own uploads
     queries += [f"{where}?tour={t}" for where in ("/photo-frame", "/api/photo-frame") for t in ids["tour_id"]]
-    queries += [f"/people/name?only={step}" for step in naming_routes.STEPS]
+    queries += [f"/people/name?only={step}" for step in (*naming_routes.STEPS, *naming_routes.RETURN_TO)]
     queries += [f"/cleanup/similar?kind={k}" for k in cleanup.SIMILAR_KINDS]
     # each group of everyone's life by age, as an admin's page links to them
     queries += [f"/person/{pid}/life/{x.key}" for pid in site["people"].values()
@@ -486,7 +486,7 @@ def test_what_a_member_sees_of_a_photo(site, cfg, con):
 def _snapshot(con):
     tables = ("person", "face", "parent", "partner", "sibling", "relation", "image_tag", "tag", "image_person",
               "event", "person_name", "person_group", "document", "citation", "tour", "account", "access_rule",
-              "face_question", "face_not_person", "file", "share", "album", "album_photo", "favourite",
+              "face_question", "face_question_skip", "face_skipped", "face_not_person", "file", "share", "album", "album_photo", "favourite",
               "slideshow_video", "comment", "story", "back_scan", "source", "source_citation", "image_place", "folder_place",
               "describe_request", "device_link", "outbox", "tag_alias", "camera_clock", "scan_reading",
               "paper_page", "paper_check", "wording")

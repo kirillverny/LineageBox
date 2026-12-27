@@ -439,3 +439,90 @@ def test_a_members_queue_holds_only_their_part_of_the_family(family, cfg, con):
     change = con.execute("SELECT account_id, summary, undo FROM change_log ORDER BY id DESC LIMIT 1").fetchone()
     assert change["account_id"] == family["cora"]["id"] and change["summary"] == "Named a face Rex"
     assert str(rex_face) in json.dumps(json.loads(change["undo"]))
+
+
+def test_what_was_left_without_a_name_is_there_to_come_back_to(family, cfg, con):
+    """Skipped, You don't know and You asked the family: out of the queue, listed for whoever left them, and gone once
+    the face is named."""
+    fam, new = family, family["new"]
+    c = member(cfg, con, fam["cora"])
+    page = lambda only="": c.get(f"/people/name?only={only}").text
+    count = lambda html, label: int(re.search(rf">{label} <span>(\d+)</span>", html).group(1))
+    asked, all_of_them = ("face", new["asked"]), count(page(), "All")
+    assert card_face(page()) == asked and count(page(), "Skipped") == 0
+
+    # Skip is kept: a new visit goes on with the next face, and this one waits under Skipped
+    assert f'data-url="/api/faces/{new["asked"]}/later"' in page()
+    assert c.post(f"/api/faces/{new['asked']}/later", json={}, headers=APP).status_code == 200
+    assert card_face(page()) != asked and count(page(), "Skipped") == 1 and count(page(), "All") == all_of_them - 1
+    assert card_face(page("skipped")) == asked and "/later" not in page("skipped")
+    assert card_face(c.get(f"/people/name/next?only=skipped&skip={new['asked']}").text) is None
+
+    # Don't know: under You don't know instead, and Undo puts it back where it was
+    said = c.post(f"/api/faces/{new['asked']}/skip", headers=APP).json()
+    assert card_face(page("skipped")) is None and card_face(page("unknown")) == asked
+    assert c.post(f"/api/changes/{said['undo']}/undo-own", headers=APP).status_code == 200
+    assert card_face(page("skipped")) == asked and card_face(page("unknown")) is None
+
+    # a group is skipped as one, by its clearest face, whatever number it has later
+    group = ("group", 9)
+    assert card_face(page("groups")) == group
+    body = json.loads(re.search(r"/later\" data-alone data-body='([^']+)'", page("groups")).group(1))
+    assert body == {"together": [], "group": True}
+    assert c.post(f"/api/faces/{new['grouped']}/later", json=body, headers=APP).status_code == 200
+    assert card_face(page("groups")) is None
+    con.execute("UPDATE face SET cluster_id = 12 WHERE cluster_id = 9")
+    con.commit()
+    assert card_face(page("groups")) is None and card_face(page("skipped")) == ("group", 12)
+    assert card_face(c.get("/people/name/next?only=skipped&skip_groups=12").text) == asked
+
+    # nobody else's: another account has them in its queue still
+    sam = dict(con.execute("SELECT * FROM account WHERE role = 'admin'").fetchone())
+    assert count(member(cfg, con, sam).get("/people/name").text, "Skipped") == 0
+
+    # named after all, from there
+    assert c.post(f"/api/faces/{new['asked']}/name", json={"name": "Cora"}, headers=APP).status_code == 200
+    assert card_face(page("skipped")) == ("group", 12) and count(page(), "Skipped") == 1
+
+
+def test_asked_the_family_and_the_log_of_answers(family, cfg, con):
+    fam, new = family, family["new"]
+    face = new["like_hank"]
+    c = member(cfg, con, fam["cora"])
+    said = c.post(f"/api/faces/{face}/ask", headers=APP).json()
+    assert card_face(c.get("/people/name?only=family").text) == ("face", face)
+    assert card_face(c.get("/people/name?only=asked").text) == ("face", new["asked"])  # not asked of whoever asked it
+    assert 'href="/cleanup/changes?faces=1"' not in c.get("/people/name").text
+    assert c.get("/cleanup/changes?faces=1").status_code == 404
+
+    admin = TestClient(c.app, client=LAN)
+    sam = con.execute("SELECT id FROM account WHERE role = 'admin'").fetchone()[0]
+    admin.cookies.set(accounts.COOKIE, accounts.new_session(con, sam, 30))
+    assert card_face(admin.get("/people/name?only=asked").text) == ("face", face)  # the newest question, to others
+    assert 'href="/cleanup/changes?faces=1"' in admin.get("/people/name").text
+    con.execute("INSERT INTO change_log(at, kind, summary, undo) VALUES ('2026-01-01T09:00', 'tags', 'Tagged a photo “x”', '{}')")
+    con.commit()
+    log = admin.get("/cleanup/changes?faces=1").text
+    assert "asked the family who a face is" in log and f'href="/people/name?face={face}"' in log
+    assert "agged a photo" not in log and "agged a photo" in admin.get("/cleanup/changes").text
+
+    # tapped there, the face is asked about first, also once it has a name
+    assert admin.post(f"/api/faces/{face}/name", json={"name": "Hank"}, headers=APP).status_code == 200
+    again = admin.get(f"/people/name?face={face}").text
+    assert card_face(again) == ("face", face) and "by hand" in again
+    assert admin.get("/people/name?face=999999").status_code == 404
+    assert c.post(f"/api/changes/{said['undo']}/undo-own", headers=APP).status_code == 200
+    assert con.execute("SELECT 1 FROM face_question WHERE face_id = ?", (face,)).fetchone() is None
+
+
+def test_the_log_goes_on_with_older_answers(queue, cfg, monkeypatch):
+    from lineagebox.web.routes import cleanup
+    monkeypatch.setattr(cleanup, "CHANGES_SHOWN", 1)
+    q = queue
+    client = TestClient(webapp.create_app(cfg), client=LAN)
+    client.post(f"/api/faces/{q['recognized']}/no", json={"person_id": q["owen"]}, headers=APP)
+    client.post(f"/api/faces/{q['brother']}/yes", json={"person_id": q["owen"]}, headers=APP)
+    newest = client.get("/cleanup/changes?faces=1").text
+    assert f"face={q['brother']}" in newest and f"face={q['recognized']}" not in newest
+    older = client.get(re.search(r'href="(/cleanup/changes\?[^"]*before=[^"]+)"', newest).group(1).replace("&amp;", "&")).text
+    assert f"face={q['recognized']}" in older and "before=" not in older

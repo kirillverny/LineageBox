@@ -117,7 +117,7 @@ some of them blurry.)
 ![Name faces: a face recognized as someone, asking whether it is them, with Yes, Not them and Skip, and the face outlined on its photo](screenshots/name-faces.webp)
 
 - **Is this …?** shows who the face most likely is. **Yes** names it as them; **Not them** says it isn't them, and the
-  same face comes back with who else it may be, or a box to type who it is; **Skip** leaves it for later. The keys are
+  same face comes back with who else it may be, or a box to type who it is; **Skip** leaves it for later, under **Skipped**. The keys are
   `y`, `n` and `s` (or `→`), and every button is big enough to tap on a phone.
 - The answers about a face have the same words everywhere: **Not them** (it isn't the person it is named, suggested
   or grouped as; on a small face picture it is the **×**), **Don't know** (nobody you know: stop asking; for a group,
@@ -132,6 +132,12 @@ some of them blurry.)
   glance only, so look before you answer.
 - A face nobody looks enough like has a box to type who it is, with the names suggested as you type. **Don't know**
   stops asking you about it; **Ask the family** puts it on everyone's Home under **Who is this?**.
+- **Changed your mind?** The buttons **Skipped**, **You don't know** and **You asked the family** at the top hold the
+  faces you left without a name (with family accounts, each their own): open one to go through them and answer. They
+  aren't asked about in the queue, nor counted in **All**. **Log of answers**, for admins, is Cleanup → Recent changes
+  with only the answers about faces: each shows the faces it was about, to tap and answer again, and **Undo**, for 90
+  days. A group set aside with **Don't know them** comes back whole with its Undo there. Faces skipped are under
+  **Skipped** rather than in the log.
 - **Every box for a name works the same way.** As you type, the people whose names fit are listed under it (over it,
   when a phone's keyboard leaves no room below). Click or tap the right one and it is used at once: the face is named,
   or the person added. Where there is more to fill in (adding a relative: what they are to them), it moves on to that.

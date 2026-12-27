@@ -77,6 +77,8 @@ CHANGES = (
     N_("Took a name off a face"),
     N_("Marked something as not a face"),
     N_("Set a face aside"),
+    N_("Said they don't know %(faces)s"),
+    N_("Asked the family who a face is"),
     N_("Ignored %(faces)s in a photo"),
     N_("Ignored %(faces)s in a video"),
     N_("Renamed %(name)s to %(other)s"),

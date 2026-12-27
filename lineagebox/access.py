@@ -105,6 +105,7 @@ SCOPED = {
     "change_log": "account_id = {account}",
     "face_question": "face_id IN (SELECT id FROM temp.face)",
     "face_question_skip": "account_id = {account}",
+    "face_skipped": "account_id = {account}",
     "gedcom_import": "0",
     "activity": "0",
     "kept_copies": "0",

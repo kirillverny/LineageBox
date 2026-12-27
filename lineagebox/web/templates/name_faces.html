@@ -6,11 +6,20 @@
 <p class="meta">{% trans %}One face at a time: say whether it is who it looks like, or type who it is. Every answer helps
 recognize the rest.{% endtrans %}</p>
 <nav class="filters naming-steps" aria-label="{{ _('Which faces') }}">
-  <a href="/people/name" data-step=""{% if not only %} aria-current="page"{% endif %}>{% trans %}All{% endtrans %} <span>{{ counts.values()|sum|number }}</span></a>
+  <a href="/people/name" data-step=""{% if not only %} aria-current="page"{% endif %}>{% trans %}All{% endtrans %} <span>{{ total|number }}</span></a>
   {%- for key, label in steps.items() %}
   <a href="/people/name?only={{ key }}" data-step="{{ key }}" data-left="{{ counts.get(key, 0) }}"{% if only == key %} aria-current="page"{% endif %}{% if not counts.get(key) %} class="empty"{% endif %}>{{ label|label }} <span>{{ counts.get(key, 0)|number }}</span></a>
   {%- endfor %}
+  {%- if viewer.account_id %}
+  {#- what this account left without a name: out of the queue, so not in All (data-apart) #}
+  {%- for key, label in return_to.items() %}
+  <a href="/people/name?only={{ key }}" data-step="{{ key }}" data-left="{{ counts.get(key, 0) }}" data-apart{% if only == key %} aria-current="page"{% endif %}{% if not counts.get(key) %} class="empty"{% endif %}>{{ label|label }} <span>{{ counts.get(key, 0)|number }}</span></a>
+  {%- endfor %}
+  {%- endif %}
 </nav>
+{%- if viewer.admin %}
+<p class="hint">{% if only == "unknown" %}{% trans %}A group you didn't know is set aside whole: Undo in the log of answers brings it back.{% endtrans %} {% endif %}<a href="/cleanup/changes?faces=1">{% trans %}Log of answers{% endtrans %}</a></p>
+{%- endif %}
 {%- if surest %}
 {#- the faces of this step at least so sure (people.how_sure), to say yes to at once (routes/naming.py sure_yes) #}
 <section class="naming-surest" aria-label="{{ _('Yes to the surest at once') }}">

@@ -1208,6 +1208,7 @@ fieldset.demo-locked { border: 0; margin: 0; padding: 0; min-width: 0; }  /* a d
 .upload-list li small { grid-column: 1 / -1; color: var(--danger); }
 .upload-list li.ok span { color: var(--muted); }
 .changes, .same-people { list-style: none; padding: 0; display: grid; gap: 10px; }
+.changes .faces { margin-top: 6px; align-items: center; }
 .changes li.undone { color: var(--muted); }
 .changes .when { color: var(--muted); font-size: .85rem; margin-right: 8px; }
 .changes .widened { color: var(--danger); font-weight: 600; }

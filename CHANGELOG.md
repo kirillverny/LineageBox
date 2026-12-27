@@ -8,7 +8,7 @@ versions can't open the updated one.
 
 ## Unreleased
 
-**Catalog update** (migrations 060 to 063).
+**Catalog update** (migrations 060 to 064).
 
 ### New
 
@@ -34,6 +34,12 @@ versions can't open the updated one.
   scans, in Excel or CSV, finds each row's photo and says what would change; `--save` changes it, with an Undo. A
   document's row gives its kind, title, summary and date, also in other languages
   ([a table of your own](docs/command-line.md#a-table-of-your-own)).
+
+- **Back to the faces you skipped.** Name faces has three more buttons at the top: **Skipped**, **You don't know** and
+  **You asked the family** hold the faces you left without a name, to answer about whenever you like. A face skipped
+  waits there, not in the queue again. **Log of answers** (for admins) lists every answer about a face with its
+  picture: tap it to answer again, or press **Undo**. Don't know and Ask the family can be undone too
+  ([naming faces](docs/user-guide.md#naming-faces)).
 
 ## 1.17.0 (2026-12-24)
 

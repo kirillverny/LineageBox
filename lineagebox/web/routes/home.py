@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from lineagebox import access, catalog, clock, events, family, first_run, i18n, memories, outbox, storage, tours
+from lineagebox import access, catalog, changes, clock, events, family, first_run, i18n, memories, outbox, storage, tours
 from lineagebox.i18n import gettext
 from lineagebox.web.common import (MEMBER, TogetherBody, from_app, people_or_404, shared_with_me, together_faces,
                                    years_of)
@@ -357,7 +357,7 @@ def memory_kin(v: access.Viewer, c, formers: bool = True) -> list[int]:
 def who_is_this(c, v: access.Viewer, limit: int = 12) -> list[dict]:
     """Faces someone asked about, still unnamed, in photos the viewer sees, that they haven't said they don't
     know."""
-    rows = c.execute("""SELECT q.face_id, q.asked_at, f.image_id, i.sha256, p.name AS asker FROM face_question q
+    rows = c.execute("""SELECT q.face_id, q.asked_at, q.account_id, f.image_id, i.sha256, p.name AS asker FROM face_question q
                         JOIN face f ON f.id = q.face_id JOIN image i ON i.id = f.image_id
                         LEFT JOIN account a ON a.id = q.account_id LEFT JOIN person p ON p.id = a.person_id
                         WHERE f.person_id IS NULL AND (f.assigned_by IS NULL OR f.assigned_by = 'rejected')
@@ -379,12 +379,14 @@ def ask_who(face_id: int, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
         raise HTTPException(404, "No such face")
     if f["person_id"] is not None:
         raise HTTPException(400, "This face already has a name.")
-    asked = w.execute("INSERT OR IGNORE INTO face_question(face_id, account_id, asked_at) VALUES (?, ?, ?)",
-                      (face_id, v.account_id, datetime.now().isoformat(timespec="seconds"))).rowcount
+    with changes.tracking(w, v, "faces", "Asked the family who a face is",
+                          lambda new: [("face_question", "face_id = ?", (face_id,))]) as kept:
+        asked = w.execute("INSERT OR IGNORE INTO face_question(face_id, account_id, asked_at) VALUES (?, ?, ?)",
+                          (face_id, v.account_id, datetime.now().isoformat(timespec="seconds"))).rowcount
     if asked:  # and on New for you, for everyone who sees the photo (outbox.py)
         outbox.asked(w, face_id, v.account_id)
     w.commit()
-    return {"message": gettext("Asked: it is on Home for everyone who sees this photo.")}
+    return {"message": gettext("Asked: it is on Home for everyone who sees this photo."), "undo": kept.id}
 
 
 @router.post("/api/faces/{face_id}/skip", dependencies=[Depends(from_app)])
@@ -393,11 +395,18 @@ def skip_who(face_id: int, body: TogetherBody | None = None, v=Depends(viewer), 
     """Don't know them: not asked of this viewer again, nor about the ticked faces of its video's card (body.together)."""
     if catalog.face(c, face_id) is None:
         raise HTTPException(404, "No such face")
-    for face in [face_id, *together_faces(c, v, face_id, body.together if body else [])]:
-        if v.account_id is None:
-            w.execute("DELETE FROM face_question WHERE face_id = ?", (face,))  # no accounts: nobody else to ask
-        else:
-            w.execute("INSERT OR IGNORE INTO face_question_skip(face_id, account_id) VALUES (?, ?)",
-                      (face, v.account_id))
-    w.commit()
-    return {}
+    ids = [face_id, *together_faces(c, v, face_id, body.together if body else [])]
+    marks = ",".join("?" * len(ids))
+    said = f"Said they don't know {'a face' if len(ids) == 1 else f'{len(ids)} faces'}"
+    with changes.tracking(w, v, "faces", said, lambda new: [
+            ("face_question", f"face_id IN ({marks})", tuple(ids)),
+            ("face_question_skip", f"face_id IN ({marks}) AND account_id = ?", (*ids, v.account_id or 0))]) as kept:
+        for face in ids:
+            if v.account_id is None:
+                w.execute("DELETE FROM face_question WHERE face_id = ?", (face,))  # no accounts: nobody else to ask
+            else:
+                w.execute("INSERT OR IGNORE INTO face_question_skip(face_id, account_id) VALUES (?, ?)",
+                          (face, v.account_id))
+    if kept.id is None:
+        return {}
+    return {"message": gettext("Noted: you don't know them."), "undo": kept.id}
