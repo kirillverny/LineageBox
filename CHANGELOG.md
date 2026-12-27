@@ -46,6 +46,9 @@ versions can't open the updated one.
 - **A nickname typed in a name box is the person who has it.** So is any other name of theirs, where it used to add
   someone new; when several people have it, you are asked to pick one. Pages also call people by their given name, not
   their surname, where the surname is written first.
+- **A relative added in Russian, Japanese or Korean is in the family tree.** *Сестра* typed on someone's page makes a
+  sister, as *sister* does, where it used to be kept as a label like coworker. Russian also has more of the everyday
+  words, such as *старшая сестра*, *дед* and *тёща*.
 
 ## 1.17.0 (2026-12-24)
 

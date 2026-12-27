@@ -860,7 +860,8 @@ def near_word(word: str) -> str | None:
 def _not_worked_out(word: str) -> None:
     """Family words that are worked out cannot be entered as another relationship ("grandmother" would then be just
     a label, like "coworker", and the family would not know of it). Say what to enter instead."""
-    w = compact(word)
+    from lineagebox import kin_words  # here, as kin_words reads this module's words
+    w, said_word = compact(word), kin_words.say(word).capitalize()
     if w.startswith(("grand", "great")):
         far = w.startswith("great")
         if w.endswith(("niece", "nephew")):
@@ -873,19 +874,19 @@ def _not_worked_out(word: str) -> None:
         else:
             said = (N_("%(word)s is worked out: add them as the parent of the grandparent instead.") if far else
                     N_("%(word)s is worked out: add them as the parent of the mother or father instead."))
-        raise Problem(said, word=word.capitalize())
+        raise Problem(said, word=said_word)
     if w.startswith("step"):
         raise Problem("%(word)s is worked out from a current partner's children: add the partner and "
-                      "the children's parents instead.", word=word.capitalize())
+                      "the children's parents instead.", word=said_word)
     if re.fullmatch("(foster|adopted|adoptive)(brother|sister|sibling)", w):
         if w.startswith("foster"):
             raise Problem("%(word)s is worked out from the parents: enter the ones who fostered the child instead.",
-                          word=word.capitalize())
+                          word=said_word)
         raise Problem("%(word)s is worked out from the parents: enter the ones who adopted the child instead.",
-                      word=word.capitalize())
+                      word=said_word)
     if w.endswith("inlaw") or w in ("aunt", "uncle", "niece", "nephew", "cousin") or w.startswith("half"):
         raise Problem("%(word)s is worked out from parents, siblings and partners: enter those instead.",
-                      word=word.capitalize())
+                      word=said_word)
 
 
 def _name(con, pid: int) -> str:
