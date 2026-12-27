@@ -7,7 +7,7 @@
 <nav class="crumbs"><a href="/home">{% trans %}Home{% endtrans %}</a><span class="sep">/</span><h1>{{ who.name }}</h1>
   {%- if you %}<span class="kin-badge">{% trans %}you{% endtrans %}</span>{% elif kin_word %}<span class="kin-badge">{% trans kin_word=kin_word|kinship %}your {{ kin_word }}{% endtrans %}</span>{% endif %}</nav>
 <p class="meta">{% if you %}{% trans who_id=who.id %}<a href="/person/{{ who_id }}">Your page</a>: family, life
-  events and every photo.{% endtrans %}{% else %}{% trans who_id=who.id, name=who.name.split()[0] %}<a href="/person/{{ who_id }}">{{ name }}'s page</a>: family, life
+  events and every photo.{% endtrans %}{% else %}{% trans who_id=who.id, name=who.name|first_name %}<a href="/person/{{ who_id }}">{{ name }}'s page</a>: family, life
   events and every photo.{% endtrans %}{% endif %}</p>
 
 <div id="memories" data-later="/home/person/{{ who.id }}/memories"><p class="hint loading">{% trans %}Looking for memories…{% endtrans %}</p></div>
@@ -15,7 +15,7 @@
 <div id="through-years" data-later="/home/person/{{ who.id }}/years"></div>
 
 <section class="home-feed" id="person-latest">
-  <h2>{% if you %}{% trans %}Recent photos of you{% endtrans %}{% else %}{% trans name=who.name.split()[0] %}Recent photos of {{ name }}{% endtrans %}{% endif %}</h2>
+  <h2>{% if you %}{% trans %}Recent photos of you{% endtrans %}{% else %}{% trans name=who.name|first_name %}Recent photos of {{ name }}{% endtrans %}{% endif %}</h2>
   {%- if days %}
   {{ by_day(days, 3) }}
   {%- if older %}{{ older_button(days, older, who.id, _("Show older photos")) }}{% endif %}
@@ -27,7 +27,7 @@
     there is none. They are theirs all the same, so they are here, newest first by whatever date they have. #}
 {%- if more %}
 <section class="home-feed" id="person-more">
-  <h2>{% if you %}{% trans %}More photos of you{% endtrans %}{% else %}{% trans name=who.name.split()[0] %}More photos of {{ name }}{% endtrans %}{% endif %}</h2>
+  <h2>{% if you %}{% trans %}More photos of you{% endtrans %}{% else %}{% trans name=who.name|first_name %}More photos of {{ name }}{% endtrans %}{% endif %}</h2>
   <p class="meta">{% trans count=more_all %}The day this one was taken isn't certain, so it isn't among the days above.{% pluralize %}The days these {{ count }} were taken aren't certain, so they aren't among the days above.{% endtrans %}</p>
   {{ m.grid(more, "person:" ~ who.id) }}
   {%- if more_all > more|length %}<p class="meta">{% trans who_id=who.id %}<a href="/person/{{ who_id }}">Their page</a> has every photo of them.{% endtrans %}</p>{% endif %}
