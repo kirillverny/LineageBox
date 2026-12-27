@@ -20,7 +20,7 @@ country, serving in a war, holding an office, buying the land, honors, and the w
 <div class="search-chips timeline-filter timeline-lines" role="group" aria-labelledby="whose-h">
   <span class="meta" id="whose-h">{% trans %}Whose family:{% endtrans %}</span>
   {%- for r in lines %}
-  {%- set first = r.name|first_name %}
+  {%- set first = first_names[r.id] %}
   <a class="search-chip" href="{{ link(whose=r.id|string) }}"{% if whose == r.id %} aria-current="true"{% endif %} title="{% if r.kind == 'you' %}{{ _('Your blood relatives: your ancestors and everyone descended from them') }}{% else %}{% trans name=r.name %}{{ name }}'s blood relatives: their ancestors and everyone descended from them{% endtrans %}{% endif %}">
     {%- if r.kind == "you" %}{% trans %}Your family{% endtrans %}
     {%- elif r.kind == "partner" %}{% trans name=first %}{{ name }}'s family{% endtrans %}

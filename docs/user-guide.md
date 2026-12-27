@@ -1431,7 +1431,8 @@ The menu at the side shows one part at a time (on a phone, it is above the setti
 - `?` shows the page's help and keys.
 - `/` searches.
 - In a box for a name, `↓` `↑` go through the people suggested and Enter uses the one picked; Enter with none picked
-  adds the name as typed.
+  means whoever has the name typed, or has it as another name (a nickname, a maiden name), and adds someone new when
+  nobody does. When several do, pick one of them.
 - `g` then a letter goes to a page (the help lists them).
 - On a photo, `←` `→` step through photos and `Esc` goes back; `h` gives it your heart, or takes it off,
   and `b` turns it over, when its back is scanned.

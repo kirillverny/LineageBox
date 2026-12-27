@@ -22,6 +22,7 @@ from urllib.parse import urlencode
 
 from lineagebox import favorites, i18n, tours
 from lineagebox.catalog import NOT_PAPER, ORIGIN, VISIBLE
+from lineagebox.events import first_names
 from lineagebox.i18n import N_, gettext, ngettext, pgettext
 
 LEAST = 4       # photos a memory needs
@@ -306,7 +307,8 @@ def _occasion(con, run: dict, people: list[int] | None, names: dict) -> tuple[st
         return tagged_as | said, f"{how} {word}"
 
     ours = [q for q, _ in seen.most_common() if q in names and (people is None or q in people)]
-    who = i18n.joined([names[q].split()[0] for q in ours[:3]] + ([gettext("others")] if len(ours) > 3 else []))
+    called = first_names(con, ours[:3])
+    who = i18n.joined([called[q] for q in ours[:3]] + ([gettext("others")] if len(ours) > 3 else []))
     enough = max(2, SHOWN * n)
 
     def tagged(words) -> tuple[int, str] | None:

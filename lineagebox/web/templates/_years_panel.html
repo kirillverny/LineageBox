@@ -3,7 +3,7 @@
     year's best faces, so the one chosen there with Another from this year is the one shown here. Nothing without two
     years to show. #}
 {%- if years %}
-{%- set name = who.name|first_name %}
+{%- set name = who|first_name %}
 {%- set ns = namespace(frames=[]) %}
 {%- for y in years %}{% set ns.frames = ns.frames + [{"year": y.year, "faces": y.faces|map(attribute="id")|list}] %}{% endfor %}
 <a class="years-panel" href="/person/{{ who.id }}/years" data-years-panel data-person="{{ who.id }}" data-frames='{{ ns.frames|tojson }}'>

@@ -249,9 +249,17 @@ def _small_groups(rows, labels: np.ndarray) -> np.ndarray:
     return out
 
 
+# Everyone's names, and then their other names, for a name typed that isn't found as SQLite compares them (the case of
+# letters outside A to Z counts there)
+_NAMES = ("""SELECT id, name FROM person
+             UNION ALL SELECT person_id, text FROM wording WHERE person_id IS NOT NULL AND field = 'name'""",
+          "SELECT person_id, name FROM person_name")
+
+
 def existing_person_id(con: sqlite3.Connection, name: str, pid: int | None = None,
                        among: set[int] | None = None) -> int | None:
-    """person_id's answer when the name box means someone already there, else None (nobody new is made)."""
+    """person_id's answer when the name box means someone already there, else None (nobody new is made).
+    A nickname or another name of theirs means them too, when it is nobody's name."""
     name = " ".join(name.split())
     if not name:
         raise Problem("Type a name.")
@@ -266,6 +274,11 @@ def existing_person_id(con: sqlite3.Connection, name: str, pid: int | None = Non
                                                                               AND lower(text) = lower(:name)
                                           ORDER BY 1""", {"name": name})
              if among is None or r[0] in among]
+    for names in _NAMES if not found else ():
+        found = sorted({pid for pid, n in con.execute(names) if " ".join(n.split()).casefold() == name.casefold()
+                        and (among is None or pid in among)})
+        if found:
+            break
     if len(found) == 1:
         return found[0]
     if found:
@@ -292,7 +305,8 @@ def person_from_box(con: sqlite3.Connection, value) -> int:
 def person_id(con: sqlite3.Connection, name: str, pid: int | None = None, among: set[int] | None = None,
               added_by: int | None = None) -> int:
     """The person a name box means: the one picked from its suggestions (pid, while the box still holds their name),
-    else the one person with that name, else someone new (with the name split for GEDCOM, to be checked).
+    else the one person with that name or, if nobody has it, that other name, else someone new (with the name split
+    for GEDCOM, to be checked).
 
     Two people may have the same name, so a name two people have must be picked from the suggestions. among: the
     people whoever typed it can see (None: everyone). A family member's name that matches nobody they can see is

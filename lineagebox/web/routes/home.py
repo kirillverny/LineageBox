@@ -79,7 +79,6 @@ def home_page(request: Request, v: access.Viewer, c) -> HTMLResponse:
                              WHERE {catalog.VISIBLE} AND {catalog.NOT_PAPER} AND (i.id IN (SELECT image_id FROM upload WHERE account_id = ?)
                                   OR i.id IN (SELECT image_id FROM file WHERE path LIKE ? ESCAPE '!'))
                              ORDER BY i.id DESC LIMIT 12""", (v.account_id, catalog.under(folder))).fetchall()
-    you = c.execute("SELECT name FROM person WHERE id = ?", (v.me,)).fetchone()
     with site(request).own_con() as w:
         shared = shared_with_me(w, c, v)
     disks = s.keep(v, ("storage",), 60, lambda: storage.disks(c, s.live(c))) if v.admin else []
@@ -91,7 +90,7 @@ def home_page(request: Request, v: access.Viewer, c) -> HTMLResponse:
     shown = page(request, "home.html", nav="home", days=by_day(stream, today), older=older, added=added, mine=mine,
                  ours=by_day(ours, today), ours_older=ours_older, kin=[p["name"] for p in family_of], me=me,
                  buttons=buttons, kin_words=_kin_words(c, me, [p["id"] for p in family_of]) if family_of else {},
-                 questions=who_is_this(c, v), first_name=events.first_name(you[0]) if you else None, shared=shared,
+                 questions=who_is_this(c, v), first_name=events.first_names(c, [v.me]).get(v.me), shared=shared,
                  formers=formers, had_formers=had,
                  disks=disks, first_run=first_run.checklist(c, s.live(c)) if v.admin and not v.seeing_as else None)
     return _remember_formers(request, shown, formers)
@@ -244,7 +243,7 @@ def person_home(request: Request, person_id: int, v=Depends(viewer), c=Depends(c
     more, more_all = not_by_day(c, person_id, today)
     who, me = faces_of(c, [person_id])[0], own_person(v, c)
     return page(request, "home_person.html", nav="home", who=who, days=by_day(theirs, today), older=older,
-                more=more, more_all=more_all,
+                first_name=events.first_names(c, [person_id])[person_id], more=more, more_all=more_all,
                 kin_word=_kin_words(c, me, [person_id]).get(person_id), you=person_id == me)
 
 
