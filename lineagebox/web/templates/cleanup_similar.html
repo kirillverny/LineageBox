@@ -80,12 +80,12 @@ says what: give its date to the suggested keep, or tick it if it can go anyway.{
       {%- endif %}</span>
       <span class="where" title="{{ p.path }}">{{ folder.split("/")[-2:]|join("/") }}</span>
       {%- if p.damaged %}<span class="why">{% trans %}damaged file{% endtrans %}</span>{% endif %}
-      {%- if p.keep %}<b class="keep-note">{% trans %}suggested keep{% endtrans %}</b>{% elif p.why %}<span class="why">{{ p.why }}</span>{% endif %}
+      {%- if p.keep %}<b class="keep-note">{% trans %}suggested keep{% endtrans %}</b>{% elif p.why %}<span class="why">{{ p.why|kept }}</span>{% endif %}
       {%- if p.only %}
       <span class="only">{% trans %}Left unticked, as only this one has:{% endtrans %} {{ held(p) }}.</span>
       {%- if p.only.date and p.date_box and keeper %}
       <button type="button" class="small" data-api="/api/images/{{ keeper.id }}/date" data-body='{{ {"date": p.date_box}|tojson }}'
-              data-reload data-busy="{{ _('Dating…') }}" title="{{ _("Set the suggested keep's date to %(date)s, as on this copy", date=p.date_box) }}">
+              data-reload data-busy="{{ _('Dating…') }}" title="{{ _("Set the suggested keep's date to %(date)s, as on this copy", date=p.date_box|photo_date) }}">
         {%- trans %}Give this date to the suggested keep{% endtrans %}</button>
       {%- endif %}
       {%- endif %}

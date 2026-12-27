@@ -56,7 +56,7 @@
     {{ tile_img(im, alts, shape) }}
     {%- if facts %}{{ photo_facts(im, facts) }}{% endif %}
     <a class="open" href="/image/{{ im.id }}?ctx={{ ctx|urlencode }}" target="_blank" title="{{ _('Open in a new tab') }}" aria-label="{{ _('Open in a new tab') }}">↗</a>
-    {%- if im.matched %}<span class="badge wide">{{ im.matched }}</span>
+    {%- if im.matched %}<span class="badge wide">{{ im.matched|kept }}</span>
     {%- elif im.media == "video" %}<span class="badge video" title="{{ _('Video') }}">▶ {{ im.duration|duration }}</span>{% elif im.media == "audio" %}<span class="badge video sound" title="{{ _('Sound recording') }}">🎙 {{ im.duration|duration }}</span>{% endif %}
   </label>
 {%- endfor %}

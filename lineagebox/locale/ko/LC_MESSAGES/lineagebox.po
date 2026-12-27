@@ -656,7 +656,7 @@ msgstr "%(date)s: 읽을 수 없는 날짜예요. 1987-08-14, 1987년 6월, 1987
 msgid "Photos don't go back before 1800."
 msgstr "사진 날짜는 1800년부터 쓸 수 있어요."
 
-#: lineagebox/dates.py:195 lineagebox/events.py:279
+#: lineagebox/dates.py:195 lineagebox/events.py:291
 #, python-format
 msgid "%(date)s hasn't come yet."
 msgstr "%(date)s: 아직 오지 않은 날짜예요."
@@ -666,122 +666,122 @@ msgstr "%(date)s: 아직 오지 않은 날짜예요."
 msgid "Write the year in full: %(a)s, or %(b)s?"
 msgstr "연도를 네 자리로 적어 주세요: %(a)s 또는 %(b)s?"
 
-#: lineagebox/dates.py:248
+#: lineagebox/dates.py:258
 #, python-brace-format
 msgid "Christmas Eve {year}"
 msgstr "{year}년 크리스마스이브"
 
-#: lineagebox/dates.py:248 lineagebox/memories.py:57
+#: lineagebox/dates.py:258 lineagebox/memories.py:57
 #, python-brace-format
 msgid "Christmas {year}"
 msgstr "{year}년 크리스마스"
 
-#: lineagebox/dates.py:248 lineagebox/memories.py:60
+#: lineagebox/dates.py:258 lineagebox/memories.py:60
 #, python-brace-format
 msgid "New Year's Eve {year}"
 msgstr "{year}년 마지막 날 밤"
 
-#: lineagebox/dates.py:249
+#: lineagebox/dates.py:259
 #, python-brace-format
 msgid "New Year's Day {year}"
 msgstr "{year}년 새해 첫날"
 
-#: lineagebox/dates.py:249 lineagebox/memories.py:57
+#: lineagebox/dates.py:259 lineagebox/memories.py:57
 #, python-brace-format
 msgid "Thanksgiving {year}"
 msgstr "{year}년 추수감사절"
 
-#: lineagebox/dates.py:249 lineagebox/memories.py:58
+#: lineagebox/dates.py:259 lineagebox/memories.py:58
 #, python-brace-format
 msgid "Easter {year}"
 msgstr "{year}년 부활절"
 
-#: lineagebox/dates.py:249 lineagebox/memories.py:58
+#: lineagebox/dates.py:259 lineagebox/memories.py:58
 #, python-brace-format
 msgid "Halloween {year}"
 msgstr "{year}년 핼러윈"
 
-#: lineagebox/dates.py:250
+#: lineagebox/dates.py:260
 #, python-brace-format
 msgid "Valentine's Day {year}"
 msgstr "{year}년 밸런타인데이"
 
-#: lineagebox/dates.py:250 lineagebox/memories.py:59
+#: lineagebox/dates.py:260 lineagebox/memories.py:59
 #, python-brace-format
 msgid "Fourth of July {year}"
 msgstr "{year}년 미국 독립기념일"
 
-#: lineagebox/dates.py:259 lineagebox/events.py:173
+#: lineagebox/dates.py:269 lineagebox/events.py:175
 #, python-brace-format
 msgctxt "a date"
 msgid "between {first} and {last}"
 msgstr "{first}~{last} 사이"
 
-#: lineagebox/dates.py:262 lineagebox/events.py:177
+#: lineagebox/dates.py:272 lineagebox/events.py:179
 #, python-brace-format
 msgctxt "a date"
 msgid "about {date}"
 msgstr "{date}경"
 
-#: lineagebox/dates.py:264
+#: lineagebox/dates.py:274
 #, python-brace-format
 msgctxt "a date"
 msgid "early {year}"
 msgstr "{year}년 초"
 
-#: lineagebox/dates.py:264
+#: lineagebox/dates.py:274
 #, python-brace-format
 msgctxt "a date"
 msgid "mid {year}"
 msgstr "{year}년 중반"
 
-#: lineagebox/dates.py:265
+#: lineagebox/dates.py:275
 #, python-brace-format
 msgctxt "a date"
 msgid "late {year}"
 msgstr "{year}년 말"
 
-#: lineagebox/dates.py:265 lineagebox/events.py:187
+#: lineagebox/dates.py:275 lineagebox/events.py:189
 #, python-brace-format
 msgctxt "a date"
 msgid "{year}"
 msgstr "{year}년"
 
-#: lineagebox/dates.py:266
+#: lineagebox/dates.py:276
 #, python-brace-format
 msgctxt "a date"
 msgid "early {year}s"
 msgstr "{year}년대 초"
 
-#: lineagebox/dates.py:266
+#: lineagebox/dates.py:276
 #, python-brace-format
 msgctxt "a date"
 msgid "mid {year}s"
 msgstr "{year}년대 중반"
 
-#: lineagebox/dates.py:267
+#: lineagebox/dates.py:277
 #, python-brace-format
 msgctxt "a date"
 msgid "late {year}s"
 msgstr "{year}년대 말"
 
-#: lineagebox/dates.py:267
+#: lineagebox/dates.py:277
 #, python-brace-format
 msgctxt "a date"
 msgid "{year}s"
 msgstr "{year}년대"
 
-#: lineagebox/dates.py:271 lineagebox/tours.py:52
+#: lineagebox/dates.py:281 lineagebox/tours.py:52
 #, python-brace-format
 msgid "{season} {year}"
 msgstr "{year}년 {season}"
 
-#: lineagebox/dates.py:296
+#: lineagebox/dates.py:306
 #, python-format
 msgid "%(a)s comes after %(b)s."
 msgstr "순서가 바뀌었어요: %(a)s, %(b)s. 앞의 날짜가 더 나중이에요."
 
-#: lineagebox/dates.py:315
+#: lineagebox/dates.py:325
 msgid "Early, mid and late go with a year or a decade, like late 1987 or the early 1980s."
 msgstr "early, mid, late는 late 1987이나 the early 1980s처럼 연도나 연대와 함께 써요."
 
@@ -1142,143 +1142,143 @@ msgstr "다른 이름"
 msgid "Nickname"
 msgstr "별명"
 
-#: lineagebox/events.py:104
+#: lineagebox/events.py:106
 #, python-format
 msgid "%(a)s comes after %(b)s: put the earlier one first."
 msgstr "순서가 바뀌었어요: %(a)s, %(b)s. 더 이른 날짜를 앞에 적어 주세요."
 
-#: lineagebox/events.py:119
+#: lineagebox/events.py:121
 msgid "There was no year 0."
 msgstr "0년은 없었어요."
 
-#: lineagebox/events.py:132
+#: lineagebox/events.py:134
 #, python-format
 msgid "Can't read the date %(date)s. Write it like 1984-06-12, June 1984, 1984 or about 1950."
 msgstr "%(date)s: 읽을 수 없는 날짜예요. 1984-06-12, 1984년 6월, 1984, 1950년경처럼 적어 주세요."
 
-#: lineagebox/events.py:140
+#: lineagebox/events.py:142
 #, python-format
 msgid "There is no %(day)s."
 msgstr "%(day)s: 없는 날짜예요."
 
-#: lineagebox/events.py:146
+#: lineagebox/events.py:148
 #, python-format
 msgid "There is no month %(month)s."
 msgstr "%(month)s월은 없어요."
 
-#: lineagebox/events.py:174
+#: lineagebox/events.py:176
 #, python-brace-format
 msgctxt "a date"
 msgid "from {first} to {last}"
 msgstr "{first}부터 {last}까지"
 
-#: lineagebox/events.py:177
+#: lineagebox/events.py:179
 #, python-brace-format
 msgctxt "a date"
 msgid "estimated {date}"
 msgstr "{date} 추정"
 
-#: lineagebox/events.py:178
+#: lineagebox/events.py:180
 #, python-brace-format
 msgctxt "a date"
 msgid "calculated {date}"
 msgstr "{date}(계산한 날짜)"
 
-#: lineagebox/events.py:178 lineagebox/events.py:219
+#: lineagebox/events.py:180 lineagebox/events.py:231
 #, python-brace-format
 msgctxt "a date"
 msgid "before {date}"
 msgstr "{date} 이전"
 
-#: lineagebox/events.py:179
+#: lineagebox/events.py:181
 #, python-brace-format
 msgctxt "a date"
 msgid "from {date}"
 msgstr "{date}부터"
 
-#: lineagebox/events.py:179 lineagebox/events.py:219
+#: lineagebox/events.py:181 lineagebox/events.py:231
 #, python-brace-format
 msgctxt "a date"
 msgid "after {date}"
 msgstr "{date} 이후"
 
-#: lineagebox/events.py:180
+#: lineagebox/events.py:182
 #, python-brace-format
 msgctxt "a date"
 msgid "to {date}"
 msgstr "{date}까지"
 
-#: lineagebox/events.py:245
+#: lineagebox/events.py:257
 #, python-brace-format
 msgctxt "a life event, as Worked as Teacher"
 msgid "{event} {what}"
 msgstr "{event}: {what}"
 
-#: lineagebox/events.py:248
+#: lineagebox/events.py:260
 #, python-brace-format
 msgctxt "a life event, as Married James"
 msgid "{event} {name}"
 msgstr "{event}: {name}"
 
-#: lineagebox/events.py:249
+#: lineagebox/events.py:261
 #, python-brace-format
 msgctxt "a life event, as Divorced from James"
 msgid "{event} from {name}"
 msgstr "{event}: {name}"
 
-#: lineagebox/events.py:250
+#: lineagebox/events.py:262
 #, python-brace-format
 msgctxt "a life event, as Engaged to James"
 msgid "{event} to {name}"
 msgstr "{event}: {name}"
 
-#: lineagebox/events.py:251
+#: lineagebox/events.py:263
 #, python-brace-format
 msgctxt "a life event"
 msgid "{event} with {name}"
 msgstr "{event}: {name}"
 
-#: lineagebox/events.py:264
+#: lineagebox/events.py:276
 msgid "Unknown kind of event."
 msgstr "알 수 없는 종류의 사건이에요."
 
-#: lineagebox/events.py:268
+#: lineagebox/events.py:280
 msgid "They are not partners: add the partner first."
 msgstr "두 사람은 파트너가 아니에요. 먼저 파트너로 추가해 주세요."
 
-#: lineagebox/events.py:278
+#: lineagebox/events.py:290
 #, python-format
 msgid "%(date)s: a year from 1000 to this one, please."
 msgstr "%(date)s: 1000년부터 올해까지의 연도로 적어 주세요."
 
-#: lineagebox/events.py:287
+#: lineagebox/events.py:299
 msgid "Say what the event was."
 msgstr "어떤 사건이었는지 적어 주세요."
 
-#: lineagebox/events.py:313
+#: lineagebox/events.py:325
 #, python-format
 msgid "That place is too long: %(most)s characters at most."
 msgstr "장소가 너무 길어요. 최대 %(most)s자까지 쓸 수 있어요."
 
-#: lineagebox/events.py:314
+#: lineagebox/events.py:326
 #, python-format
 msgid "That description is too long: %(most)s characters at most."
 msgstr "설명이 너무 길어요. 최대 %(most)s자까지 쓸 수 있어요."
 
-#: lineagebox/events.py:315
+#: lineagebox/events.py:327
 #, python-format
 msgid "That note is too long: %(most)s characters at most."
 msgstr "메모가 너무 길어요. 최대 %(most)s자까지 쓸 수 있어요."
 
-#: lineagebox/events.py:421 lineagebox/events.py:431
+#: lineagebox/events.py:439 lineagebox/events.py:449
 msgid "Unknown kind of name."
 msgstr "알 수 없는 종류의 이름이에요."
 
-#: lineagebox/events.py:433
+#: lineagebox/events.py:451
 msgid "Give the name."
 msgstr "이름을 적어 주세요."
 
-#: lineagebox/events.py:512
+#: lineagebox/events.py:530
 #, python-brace-format
 msgctxt "an age"
 msgid "about {age}"
@@ -4237,7 +4237,7 @@ msgstr "%(name)s: '%(event)s'(%(date)s) 때 나이가 많아야 %(n)s살"
 msgid "%(name)s: %(event)s %(date)s, at %(n)s"
 msgstr "%(name)s: '%(event)s'(%(date)s) 때 나이 %(n)s살"
 
-#: lineagebox/kept.py:505 lineagebox/kept.py:754
+#: lineagebox/kept.py:505 lineagebox/kept.py:812
 #, python-format
 msgid "in %(year)s"
 msgstr "%(year)s년"
@@ -4331,7 +4331,7 @@ msgstr "폴더에서 옆에 있는 %(photos)s을 찍은 때: %(date)s."
 msgid "Most of the %(photos)s beside it in its folder were taken in %(date)s."
 msgstr "폴더에서 옆에 있는 %(photos)s은 대부분 이때 찍었어요: %(date)s."
 
-#: lineagebox/kept.py:526 lineagebox/kept.py:756
+#: lineagebox/kept.py:526 lineagebox/kept.py:814
 #, python-format
 msgid "%(year)s and %(other)s"
 msgstr "%(year)s년과 %(other)s년"
@@ -4406,649 +4406,1271 @@ msgstr "%(format)s 파일은 여기서 바꿀 수 없어요. JPEG, TIFF, NEF만 
 msgid "LineageBox needs ExifTool to change photo files, and it isn't installed here"
 msgstr "사진 파일을 바꾸려면 ExifTool이 필요한데 설치돼 있지 않아요"
 
+#: lineagebox/kept.py:543
+msgid "only one face says so"
+msgstr "그렇게 보이는 얼굴이 하나뿐이에요"
+
+#: lineagebox/kept.py:544
+msgid "the AI thinks it is the right way up"
+msgstr "AI는 지금이 똑바르다고 봐요"
+
+#: lineagebox/kept.py:545
+#, python-format
+msgid "smaller copy (%(share)s of the pixels)"
+msgstr "더 작은 사본(픽셀 수의 %(share)s)"
+
+#: lineagebox/kept.py:546
+msgid "same picture, same size"
+msgstr "같은 사진, 같은 크기"
+
 #: lineagebox/kept.py:547
+msgid "the JPEG"
+msgstr "JPEG 파일"
+
+#: lineagebox/kept.py:548
+msgid "the RAW file"
+msgstr "RAW 파일"
+
+#: lineagebox/kept.py:549
+msgid "no camera date"
+msgstr "카메라 날짜 없음"
+
+#: lineagebox/kept.py:550
+msgid "is cut short"
+msgstr "중간에 끊겨 있어요"
+
+#: lineagebox/kept.py:551
+msgid "is cut short, before its picture"
+msgstr "그림이 시작되기 전에 끊겨 있어요"
+
+#: lineagebox/kept.py:552
+msgid "isn't a JPEG any more"
+msgstr "더 이상 JPEG가 아니에요"
+
+#: lineagebox/kept.py:553
+#, python-format
+msgid "has a blank stretch of %(size)s KB in its picture, as a failing disk leaves"
+msgstr "그림에 %(size)s KB의 빈 부분이 있어요. 고장 나는 디스크가 남기는 흔적이에요"
+
+#: lineagebox/kept.py:554
+#, python-format
+msgid "doesn't decode (%(error)s)"
+msgstr "열리지 않아요(%(error)s)"
+
+#: lineagebox/kept.py:555
+#, python-format
+msgid "can't be read (%(error)s)"
+msgstr "읽을 수 없어요(%(error)s)"
+
+#: lineagebox/kept.py:556
+#, python-format
+msgid "changed, and can't be read whole since: %(why)s"
+msgstr "바뀐 뒤로 끝까지 읽을 수 없어요: %(why)s"
+
+#: lineagebox/kept.py:557
+msgid "its bytes changed since it was cataloged, though its size and date didn't"
+msgstr "목록에 올린 뒤 크기와 날짜는 그대로인데 내용이 바뀌었어요"
+
+#: lineagebox/kept.py:558
+msgid "on its photo page"
+msgstr "사진 페이지에서"
+
+#: lineagebox/kept.py:559
+msgid "on Suggested dates"
+msgstr "'날짜 제안'에서"
+
+#: lineagebox/kept.py:560
+msgid "removed on Suggested dates"
+msgstr "'날짜 제안'에서 삭제"
+
+#: lineagebox/kept.py:561
+msgid "papers and documents"
+msgstr "서류와 문서"
+
+#: lineagebox/kept.py:562
+msgid "screens and screenshots"
+msgstr "화면과 스크린샷"
+
+#: lineagebox/kept.py:563
+msgid "wiring, parts and repairs"
+msgstr "배선, 부품, 수리"
+
+#: lineagebox/kept.py:564
+#, python-format
+msgid "a document of the kind %(what)s"
+msgstr "문서 종류: %(what)s"
+
+#: lineagebox/kept.py:565
+msgid "passport or id"
+msgstr "여권 또는 신분증"
+
+#: lineagebox/kept.py:566
+msgid "money or tax paper"
+msgstr "돈이나 세금 서류"
+
+#: lineagebox/kept.py:567
+msgid "a number set out like a Social Security number"
+msgstr "미국 사회보장번호처럼 생긴 번호"
+
+#: lineagebox/kept.py:568
+msgid "a number set out like a bank card's"
+msgstr "은행 카드 번호처럼 생긴 번호"
+
+#: lineagebox/kept.py:569
+msgid "the words Social Security"
+msgstr "'Social Security'라는 말"
+
+#: lineagebox/kept.py:570
+msgid "a driver's license's words"
+msgstr "운전면허증에 있는 말"
+
+#: lineagebox/kept.py:571
+msgid "a date of birth"
+msgstr "생년월일"
+
+#: lineagebox/kept.py:576
+msgid "driver's license"
+msgstr "운전면허증"
+
+#: lineagebox/kept.py:576
+msgid "drivers license"
+msgstr "운전면허증"
+
+#: lineagebox/kept.py:576
+msgid "driver license"
+msgstr "운전면허증"
+
+#: lineagebox/kept.py:576
+msgid "driver's licence"
+msgstr "운전면허증"
+
+#: lineagebox/kept.py:577
+msgid "driving licence"
+msgstr "운전면허증"
+
+#: lineagebox/kept.py:577
+msgid "id card"
+msgstr "신분증"
+
+#: lineagebox/kept.py:577
+msgid "identification card"
+msgstr "신분증"
+
+#: lineagebox/kept.py:577
+msgid "identity card"
+msgstr "신분증"
+
+#: lineagebox/kept.py:577
+msgid "photo id"
+msgstr "사진이 있는 신분증"
+
+#: lineagebox/kept.py:578
+msgid "state id"
+msgstr "주에서 발급한 신분증"
+
+#: lineagebox/kept.py:578
+msgid "passport"
+msgstr "여권"
+
+#: lineagebox/kept.py:578
+msgid "social security card"
+msgstr "사회보장 카드"
+
+#: lineagebox/kept.py:578
+msgid "social security number"
+msgstr "사회보장번호"
+
+#: lineagebox/kept.py:578
+msgid "green card"
+msgstr "그린카드"
+
+#: lineagebox/kept.py:579
+msgid "permanent resident card"
+msgstr "영주권 카드"
+
+#: lineagebox/kept.py:579
+msgid "military id"
+msgstr "군인 신분증"
+
+#: lineagebox/kept.py:579
+msgid "student id"
+msgstr "학생증"
+
+#: lineagebox/kept.py:579
+msgid "credit card"
+msgstr "신용카드"
+
+#: lineagebox/kept.py:579
+msgid "debit card"
+msgstr "체크카드"
+
+#: lineagebox/kept.py:580
+msgid "bank card"
+msgstr "은행 카드"
+
+#: lineagebox/kept.py:580
+msgid "bank statement"
+msgstr "은행 거래 내역서"
+
+#: lineagebox/kept.py:580
+msgid "checkbook"
+msgstr "수표책"
+
+#: lineagebox/kept.py:580
+msgid "check book"
+msgstr "수표책"
+
+#: lineagebox/kept.py:580
+msgid "personal check"
+msgstr "개인 수표"
+
+#: lineagebox/kept.py:580
+msgid "bank check"
+msgstr "은행 수표"
+
+#: lineagebox/kept.py:581
+msgid "cheque"
+msgstr "수표"
+
+#: lineagebox/kept.py:581
+msgid "pay stub"
+msgstr "급여 명세서"
+
+#: lineagebox/kept.py:581
+msgid "paystub"
+msgstr "급여 명세서"
+
+#: lineagebox/kept.py:581
+msgid "payslip"
+msgstr "급여 명세서"
+
+#: lineagebox/kept.py:581
+msgid "pay slip"
+msgstr "급여 명세서"
+
+#: lineagebox/kept.py:581
+msgid "tax return"
+msgstr "세금 신고서"
+
+#: lineagebox/kept.py:581
+msgid "tax form"
+msgstr "세금 양식"
+
+#: lineagebox/kept.py:582
+msgid "tax forms"
+msgstr "세금 양식"
+
+#: lineagebox/kept.py:582
+msgid "w-2"
+msgstr "W-2 양식"
+
+#: lineagebox/kept.py:582
+msgid "w2 form"
+msgstr "W-2 양식"
+
+#: lineagebox/kept.py:582
+msgid "1099"
+msgstr "1099 양식"
+
+#: lineagebox/kept.py:582
+msgid "form 1040"
+msgstr "1040 양식"
+
+#: lineagebox/kept.py:582
+msgid "account number"
+msgstr "계좌 번호"
+
+#: lineagebox/kept.py:583
+msgid "routing number"
+msgstr "은행 식별 번호"
+
+#: lineagebox/kept.py:583
+msgid "password"
+msgstr "비밀번호"
+
+#: lineagebox/kept.py:583
+msgid "pin number"
+msgstr "비밀번호(PIN)"
+
+#: lineagebox/kept.py:583
+msgid "insurance card"
+msgstr "보험증"
+
+#: lineagebox/kept.py:583
+msgid "health insurance"
+msgstr "건강보험"
+
+#: lineagebox/kept.py:584
+msgid "medicare card"
+msgstr "메디케어 카드"
+
+#: lineagebox/kept.py:584
+msgid "medicaid card"
+msgstr "메디케이드 카드"
+
+#: lineagebox/kept.py:584
+msgid "medical record"
+msgstr "의료 기록"
+
+#: lineagebox/kept.py:584
+msgid "medical records"
+msgstr "의료 기록"
+
+#: lineagebox/kept.py:584
+msgid "lab results"
+msgstr "검사 결과"
+
+#: lineagebox/kept.py:585
+msgid "lab report"
+msgstr "검사 보고서"
+
+#: lineagebox/kept.py:585
+msgid "test results"
+msgstr "검사 결과"
+
+#: lineagebox/kept.py:585
+msgid "blood test"
+msgstr "혈액 검사"
+
+#: lineagebox/kept.py:585
+msgid "vaccination card"
+msgstr "예방접종 카드"
+
+#: lineagebox/kept.py:585
+msgid "vaccination record"
+msgstr "예방접종 기록"
+
+#: lineagebox/kept.py:586
+msgid "immunization record"
+msgstr "예방접종 기록"
+
+#: lineagebox/kept.py:586
+msgid "immunization records"
+msgstr "예방접종 기록"
+
+#: lineagebox/kept.py:586
+msgid "prescription"
+msgstr "처방전"
+
+#: lineagebox/kept.py:586
+msgid "hospital bill"
+msgstr "병원 청구서"
+
+#: lineagebox/kept.py:587
+msgid "hospital statement"
+msgstr "병원 명세서"
+
+#: lineagebox/kept.py:587
+msgid "hospital account"
+msgstr "병원 계정"
+
+#: lineagebox/kept.py:587
+msgid "medical bill"
+msgstr "의료비 청구서"
+
+#: lineagebox/kept.py:587
+msgid "medical bills"
+msgstr "의료비 청구서"
+
+#: lineagebox/kept.py:587
+msgid "medical expenses"
+msgstr "의료비"
+
+#: lineagebox/kept.py:588
+msgid "doctor's bill"
+msgstr "의사 진료비 청구서"
+
+#: lineagebox/kept.py:588
+msgid "discharge summary"
+msgstr "퇴원 기록"
+
+#: lineagebox/kept.py:588
+msgid "birth certificate"
+msgstr "출생증명서"
+
+#: lineagebox/kept.py:588
+msgid "certificate of birth"
+msgstr "출생증명서"
+
+#: lineagebox/kept.py:589
+msgid "certificate of live birth"
+msgstr "출생증명서"
+
+#: lineagebox/kept.py:589
+msgid "marriage certificate"
+msgstr "결혼 증명서"
+
+#: lineagebox/kept.py:589
+msgid "marriage license"
+msgstr "결혼 허가증"
+
+#: lineagebox/kept.py:589
+msgid "adoption papers"
+msgstr "입양 서류"
+
+#: lineagebox/kept.py:590
+msgid "adoption decree"
+msgstr "입양 결정문"
+
+#: lineagebox/kept.py:590
+msgid "adoption certificate"
+msgstr "입양 증명서"
+
+#: lineagebox/kept.py:590
+msgid "receipt"
+msgstr "영수증"
+
+#: lineagebox/kept.py:590
+msgid "receipts"
+msgstr "영수증"
+
+#: lineagebox/kept.py:590
+msgid "invoice"
+msgstr "청구서"
+
+#: lineagebox/kept.py:590
+msgid "paperwork"
+msgstr "서류"
+
+#: lineagebox/kept.py:591
+msgid "printed page"
+msgstr "인쇄된 페이지"
+
+#: lineagebox/kept.py:591
+msgid "printed document"
+msgstr "인쇄된 문서"
+
+#: lineagebox/kept.py:591
+msgid "document"
+msgstr "문서"
+
+#: lineagebox/kept.py:591
+msgid "documents"
+msgstr "문서"
+
+#: lineagebox/kept.py:591
+msgid "handwritten note"
+msgstr "손으로 쓴 메모"
+
+#: lineagebox/kept.py:592
+msgid "sticky note"
+msgstr "붙임쪽지"
+
+#: lineagebox/kept.py:592
+msgid "whiteboard"
+msgstr "화이트보드"
+
+#: lineagebox/kept.py:592
+msgid "business card"
+msgstr "명함"
+
+#: lineagebox/kept.py:592
+msgid "price tag"
+msgstr "가격표"
+
+#: lineagebox/kept.py:592
+msgid "instruction manual"
+msgstr "사용 설명서"
+
+#: lineagebox/kept.py:593
+msgid "user manual"
+msgstr "사용자 설명서"
+
+#: lineagebox/kept.py:593
+msgid "shipping label"
+msgstr "배송 라벨"
+
+#: lineagebox/kept.py:593
+msgid "packing slip"
+msgstr "포장 명세서"
+
+#: lineagebox/kept.py:593
+msgid "bill of sale"
+msgstr "매매 증서"
+
+#: lineagebox/kept.py:593
+msgid "screenshot"
+msgstr "스크린샷"
+
+#: lineagebox/kept.py:594
+msgid "computer screen"
+msgstr "컴퓨터 화면"
+
+#: lineagebox/kept.py:594
+msgid "laptop screen"
+msgstr "노트북 화면"
+
+#: lineagebox/kept.py:594
+msgid "phone screen"
+msgstr "전화기 화면"
+
+#: lineagebox/kept.py:594
+msgid "tablet screen"
+msgstr "태블릿 화면"
+
+#: lineagebox/kept.py:594
+msgid "tv screen"
+msgstr "TV 화면"
+
+#: lineagebox/kept.py:595
+msgid "television screen"
+msgstr "텔레비전 화면"
+
+#: lineagebox/kept.py:595
+msgid "monitor showing"
+msgstr "모니터에 나온 화면"
+
+#: lineagebox/kept.py:595
+msgid "monitor displaying"
+msgstr "모니터에 나온 화면"
+
+#: lineagebox/kept.py:595
+msgid "screen showing"
+msgstr "화면에 나온 내용"
+
+#: lineagebox/kept.py:596
+msgid "screen displaying"
+msgstr "화면에 나온 내용"
+
+#: lineagebox/kept.py:596
+msgid "error message"
+msgstr "오류 메시지"
+
+#: lineagebox/kept.py:596
+msgid "blue screen"
+msgstr "블루 스크린"
+
+#: lineagebox/kept.py:596
+msgid "wiring"
+msgstr "배선"
+
+#: lineagebox/kept.py:596
+msgid "exposed wires"
+msgstr "드러난 전선"
+
+#: lineagebox/kept.py:597
+msgid "circuit board"
+msgstr "회로 기판"
+
+#: lineagebox/kept.py:597
+msgid "circuit boards"
+msgstr "회로 기판"
+
+#: lineagebox/kept.py:597
+msgid "electrical panel"
+msgstr "전기 패널"
+
+#: lineagebox/kept.py:597
+msgid "electrical box"
+msgstr "전기 박스"
+
+#: lineagebox/kept.py:597
+msgid "electrical outlet"
+msgstr "콘센트"
+
+#: lineagebox/kept.py:598
+msgid "breaker box"
+msgstr "차단기함"
+
+#: lineagebox/kept.py:598
+msgid "breaker panel"
+msgstr "차단기 패널"
+
+#: lineagebox/kept.py:598
+msgid "fuse box"
+msgstr "퓨즈함"
+
+#: lineagebox/kept.py:598
+msgid "junction box"
+msgstr "접속함"
+
+#: lineagebox/kept.py:598
+msgid "serial number"
+msgstr "일련번호"
+
+#: lineagebox/kept.py:599
+msgid "model number"
+msgstr "모델 번호"
+
+#: lineagebox/kept.py:599
+msgid "barcode"
+msgstr "바코드"
+
+#: lineagebox/kept.py:599
+msgid "server rack"
+msgstr "서버 랙"
+
+#: lineagebox/kept.py:599
+msgid "water heater"
+msgstr "온수기"
+
+#: lineagebox/kept.py:599
+msgid "furnace"
+msgstr "난방로"
+
+#: lineagebox/kept.py:599
+msgid "thermostat"
+msgstr "온도 조절기"
+
+#: lineagebox/kept.py:600
+msgid "plumbing"
+msgstr "배관"
+
+#: lineagebox/kept.py:600
+msgid "water damage"
+msgstr "물로 인한 손상"
+
+#: lineagebox/kept.py:600
+msgid "disassembled"
+msgstr "분해된 상태"
+
+#: lineagebox/kept.py:600
+msgid "internal components"
+msgstr "내부 부품"
+
+#: lineagebox/kept.py:605
 #, python-format
 msgid "Only the one name %(name)s is known about them, and nothing in their family agrees."
 msgstr "알려진 것은 %(name)s 이름 하나뿐이고, 가족도 맞는 데가 없어요."
 
-#: lineagebox/kept.py:548
+#: lineagebox/kept.py:606
 #, python-format
 msgid "Here they are only %(name)s, and nothing in their family agrees."
 msgstr "여기에는 %(name)s(으)로만 돼 있고, 가족도 맞는 데가 없어요."
 
-#: lineagebox/kept.py:549
+#: lineagebox/kept.py:607
 #, python-format
 msgid "In the file, %(name)s's %(kin)s is %(other)s (%(ours)s here); here, %(person)s's %(kin)s is %(parent)s."
 msgstr "파일에서 %(name)s의 %(kin)s: %(other)s(여기서는 %(ours)s). 여기서 %(person)s의 %(kin)s: %(parent)s."
 
-#: lineagebox/kept.py:550
+#: lineagebox/kept.py:608
 #, python-format
 msgid "Here, %(person)s is %(name)s's %(kin)s; in the file, %(other)s's %(kin)s is %(parent)s."
 msgstr "여기서 %(name)s의 %(kin)s: %(person)s. 파일에서 %(other)s의 %(kin)s: %(parent)s."
 
-#: lineagebox/kept.py:551
+#: lineagebox/kept.py:609
 #, python-format
 msgid "Born in %(year)s here, and in %(other)s in the file."
 msgstr "출생이 여기서는 %(year)s년, 파일에서는 %(other)s년이에요."
 
-#: lineagebox/kept.py:552
+#: lineagebox/kept.py:610
 #, python-format
 msgid "The file says born in %(year)s, but here %(why)s."
 msgstr "파일에는 %(year)s년생인데, 여기서는 %(why)s."
 
-#: lineagebox/kept.py:553
+#: lineagebox/kept.py:611
 #, python-format
 msgid "Born in %(year)s here, but in the file %(why)s."
 msgstr "여기서는 %(year)s년생인데, 파일에서는 %(why)s."
 
-#: lineagebox/kept.py:554
+#: lineagebox/kept.py:612
 #, python-format
 msgid "their %(kin)s %(name)s was born in %(year)s"
 msgstr "%(kin)s %(name)s의 출생이 %(year)s년이에요"
 
-#: lineagebox/kept.py:555
+#: lineagebox/kept.py:613
 #, python-format
 msgid "they are in photos from %(year)s"
 msgstr "%(year)s년 사진에 나와요"
 
-#: lineagebox/kept.py:556
+#: lineagebox/kept.py:614
 #, python-format
 msgid "they died in %(year)s"
 msgstr "%(year)s년에 세상을 떠났어요"
 
-#: lineagebox/kept.py:557
+#: lineagebox/kept.py:615
 #, python-format
 msgid "%(person)s is in photos from %(year)s, named by hand, after the file says they died (%(other)s)."
 msgstr "%(person)s: 직접 이름 붙인 %(year)s년 사진에 나오는데, 파일에는 %(other)s년에 세상을 떠났다고 돼 있어요."
 
-#: lineagebox/kept.py:558
+#: lineagebox/kept.py:616
 #, python-format
 msgid "%(person)s is in photos from %(year)s, named by hand, before the file says they were born (%(other)s)."
 msgstr "%(person)s: 직접 이름 붙인 %(year)s년 사진에 나오는데, 파일에는 %(other)s년생이라고 돼 있어요."
 
-#: lineagebox/kept.py:559
+#: lineagebox/kept.py:617
 #, python-format
 msgid "Here, %(name)s is %(person)s's descendant, and the file makes them %(other)s's parent."
 msgstr "여기서 %(name)s은(는) %(person)s의 후손인데, 파일에서는 %(other)s의 부모예요."
 
-#: lineagebox/kept.py:560
+#: lineagebox/kept.py:618
 #, python-format
 msgid "Here, %(name)s is %(person)s's ancestor, and the file makes them %(other)s's child."
 msgstr "여기서 %(name)s은(는) %(person)s의 조상인데, 파일에서는 %(other)s의 자녀예요."
 
-#: lineagebox/kept.py:561
+#: lineagebox/kept.py:619
 #, python-format
 msgid "Here, %(a)s and %(b)s are %(how)s, and the file makes them a couple."
 msgstr "여기서 %(a)s, %(b)s의 관계는 %(how)s인데, 파일에서는 커플이에요."
 
-#: lineagebox/kept.py:562
+#: lineagebox/kept.py:620
 msgid "parent and child"
 msgstr "부모와 자녀"
 
-#: lineagebox/kept.py:563
+#: lineagebox/kept.py:621
 msgid "grandparent and grandchild"
 msgstr "조부모와 손주"
 
-#: lineagebox/kept.py:564
+#: lineagebox/kept.py:622
 msgid "brother and sister"
 msgstr "남매"
 
-#: lineagebox/kept.py:565
+#: lineagebox/kept.py:623
 msgid "close relatives"
 msgstr "가까운 친척"
 
-#: lineagebox/kept.py:566
+#: lineagebox/kept.py:624
 #, python-format
 msgid "%(person)s is also chosen for %(names)s in the file."
 msgstr "%(person)s: 파일의 다른 사람에게도 골라져 있어요: %(names)s."
 
-#: lineagebox/kept.py:567
+#: lineagebox/kept.py:625
 #, python-format
 msgid "Found through the family, not by name: %(why)s."
 msgstr "이름이 아니라 가족 관계로 찾았어요: %(why)s."
 
-#: lineagebox/kept.py:568
+#: lineagebox/kept.py:626
 #, python-format
 msgid "%(n)s people in the file are called %(name)s: check that this one is %(person)s."
 msgstr "파일에 %(name)s이(가) %(n)s명 있어요. 이 사람이 %(person)s인지 확인하세요."
 
-#: lineagebox/kept.py:569
+#: lineagebox/kept.py:627
 #, python-format
 msgid "Here, %(person)s's partners are %(names)s; in the file, %(name)s's are %(others)s."
 msgstr "여기서 %(person)s의 파트너: %(names)s. 파일에서 %(name)s의 파트너: %(others)s."
 
-#: lineagebox/kept.py:570
+#: lineagebox/kept.py:628
 #, python-format
 msgid "%(person)s's %(kin)s here is %(name)s, with the same first name as %(other)s"
 msgstr "여기서 %(person)s의 %(kin)s은(는) %(name)s이고, 이름이 %(other)s와(과) 같아요"
 
-#: lineagebox/kept.py:571
+#: lineagebox/kept.py:629
 #, python-format
 msgid "the only %(kin)s %(person)s has here is %(name)s"
 msgstr "여기서 %(person)s의 %(kin)s은(는) %(name)s뿐이에요"
 
-#: lineagebox/kept.py:572
+#: lineagebox/kept.py:630
 #, python-format
 msgid "%(event)s: %(fact)s here, %(other_fact)s in the file."
 msgstr "%(event)s: 여기서는 %(fact)s, 파일에서는 %(other_fact)s."
 
-#: lineagebox/kept.py:573
+#: lineagebox/kept.py:631
 #, python-format
 msgid "%(event)s (%(a)s and %(b)s): %(fact)s here, %(other_fact)s in the file."
 msgstr "%(event)s(%(a)s, %(b)s): 여기서는 %(fact)s, 파일에서는 %(other_fact)s."
 
-#: lineagebox/kept.py:574
+#: lineagebox/kept.py:632
 #, python-format
 msgid "%(person)s is %(sex)s here, and %(was_sex)s in the file."
 msgstr "%(person)s의 성별이 여기서는 %(sex)s, 파일에서는 %(was_sex)s이에요."
 
-#: lineagebox/kept.py:575
+#: lineagebox/kept.py:633
 #, python-format
 msgid "Here they are called %(person)s, and in the file %(name)s."
 msgstr "여기서는 이름이 %(person)s, 파일에서는 %(name)s이에요."
 
-#: lineagebox/kept.py:576
+#: lineagebox/kept.py:634
 #, python-format
 msgid "%(person)s's %(kin)s here is %(parent)s; the file gives %(name)s."
 msgstr "여기서 %(person)s의 %(kin)s은(는) %(parent)s인데, 파일에는 %(name)s(으)로 돼 있어요."
 
-#: lineagebox/kept.py:577
+#: lineagebox/kept.py:635
 #, python-format
 msgid "%(person)s is chosen for %(names)s now."
 msgstr "%(person)s: 지금 %(names)s에게 골라져 있어요."
 
-#: lineagebox/kept.py:578
+#: lineagebox/kept.py:636
 #, python-format
 msgid "%(names)s in the file fit %(person)s here as well as each other."
 msgstr "파일의 %(names)s 모두 여기의 %(person)s에 비슷하게 맞아요."
 
-#: lineagebox/kept.py:579
+#: lineagebox/kept.py:637
 #, python-format
 msgid "%(why)s. Not made by itself: %(reason)s"
 msgstr "%(why)s. 자동으로 잇지 않았어요: %(reason)s"
 
-#: lineagebox/kept.py:580
+#: lineagebox/kept.py:638
 msgid "the same person (same UID)"
 msgstr "같은 사람(같은 UID)"
 
-#: lineagebox/kept.py:581
+#: lineagebox/kept.py:639
 msgid "same UID"
 msgstr "같은 UID"
 
-#: lineagebox/kept.py:582
+#: lineagebox/kept.py:640
 msgid "nobody here like them"
 msgstr "여기에 비슷한 사람이 없어요"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:641
 msgid "you said they are someone else"
 msgstr "다른 사람이라고 하셨어요"
 
-#: lineagebox/kept.py:584
+#: lineagebox/kept.py:642
 #, python-format
 msgid "same name (%(name)s)"
 msgstr "같은 이름(%(name)s)"
 
-#: lineagebox/kept.py:585
+#: lineagebox/kept.py:643
 #, python-format
 msgid "only the one name '%(word)s' is the same as '%(name)s'"
 msgstr "'%(name)s'와(과) 같은 것은 '%(word)s' 하나뿐이에요"
 
-#: lineagebox/kept.py:586
+#: lineagebox/kept.py:644
 #, python-format
 msgid "same first name and surname as %(name)s"
 msgstr "%(name)s와(과) 성과 이름이 같음"
 
-#: lineagebox/kept.py:587
+#: lineagebox/kept.py:645
 #, python-format
 msgid "name '%(word)s' ≈ '%(name)s'"
 msgstr "이름 '%(word)s' ≈ '%(name)s'"
 
-#: lineagebox/kept.py:588
+#: lineagebox/kept.py:646
 #, python-format
 msgid ", but one is %(a)s, the other %(b)s"
 msgstr ", 하지만 한쪽은 %(a)s, 다른 쪽은 %(b)s"
 
-#: lineagebox/kept.py:589
+#: lineagebox/kept.py:647
 #, python-format
 msgid ", but only one is %(a)s"
 msgstr ", 하지만 %(a)s은(는) 한쪽뿐"
 
-#: lineagebox/kept.py:590
+#: lineagebox/kept.py:648
 #, python-format
 msgid ", born %(year)s"
 msgstr ", %(year)s년생"
 
-#: lineagebox/kept.py:591
+#: lineagebox/kept.py:649
 msgid ", born the same day"
 msgstr ", 생일도 같음"
 
-#: lineagebox/kept.py:592
+#: lineagebox/kept.py:650
 #, python-format
 msgid ", and %(relatives)s match"
 msgstr ", %(relatives)s도 일치"
 
-#: lineagebox/kept.py:593
+#: lineagebox/kept.py:651
 #, python-format
 msgid ", and %(relatives)s have the same first names"
 msgstr ", %(relatives)s의 이름도 같음"
 
-#: lineagebox/kept.py:594
+#: lineagebox/kept.py:652
 msgid "parents"
 msgstr "부모"
 
-#: lineagebox/kept.py:595 lineagebox/tours.py:691
+#: lineagebox/kept.py:653 lineagebox/tours.py:691
 #: lineagebox/web/templates/tour_wizard.html:36
 msgid "children"
 msgstr "자녀"
 
-#: lineagebox/kept.py:596 lineagebox/tours.py:690
+#: lineagebox/kept.py:654 lineagebox/tours.py:690
 #: lineagebox/web/templates/tour_wizard.html:36
 msgid "partners"
 msgstr "파트너"
 
-#: lineagebox/kept.py:597
+#: lineagebox/kept.py:655
 msgid "children and parents"
 msgstr "자녀와 부모"
 
-#: lineagebox/kept.py:598
+#: lineagebox/kept.py:656
 msgid "children and partners"
 msgstr "자녀와 파트너"
 
-#: lineagebox/kept.py:599
+#: lineagebox/kept.py:657
 msgid "parents and partners"
 msgstr "부모와 파트너"
 
-#: lineagebox/kept.py:600
+#: lineagebox/kept.py:658
 msgid "children and parents and partners"
 msgstr "자녀, 부모, 파트너"
 
-#: lineagebox/kept.py:601
+#: lineagebox/kept.py:659
 msgid "; but two others in the file fit them as well"
 msgstr ". 하지만 파일의 다른 두 사람도 맞아요"
 
-#: lineagebox/kept.py:602
+#: lineagebox/kept.py:660
 #, python-format
 msgid "; %(names)s in the file fit as well"
 msgstr ". 파일의 %(names)s도 맞아요"
 
-#: lineagebox/kept.py:603
+#: lineagebox/kept.py:661
 #, python-format
 msgid "%(name)s: %(sex)s, as in the file (was %(was_sex)s)"
 msgstr "%(name)s: 성별을 파일대로 %(sex)s(으)로 바꿈(전에는 %(was_sex)s)"
 
-#: lineagebox/kept.py:604
+#: lineagebox/kept.py:662
 #, python-format
 msgid "%(name)s: the file says %(sex)s, here %(was_sex)s (kept)"
 msgstr "%(name)s: 성별이 파일에서는 %(sex)s, 여기서는 %(was_sex)s(그대로 둠)"
 
-#: lineagebox/kept.py:605
+#: lineagebox/kept.py:663
 #, python-format
 msgid "%(name)s: the file has another life story, “%(text)s” (the one here kept)"
 msgstr "%(name)s: 파일에는 다른 이야기가 있어요, “%(text)s”(여기 것을 그대로 둠)"
 
-#: lineagebox/kept.py:606
+#: lineagebox/kept.py:664
 #, python-format
 msgid "%(name)s: the group “%(group)s”. %(why)s"
 msgstr "%(name)s: “%(group)s” 그룹. %(why)s"
 
-#: lineagebox/kept.py:607
+#: lineagebox/kept.py:665
 #, python-format
 msgid "%(name)s: %(event)s %(date)s in the file, %(ourdate)s here (kept)"
 msgstr "%(name)s: %(event)s: 파일에서는 %(date)s, 여기서는 %(ourdate)s(그대로 둠)"
 
-#: lineagebox/kept.py:608
+#: lineagebox/kept.py:666
 #, python-format
 msgid ". Its note in the file: “%(text)s”"
 msgstr ". 파일의 메모: “%(text)s”"
 
-#: lineagebox/kept.py:609
+#: lineagebox/kept.py:667
 #, python-format
 msgid "%(name)s: %(event)s %(date)s, as in the file (was %(ourdate)s)"
 msgstr "%(name)s: %(event)s: 파일대로 %(date)s(전에는 %(ourdate)s)"
 
-#: lineagebox/kept.py:610
+#: lineagebox/kept.py:668
 #, python-format
 msgid "%(name)s: %(event)s in %(place)s, as in the file (was %(other)s)"
 msgstr "%(name)s: %(event)s: 장소를 파일대로 %(place)s(으)로 바꿈(전에는 %(other)s)"
 
-#: lineagebox/kept.py:611
+#: lineagebox/kept.py:669
 #, python-format
 msgid "%(name)s: %(event)s in %(place)s in the file, %(ours)s here (kept)"
 msgstr "%(name)s: %(event)s: 장소가 파일에서는 %(place)s, 여기서는 %(ours)s(그대로 둠)"
 
-#: lineagebox/kept.py:612
+#: lineagebox/kept.py:670
 #, python-format
 msgid "%(names)s: added as former partners, since one of them has another current partner here"
 msgstr "%(names)s: 한쪽에게 지금 다른 파트너가 있어서 이전 파트너로 추가함"
 
-#: lineagebox/kept.py:613
+#: lineagebox/kept.py:671
 #, python-format
 msgid "%(name)s: %(parent)s not linked as a parent, as chosen"
 msgstr "%(name)s: 고른 대로 %(parent)s을(를) 부모로 잇지 않음"
 
-#: lineagebox/kept.py:614
+#: lineagebox/kept.py:672
 #, python-format
 msgid "%(name)s: %(parent)s as a parent in place of %(other)s, as chosen"
 msgstr "%(name)s: 고른 대로 부모를 %(other)s에서 %(parent)s(으)로 바꿈"
 
-#: lineagebox/kept.py:615
+#: lineagebox/kept.py:673
 #, python-format
 msgid "Of a family with no couple in the file: %(text)s"
 msgstr "파일에 커플이 없는 가족의 정보: %(text)s"
 
-#: lineagebox/kept.py:616
+#: lineagebox/kept.py:674
 msgid "nobody in the tree like them"
 msgstr "가계도에 비슷한 사람이 없어요"
 
-#: lineagebox/kept.py:617
+#: lineagebox/kept.py:675
 #, python-format
 msgid "%(person)s's %(kin)s in the tree, %(name)s"
 msgstr "가계도에서 %(person)s의 %(kin)s, %(name)s"
 
-#: lineagebox/kept.py:618
+#: lineagebox/kept.py:676
 #, python-format
 msgid "%(person)s's %(kin)s in the tree"
 msgstr "가계도에서 %(person)s의 %(kin)s"
 
-#: lineagebox/kept.py:619
+#: lineagebox/kept.py:677
 #, python-format
 msgid "%(kin)s of %(person)s in the tree, %(name)s"
 msgstr "가계도에서 %(person)s이(가) %(kin)s인 사람, %(name)s"
 
-#: lineagebox/kept.py:620
+#: lineagebox/kept.py:678
 #, python-format
 msgid "%(kin)s of %(person)s in the tree"
 msgstr "가계도에서 %(person)s이(가) %(kin)s인 사람"
 
-#: lineagebox/kept.py:621
+#: lineagebox/kept.py:679
 #, python-format
 msgid "the only %(kin)s of %(person)s in the tree, %(name)s, by another first name"
 msgstr "가계도에서 %(person)s의 유일한 %(kin)s, %(name)s. 이름은 달라요"
 
-#: lineagebox/kept.py:622
+#: lineagebox/kept.py:680
 #, python-format
 msgid "; but the tree has them as %(person)s's %(kin)s"
 msgstr ". 하지만 가계도에서는 %(person)s의 %(kin)s예요"
 
-#: lineagebox/kept.py:623
+#: lineagebox/kept.py:681
 #, python-format
 msgid ", and the tree has them as %(relations)s"
 msgstr ", 가계도의 관계와도 일치: %(relations)s"
 
-#: lineagebox/kept.py:624 lineagebox/web/templates/family_read_review.html:98
+#: lineagebox/kept.py:682 lineagebox/web/templates/family_read_review.html:98
 msgid "added from this"
 msgstr "이 글에서 추가됨"
 
-#: lineagebox/kept.py:625
+#: lineagebox/kept.py:683
 #, python-format
 msgid "Add %(name)s"
 msgstr "추가: %(name)s"
 
-#: lineagebox/kept.py:626
+#: lineagebox/kept.py:684
 #, python-format
 msgid " (born %(name)s)"
 msgstr "(태어날 때 이름 %(name)s)"
 
-#: lineagebox/kept.py:627
+#: lineagebox/kept.py:685
 #, python-format
 msgid " (called %(name)s)"
 msgstr "(부르는 이름 %(name)s)"
 
-#: lineagebox/kept.py:628
+#: lineagebox/kept.py:686
 msgid "The surname is worked out from the family"
 msgstr "성은 가족을 보고 짐작했어요"
 
-#: lineagebox/kept.py:629
+#: lineagebox/kept.py:687
 msgid "The birth name is worked out from the family"
 msgstr "태어날 때의 성은 가족을 보고 짐작했어요"
 
-#: lineagebox/kept.py:630
+#: lineagebox/kept.py:688
 #, python-format
 msgid "%(name)s is male"
 msgstr "%(name)s: 남성"
 
-#: lineagebox/kept.py:631
+#: lineagebox/kept.py:689
 #, python-format
 msgid "%(name)s is female"
 msgstr "%(name)s: 여성"
 
-#: lineagebox/kept.py:632
+#: lineagebox/kept.py:690
 msgid "The text has them living, and the tree as having died: check this is the same person."
 msgstr "글에서는 살아 있는데 가계도에서는 세상을 떠났어요. 같은 사람인지 확인하세요."
 
-#: lineagebox/kept.py:633
+#: lineagebox/kept.py:691
 #, python-format
 msgid "Goes with \"%(text)s\": %(why)s"
 msgstr "“%(text)s”에 딸린 것: %(why)s"
 
-#: lineagebox/kept.py:634
+#: lineagebox/kept.py:692
 #, python-format
 msgid "Full name: %(name)s"
 msgstr "전체 이름: %(name)s"
 
-#: lineagebox/kept.py:635
+#: lineagebox/kept.py:693
 #, python-format
 msgid "Also known as %(name)s"
 msgstr "다른 이름: %(name)s"
 
-#: lineagebox/kept.py:636
+#: lineagebox/kept.py:694
 #, python-format
 msgid "Also known as: %(name)s"
 msgstr "다른 이름: %(name)s"
 
-#: lineagebox/kept.py:637
+#: lineagebox/kept.py:695
 #, python-format
 msgid "Married name: %(name)s"
 msgstr "결혼 후 이름: %(name)s"
 
-#: lineagebox/kept.py:638
+#: lineagebox/kept.py:696
 #, python-format
 msgid "Birth name: %(name)s"
 msgstr "태어날 때 이름: %(name)s"
 
-#: lineagebox/kept.py:639
+#: lineagebox/kept.py:697
 #, python-format
 msgid "Nickname: %(name)s"
 msgstr "별명: %(name)s"
 
-#: lineagebox/kept.py:640
+#: lineagebox/kept.py:698
 #, python-format
 msgid "The text calls them %(name)s"
 msgstr "글에서는 %(name)s(이)라고 불러요"
 
-#: lineagebox/kept.py:641
+#: lineagebox/kept.py:699
 #, python-format
 msgid "The text spells the surname %(name)s"
 msgstr "글에는 성이 %(name)s(으)로 적혀 있어요"
 
-#: lineagebox/kept.py:642
+#: lineagebox/kept.py:700
 #, python-format
 msgid "the tree has %(fact)s"
 msgstr "가계도에는: %(fact)s"
 
-#: lineagebox/kept.py:643
+#: lineagebox/kept.py:701
 msgid "no date or place"
 msgstr "날짜도 장소도 없음"
 
-#: lineagebox/kept.py:644 lineagebox/web/templates/cleanup_similar.html:78
+#: lineagebox/kept.py:702 lineagebox/web/templates/cleanup_similar.html:78
 msgid "no date"
 msgstr "날짜 없음"
 
-#: lineagebox/kept.py:645
+#: lineagebox/kept.py:703
 #, python-format
 msgid "%(event)s: %(fact)s"
 msgstr "%(event)s: %(fact)s"
 
-#: lineagebox/kept.py:646
+#: lineagebox/kept.py:704
 #, python-format
 msgid "%(event)s in %(place)s"
 msgstr "%(event)s: %(place)s"
 
-#: lineagebox/kept.py:647
+#: lineagebox/kept.py:705
 #, python-format
 msgid "%(name)s died %(died)s"
 msgstr "%(name)s: 사망, %(died)s"
 
-#: lineagebox/kept.py:648
+#: lineagebox/kept.py:706
 #, python-format
 msgid "%(name)s has died"
 msgstr "%(name)s: 세상을 떠남"
 
-#: lineagebox/kept.py:649
+#: lineagebox/kept.py:707
 msgid "Worked out from their age when they died"
 msgstr "세상을 떠날 때의 나이로 계산함"
 
-#: lineagebox/kept.py:650
+#: lineagebox/kept.py:708
 msgid "the text doesn't say how they are related"
 msgstr "글에 어떤 관계인지 나오지 않아요"
 
-#: lineagebox/kept.py:651
+#: lineagebox/kept.py:709
 #, python-format
 msgid "%(person)s's %(kin)s: the text doesn't say whose child or partner they are"
 msgstr "%(person)s의 %(kin)s: 누구의 자녀나 파트너인지 글에 나오지 않아요"
 
-#: lineagebox/kept.py:652
+#: lineagebox/kept.py:710
 #, python-format
 msgid "%(name)s is %(person)s's %(kin)s"
 msgstr "%(name)s: %(person)s의 %(kin)s"
 
-#: lineagebox/kept.py:653
+#: lineagebox/kept.py:711
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child by birth"
 msgstr "가계도에서 %(name)s: %(person)s의 친자녀"
 
-#: lineagebox/kept.py:654
+#: lineagebox/kept.py:712
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child by adoption"
 msgstr "가계도에서 %(name)s: %(person)s이(가) 입양한 자녀"
 
-#: lineagebox/kept.py:655
+#: lineagebox/kept.py:713
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child fostered"
 msgstr "가계도에서 %(name)s: %(person)s의 위탁 자녀"
 
-#: lineagebox/kept.py:656
+#: lineagebox/kept.py:714
 #, python-format
 msgid "the tree has %(name)s as %(person)s's %(kin)s"
 msgstr "가계도에서 %(name)s: %(person)s의 %(kin)s"
 
-#: lineagebox/kept.py:657
+#: lineagebox/kept.py:715
 #, python-format
 msgid "the tree has %(name)s as his %(kin)s"
 msgstr "가계도에서 그의 %(kin)s: %(name)s"
 
-#: lineagebox/kept.py:658
+#: lineagebox/kept.py:716
 #, python-format
 msgid "the tree has %(name)s as her %(kin)s"
 msgstr "가계도에서 그녀의 %(kin)s: %(name)s"
 
-#: lineagebox/kept.py:659
+#: lineagebox/kept.py:717
 #, python-format
 msgid "the tree has %(name)s as their %(kin)s"
 msgstr "가계도에서 이 사람의 %(kin)s: %(name)s"
 
-#: lineagebox/kept.py:660
+#: lineagebox/kept.py:718
 #, python-format
 msgid "the text gives %(person)s %(name)s as %(kin)s"
 msgstr "글에서 %(person)s의 %(kin)s: %(name)s"
 
-#: lineagebox/kept.py:661
+#: lineagebox/kept.py:719
 #, python-format
 msgid "the tree already has two parents for %(name)s"
 msgstr "가계도에 %(name)s의 부모가 이미 둘 있어요"
 
-#: lineagebox/kept.py:662
+#: lineagebox/kept.py:720
 #, python-format
 msgid "%(a)s and %(b)s were together"
 msgstr "%(a)s, %(b)s: 전에 함께함"
 
-#: lineagebox/kept.py:663
+#: lineagebox/kept.py:721
 msgid "the tree has them as former partners"
 msgstr "가계도에서는 이전 파트너예요"
 
-#: lineagebox/kept.py:664
+#: lineagebox/kept.py:722
 #, python-format
 msgid "The text calls them %(person)s's %(kin)s"
 msgstr "글에서는 %(person)s의 %(kin)s예요"
 
-#: lineagebox/kept.py:665
+#: lineagebox/kept.py:723
 #, python-format
 msgid "%(person)s's parent's son-in-law, with %(person)s's surname"
 msgstr "%(person)s 부모의 사위이고 성이 %(person)s와(과) 같아요"
 
-#: lineagebox/kept.py:666
+#: lineagebox/kept.py:724
 #, python-format
 msgid "%(person)s's partner since is %(name)s"
 msgstr "그 뒤 %(person)s의 파트너: %(name)s"
 
-#: lineagebox/kept.py:667
+#: lineagebox/kept.py:725
 #, python-format
 msgid "the tree has %(name)s as %(person)s's partner now"
 msgstr "가계도에서 %(person)s의 지금 파트너: %(name)s"
 
-#: lineagebox/kept.py:668
+#: lineagebox/kept.py:726
 #, python-format
 msgid "%(person)s's %(kin)s"
 msgstr "%(person)s의 %(kin)s"
 
-#: lineagebox/kept.py:669
+#: lineagebox/kept.py:727
 #, python-format
 msgid "%(a)s and %(b)s married %(fact)s"
 msgstr "%(a)s, %(b)s: 결혼, %(fact)s"
 
-#: lineagebox/kept.py:670
+#: lineagebox/kept.py:728
 #, python-format
 msgid "%(change)s: only with %(others)s"
 msgstr "%(change)s: %(others)s와(과) 함께일 때만"
 
-#: lineagebox/kept.py:671
+#: lineagebox/kept.py:729
 msgid "the text has them as a friend"
 msgstr "글에서는 친구예요"
 
-#: lineagebox/kept.py:672
+#: lineagebox/kept.py:730
 #, python-format
 msgid "the text has it only as %(name)s's surname"
 msgstr "글에서는 %(name)s의 성으로만 나와요"
 
-#: lineagebox/kept.py:673
+#: lineagebox/kept.py:731
 #, python-format
 msgid "%(kin)s of %(person)s"
 msgstr "%(person)s이(가) %(kin)s인 사람"
 
-#: lineagebox/kept.py:674
+#: lineagebox/kept.py:732
 msgid "sure"
 msgstr "확실"
 
-#: lineagebox/kept.py:675
+#: lineagebox/kept.py:733
 msgid "likely"
 msgstr "아마도"
 
-#: lineagebox/kept.py:676 lineagebox/web/templates/family_import.html:42
+#: lineagebox/kept.py:734 lineagebox/web/templates/family_import.html:42
 msgid "unsure"
 msgstr "불확실"
 
-#: lineagebox/kept.py:677 lineagebox/web/templates/family_import.html:42
+#: lineagebox/kept.py:735 lineagebox/web/templates/family_import.html:42
 #: lineagebox/web/templates/family_read_review.html:6
 msgid "new"
 msgstr "새 사람"
 
-#: lineagebox/kept.py:678
+#: lineagebox/kept.py:736
 msgid "chosen"
 msgstr "직접 고름"
 
-#: lineagebox/kept.py:679
+#: lineagebox/kept.py:737
 msgid "family"
 msgstr "가족으로"
 
-#: lineagebox/kept.py:680
+#: lineagebox/kept.py:738
 msgid "ai"
 msgstr "AI"
 
-#: lineagebox/kept.py:681
+#: lineagebox/kept.py:739
 msgid "uid"
 msgstr "UID"
 
-#: lineagebox/kept.py:742 lineagebox/memories.py:262 lineagebox/tours.py:534
+#: lineagebox/kept.py:800 lineagebox/memories.py:262 lineagebox/tours.py:534
 #: lineagebox/web/common.py:652
 #: lineagebox/web/templates/cleanup_camera_clock.html:101
 #: lineagebox/web/templates/cleanup_camera_clock.html:137
@@ -5059,7 +5681,7 @@ msgid "%(n)s photo"
 msgid_plural "%(n)s photos"
 msgstr[0] "사진 %(n)s장"
 
-#: lineagebox/kept.py:746
+#: lineagebox/kept.py:804
 #, python-format
 msgid "%(n)s face"
 msgid_plural "%(n)s faces"
@@ -7426,8 +8048,8 @@ msgstr "그 사람을 찾을 수 없어요"
 #: lineagebox/web/routes/face_checks.py:171 lineagebox/web/routes/faces.py:174
 #: lineagebox/web/routes/faces.py:206 lineagebox/web/routes/historical.py:437
 #: lineagebox/web/routes/photos.py:134 lineagebox/web/routes/photos.py:291
-#: lineagebox/web/routes/places.py:125 lineagebox/web/routes/places.py:189
-#: lineagebox/web/routes/places.py:257 lineagebox/web/routes/private.py:40
+#: lineagebox/web/routes/places.py:125 lineagebox/web/routes/places.py:190
+#: lineagebox/web/routes/places.py:258 lineagebox/web/routes/private.py:40
 #: lineagebox/web/routes/reading.py:101 lineagebox/web/routes/reading.py:120
 #: lineagebox/web/routes/removal.py:34
 #: lineagebox/web/routes/suggested_dates.py:59
@@ -7464,7 +8086,7 @@ msgstr "그 투어를 찾을 수 없어요"
 
 #: lineagebox/web/common.py:321 lineagebox/web/routes/browse.py:94
 #: lineagebox/web/routes/folders.py:28 lineagebox/web/routes/places.py:145
-#: lineagebox/web/routes/places.py:148 lineagebox/web/routes/places.py:238
+#: lineagebox/web/routes/places.py:148 lineagebox/web/routes/places.py:239
 #: lineagebox/web/routes/sharing.py:59 lineagebox/web/routes/uploads.py:214
 msgid "No such folder"
 msgstr "그 폴더를 찾을 수 없어요"
@@ -10432,43 +11054,43 @@ msgstr "그 앨범에는 사진이 없어요"
 msgid "the %(photos)s of “%(album)s”"
 msgstr "“%(album)s” 앨범의 %(photos)s"
 
-#: lineagebox/web/routes/places.py:153
+#: lineagebox/web/routes/places.py:154
 #, python-format
 msgid "the folder %(name)s"
 msgstr "%(name)s 폴더"
 
-#: lineagebox/web/routes/places.py:202
+#: lineagebox/web/routes/places.py:203
 msgid "Saved where it was taken."
 msgstr "찍은 곳을 저장했어요."
 
-#: lineagebox/web/routes/places.py:202 lineagebox/web/routes/places.py:249
+#: lineagebox/web/routes/places.py:203 lineagebox/web/routes/places.py:250
 msgid "Taken off the map."
 msgstr "지도에서 뺐어요."
 
-#: lineagebox/web/routes/places.py:213
+#: lineagebox/web/routes/places.py:214
 msgid "Click the map where they were taken first."
 msgstr "먼저 지도에서 사진을 찍은 곳을 클릭해 주세요."
 
-#: lineagebox/web/routes/places.py:227
+#: lineagebox/web/routes/places.py:228
 #, python-format
 msgid "Took %(photos)s off the map."
 msgstr "%(photos)s을 지도에서 뺐어요."
 
-#: lineagebox/web/routes/places.py:228
+#: lineagebox/web/routes/places.py:229
 #, python-format
 msgid "Saved %(photos)s at %(place)s."
 msgstr "%(photos)s의 위치를 저장했어요: %(place)s."
 
-#: lineagebox/web/routes/places.py:229
+#: lineagebox/web/routes/places.py:230
 #, python-format
 msgid "Saved %(photos)s where they were taken."
 msgstr "%(photos)s의 찍은 곳을 저장했어요."
 
-#: lineagebox/web/routes/places.py:250
+#: lineagebox/web/routes/places.py:251
 msgid "Saved where its photos were taken."
 msgstr "폴더의 사진을 찍은 곳을 저장했어요."
 
-#: lineagebox/web/routes/places.py:259
+#: lineagebox/web/routes/places.py:260
 msgid "Written into the file."
 msgstr "파일에 기록했어요."
 
@@ -16440,6 +17062,12 @@ msgstr "그 뒤 삭제된 계정"
 msgid "No photo is waiting: nobody has suggested removing one."
 msgstr "기다리는 사진이 없어요. 아무도 삭제를 제안하지 않았어요."
 
+#: lineagebox/web/templates/cleanup_turned.html:7
+#, python-format
+msgid "%(n)s face says it is turned"
+msgid_plural "%(n)s faces say it is turned"
+msgstr[0] "얼굴 %(n)s개로 보아 회전된 사진이에요"
+
 #: lineagebox/web/templates/cleanup_turned.html:10
 #, python-format
 msgid "Photo from %(taken_at)s, shown turned"
@@ -20863,6 +21491,12 @@ msgstr "%(name)s의 얼굴을 찾는 중…"
 #, python-format
 msgid "not known: the photos say %(value)s"
 msgstr "알 수 없음. 사진으로 보면: %(value)s"
+
+#: lineagebox/web/templates/person.html:93
+#: lineagebox/web/templates/person.html:173
+#, python-format
+msgid "between %(first)s and %(last)s"
+msgstr "%(first)s년에서 %(last)s년 사이"
 
 #: lineagebox/web/templates/person.html:94
 msgid "not known yet"

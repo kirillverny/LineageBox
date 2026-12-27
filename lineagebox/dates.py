@@ -244,6 +244,16 @@ def box_text(taken_at: str | None, source: str | None = None, date_text: str | N
     return span.text if span else ""
 
 
+def box_date(text: str | None) -> str:
+    """What a date box holds of a photo's date in photo_date's words: say_date's, where photo_date reads the same date
+    back from them, else the words as they are (a Russian "Рождество" is another day than Christmas)."""
+    said = say_date(text)
+    try:
+        return said if photo_date(said) == photo_date(text) else text or ""
+    except Problem:
+        return text or ""
+
+
 # What a holiday's name in _HOLIDAYS says with its year
 _HOLIDAY_YEARS = (N_("Christmas {year}"), N_("Christmas Eve {year}"), N_("New Year's Eve {year}"),
                   N_("New Year's Day {year}"), N_("Easter {year}"), N_("Thanksgiving {year}"), N_("Halloween {year}"),
@@ -251,8 +261,8 @@ _HOLIDAY_YEARS = (N_("Christmas {year}"), N_("Christmas Eve {year}"), N_("New Ye
 
 
 def say_date(text: str | None) -> str:
-    """A photo's date set by hand (Span.text, image.date_text) in the viewer's language, to read only: what is stored
-    and what a date box holds stay in photo_date's words."""
+    """A photo's date set by hand (Span.text, image.date_text) in the viewer's language, to read only (a date
+    box holds box_date); what is stored stays in photo_date's words."""
     if not text or i18n.language() == i18n.ENGLISH:
         return text or ""
     if m := re.fullmatch(r"between (.+) and (.+)", text):

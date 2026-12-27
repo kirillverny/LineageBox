@@ -25,7 +25,7 @@ emptied. Tick the ones to keep and press <b>Keep</b>: cleanup stops suggesting t
       {{ m.tile_img(im, alts) }}
       <a class="open" href="/image/{{ im.id }}" target="_blank" title="{{ _('Open in a new tab') }}" aria-label="{{ _('Open in a new tab') }}">↗</a>
       <span class="badge wide">
-        {%- for b in im.by %}{{ names.get(b.account_id) or _("an account since removed") }}{% if b.reason %}: {{ b.reason }}{% endif %}{% if not loop.last %}<br>{% endif %}{% endfor -%}
+        {%- for b in im.by %}{{ names.get(b.account_id) or _("an account since removed") }}{% if b.reason %}: {{ b.reason|kept }}{% endif %}{% if not loop.last %}<br>{% endif %}{% endfor -%}
       </span>
     </label>
     {%- endfor %}

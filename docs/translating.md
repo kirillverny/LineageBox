@@ -27,7 +27,8 @@ English in every language.
 
 Dates typed into a box are read in English in every language, and also in Russian, Japanese and Korean
 (`lineagebox/date_words.py`). For another language, keep the example dates in a message (*summer 1987*) in English, or
-add its words there first. The words for what someone is to someone else are read in the viewer's language.
+add its words there first. A box shows a date in the viewer's words only where they are read back as the same date.
+The words for what someone is to someone else are read in the viewer's language.
 
 ## The files
 

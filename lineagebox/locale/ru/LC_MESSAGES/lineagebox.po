@@ -656,7 +656,7 @@ msgstr "Не удалось прочитать дату %(date)s. Напишит
 msgid "Photos don't go back before 1800."
 msgstr "Фотографий старше 1800 года не бывает."
 
-#: lineagebox/dates.py:195 lineagebox/events.py:279
+#: lineagebox/dates.py:195 lineagebox/events.py:291
 #, python-format
 msgid "%(date)s hasn't come yet."
 msgstr "Эта дата ещё не наступила: %(date)s."
@@ -666,122 +666,122 @@ msgstr "Эта дата ещё не наступила: %(date)s."
 msgid "Write the year in full: %(a)s, or %(b)s?"
 msgstr "Напишите год полностью: %(a)s или %(b)s?"
 
-#: lineagebox/dates.py:248
+#: lineagebox/dates.py:258
 #, python-brace-format
 msgid "Christmas Eve {year}"
 msgstr "Сочельник, {year}"
 
-#: lineagebox/dates.py:248 lineagebox/memories.py:57
+#: lineagebox/dates.py:258 lineagebox/memories.py:57
 #, python-brace-format
 msgid "Christmas {year}"
 msgstr "Рождество, {year}"
 
-#: lineagebox/dates.py:248 lineagebox/memories.py:60
+#: lineagebox/dates.py:258 lineagebox/memories.py:60
 #, python-brace-format
 msgid "New Year's Eve {year}"
 msgstr "Канун Нового года, {year}"
 
-#: lineagebox/dates.py:249
+#: lineagebox/dates.py:259
 #, python-brace-format
 msgid "New Year's Day {year}"
 msgstr "Новый год, {year}"
 
-#: lineagebox/dates.py:249 lineagebox/memories.py:57
+#: lineagebox/dates.py:259 lineagebox/memories.py:57
 #, python-brace-format
 msgid "Thanksgiving {year}"
 msgstr "День благодарения, {year}"
 
-#: lineagebox/dates.py:249 lineagebox/memories.py:58
+#: lineagebox/dates.py:259 lineagebox/memories.py:58
 #, python-brace-format
 msgid "Easter {year}"
 msgstr "Пасха, {year}"
 
-#: lineagebox/dates.py:249 lineagebox/memories.py:58
+#: lineagebox/dates.py:259 lineagebox/memories.py:58
 #, python-brace-format
 msgid "Halloween {year}"
 msgstr "Хеллоуин, {year}"
 
-#: lineagebox/dates.py:250
+#: lineagebox/dates.py:260
 #, python-brace-format
 msgid "Valentine's Day {year}"
 msgstr "День святого Валентина, {year}"
 
-#: lineagebox/dates.py:250 lineagebox/memories.py:59
+#: lineagebox/dates.py:260 lineagebox/memories.py:59
 #, python-brace-format
 msgid "Fourth of July {year}"
 msgstr "День независимости США, {year}"
 
-#: lineagebox/dates.py:259 lineagebox/events.py:173
+#: lineagebox/dates.py:269 lineagebox/events.py:175
 #, python-brace-format
 msgctxt "a date"
 msgid "between {first} and {last}"
 msgstr "в промежутке: {first} — {last}"
 
-#: lineagebox/dates.py:262 lineagebox/events.py:177
+#: lineagebox/dates.py:272 lineagebox/events.py:179
 #, python-brace-format
 msgctxt "a date"
 msgid "about {date}"
 msgstr "ок. {date}"
 
-#: lineagebox/dates.py:264
+#: lineagebox/dates.py:274
 #, python-brace-format
 msgctxt "a date"
 msgid "early {year}"
 msgstr "начало {year} г."
 
-#: lineagebox/dates.py:264
+#: lineagebox/dates.py:274
 #, python-brace-format
 msgctxt "a date"
 msgid "mid {year}"
 msgstr "середина {year} г."
 
-#: lineagebox/dates.py:265
+#: lineagebox/dates.py:275
 #, python-brace-format
 msgctxt "a date"
 msgid "late {year}"
 msgstr "конец {year} г."
 
-#: lineagebox/dates.py:265 lineagebox/events.py:187
+#: lineagebox/dates.py:275 lineagebox/events.py:189
 #, python-brace-format
 msgctxt "a date"
 msgid "{year}"
 msgstr "{year}"
 
-#: lineagebox/dates.py:266
+#: lineagebox/dates.py:276
 #, python-brace-format
 msgctxt "a date"
 msgid "early {year}s"
 msgstr "начало {year}-х"
 
-#: lineagebox/dates.py:266
+#: lineagebox/dates.py:276
 #, python-brace-format
 msgctxt "a date"
 msgid "mid {year}s"
 msgstr "середина {year}-х"
 
-#: lineagebox/dates.py:267
+#: lineagebox/dates.py:277
 #, python-brace-format
 msgctxt "a date"
 msgid "late {year}s"
 msgstr "конец {year}-х"
 
-#: lineagebox/dates.py:267
+#: lineagebox/dates.py:277
 #, python-brace-format
 msgctxt "a date"
 msgid "{year}s"
 msgstr "{year}-е"
 
-#: lineagebox/dates.py:271 lineagebox/tours.py:52
+#: lineagebox/dates.py:281 lineagebox/tours.py:52
 #, python-brace-format
 msgid "{season} {year}"
 msgstr "{season} {year}"
 
-#: lineagebox/dates.py:296
+#: lineagebox/dates.py:306
 #, python-format
 msgid "%(a)s comes after %(b)s."
 msgstr "%(a)s позже, чем %(b)s."
 
-#: lineagebox/dates.py:315
+#: lineagebox/dates.py:325
 msgid "Early, mid and late go with a year or a decade, like late 1987 or the early 1980s."
 msgstr "Слова early, mid и late ставятся перед годом или десятилетием, например late 1987 или the early 1980s."
 
@@ -1142,143 +1142,143 @@ msgstr "Другие имена"
 msgid "Nickname"
 msgstr "Прозвище"
 
-#: lineagebox/events.py:104
+#: lineagebox/events.py:106
 #, python-format
 msgid "%(a)s comes after %(b)s: put the earlier one first."
 msgstr "%(a)s позже, чем %(b)s: поставьте более раннюю дату первой."
 
-#: lineagebox/events.py:119
+#: lineagebox/events.py:121
 msgid "There was no year 0."
 msgstr "Нулевого года не было."
 
-#: lineagebox/events.py:132
+#: lineagebox/events.py:134
 #, python-format
 msgid "Can't read the date %(date)s. Write it like 1984-06-12, June 1984, 1984 or about 1950."
 msgstr "Не удалось прочитать дату %(date)s. Напишите её так: 1984-06-12, июнь 1984, 1984 или около 1950."
 
-#: lineagebox/events.py:140
+#: lineagebox/events.py:142
 #, python-format
 msgid "There is no %(day)s."
 msgstr "Такого дня нет: %(day)s."
 
-#: lineagebox/events.py:146
+#: lineagebox/events.py:148
 #, python-format
 msgid "There is no month %(month)s."
 msgstr "Такого месяца нет: %(month)s."
 
-#: lineagebox/events.py:174
+#: lineagebox/events.py:176
 #, python-brace-format
 msgctxt "a date"
 msgid "from {first} to {last}"
 msgstr "{first} — {last}"
 
-#: lineagebox/events.py:177
+#: lineagebox/events.py:179
 #, python-brace-format
 msgctxt "a date"
 msgid "estimated {date}"
 msgstr "по оценке: {date}"
 
-#: lineagebox/events.py:178
+#: lineagebox/events.py:180
 #, python-brace-format
 msgctxt "a date"
 msgid "calculated {date}"
 msgstr "по расчёту: {date}"
 
-#: lineagebox/events.py:178 lineagebox/events.py:219
+#: lineagebox/events.py:180 lineagebox/events.py:231
 #, python-brace-format
 msgctxt "a date"
 msgid "before {date}"
 msgstr "до: {date}"
 
-#: lineagebox/events.py:179
+#: lineagebox/events.py:181
 #, python-brace-format
 msgctxt "a date"
 msgid "from {date}"
 msgstr "начало: {date}"
 
-#: lineagebox/events.py:179 lineagebox/events.py:219
+#: lineagebox/events.py:181 lineagebox/events.py:231
 #, python-brace-format
 msgctxt "a date"
 msgid "after {date}"
 msgstr "после: {date}"
 
-#: lineagebox/events.py:180
+#: lineagebox/events.py:182
 #, python-brace-format
 msgctxt "a date"
 msgid "to {date}"
 msgstr "конец: {date}"
 
-#: lineagebox/events.py:245
+#: lineagebox/events.py:257
 #, python-brace-format
 msgctxt "a life event, as Worked as Teacher"
 msgid "{event} {what}"
 msgstr "{event}: {what}"
 
-#: lineagebox/events.py:248
+#: lineagebox/events.py:260
 #, python-brace-format
 msgctxt "a life event, as Married James"
 msgid "{event} {name}"
 msgstr "{event}: {name}"
 
-#: lineagebox/events.py:249
+#: lineagebox/events.py:261
 #, python-brace-format
 msgctxt "a life event, as Divorced from James"
 msgid "{event} from {name}"
 msgstr "{event}: {name}"
 
-#: lineagebox/events.py:250
+#: lineagebox/events.py:262
 #, python-brace-format
 msgctxt "a life event, as Engaged to James"
 msgid "{event} to {name}"
 msgstr "{event}: {name}"
 
-#: lineagebox/events.py:251
+#: lineagebox/events.py:263
 #, python-brace-format
 msgctxt "a life event"
 msgid "{event} with {name}"
 msgstr "{event}: {name}"
 
-#: lineagebox/events.py:264
+#: lineagebox/events.py:276
 msgid "Unknown kind of event."
 msgstr "Неизвестный вид события."
 
-#: lineagebox/events.py:268
+#: lineagebox/events.py:280
 msgid "They are not partners: add the partner first."
 msgstr "Эти люди не указаны как партнёры: сначала добавьте партнёра."
 
-#: lineagebox/events.py:278
+#: lineagebox/events.py:290
 #, python-format
 msgid "%(date)s: a year from 1000 to this one, please."
 msgstr "%(date)s: укажите, пожалуйста, год от 1000 до нынешнего."
 
-#: lineagebox/events.py:287
+#: lineagebox/events.py:299
 msgid "Say what the event was."
 msgstr "Напишите, что это было за событие."
 
-#: lineagebox/events.py:313
+#: lineagebox/events.py:325
 #, python-format
 msgid "That place is too long: %(most)s characters at most."
 msgstr "Название места слишком длинное: не больше %(most)s символов."
 
-#: lineagebox/events.py:314
+#: lineagebox/events.py:326
 #, python-format
 msgid "That description is too long: %(most)s characters at most."
 msgstr "Описание слишком длинное: не больше %(most)s символов."
 
-#: lineagebox/events.py:315
+#: lineagebox/events.py:327
 #, python-format
 msgid "That note is too long: %(most)s characters at most."
 msgstr "Заметка слишком длинная: не больше %(most)s символов."
 
-#: lineagebox/events.py:421 lineagebox/events.py:431
+#: lineagebox/events.py:439 lineagebox/events.py:449
 msgid "Unknown kind of name."
 msgstr "Неизвестный вид имени."
 
-#: lineagebox/events.py:433
+#: lineagebox/events.py:451
 msgid "Give the name."
 msgstr "Укажите имя."
 
-#: lineagebox/events.py:512
+#: lineagebox/events.py:530
 #, python-brace-format
 msgctxt "an age"
 msgid "about {age}"
@@ -4241,7 +4241,7 @@ msgstr "%(name)s: событие «%(event)s» (%(date)s) в возрасте н
 msgid "%(name)s: %(event)s %(date)s, at %(n)s"
 msgstr "%(name)s: событие «%(event)s» (%(date)s) в возрасте %(n)s"
 
-#: lineagebox/kept.py:505 lineagebox/kept.py:754
+#: lineagebox/kept.py:505 lineagebox/kept.py:812
 #, python-format
 msgid "in %(year)s"
 msgstr "%(year)s"
@@ -4335,7 +4335,7 @@ msgstr "Рядом с ним в папке %(photos)s, время съёмки: 
 msgid "Most of the %(photos)s beside it in its folder were taken in %(date)s."
 msgstr "Рядом с ним в папке %(photos)s, большинство снято: %(date)s."
 
-#: lineagebox/kept.py:526 lineagebox/kept.py:756
+#: lineagebox/kept.py:526 lineagebox/kept.py:814
 #, python-format
 msgid "%(year)s and %(other)s"
 msgstr "%(year)s и %(other)s"
@@ -4410,649 +4410,1271 @@ msgstr "файлы %(format)s здесь изменить нельзя, толь
 msgid "LineageBox needs ExifTool to change photo files, and it isn't installed here"
 msgstr "для изменения файлов фото нужна программа ExifTool, а здесь она не установлена"
 
+#: lineagebox/kept.py:543
+msgid "only one face says so"
+msgstr "судя только по одному лицу"
+
+#: lineagebox/kept.py:544
+msgid "the AI thinks it is the right way up"
+msgstr "ИИ считает, что фото стоит правильно"
+
+#: lineagebox/kept.py:545
+#, python-format
+msgid "smaller copy (%(share)s of the pixels)"
+msgstr "уменьшенная копия (%(share)s пикселей)"
+
+#: lineagebox/kept.py:546
+msgid "same picture, same size"
+msgstr "тот же снимок того же размера"
+
 #: lineagebox/kept.py:547
+msgid "the JPEG"
+msgstr "файл JPEG"
+
+#: lineagebox/kept.py:548
+msgid "the RAW file"
+msgstr "файл RAW"
+
+#: lineagebox/kept.py:549
+msgid "no camera date"
+msgstr "нет даты камеры"
+
+#: lineagebox/kept.py:550
+msgid "is cut short"
+msgstr "обрывается на середине"
+
+#: lineagebox/kept.py:551
+msgid "is cut short, before its picture"
+msgstr "обрывается ещё до начала изображения"
+
+#: lineagebox/kept.py:552
+msgid "isn't a JPEG any more"
+msgstr "это больше не JPEG"
+
+#: lineagebox/kept.py:553
+#, python-format
+msgid "has a blank stretch of %(size)s KB in its picture, as a failing disk leaves"
+msgstr "в изображении пустой участок (%(size)s КБ), какой оставляет неисправный диск"
+
+#: lineagebox/kept.py:554
+#, python-format
+msgid "doesn't decode (%(error)s)"
+msgstr "не открывается (%(error)s)"
+
+#: lineagebox/kept.py:555
+#, python-format
+msgid "can't be read (%(error)s)"
+msgstr "не читается (%(error)s)"
+
+#: lineagebox/kept.py:556
+#, python-format
+msgid "changed, and can't be read whole since: %(why)s"
+msgstr "изменился, и с тех пор не читается целиком: %(why)s"
+
+#: lineagebox/kept.py:557
+msgid "its bytes changed since it was cataloged, though its size and date didn't"
+msgstr "содержимое изменилось после внесения в каталог, хотя размер и дата прежние"
+
+#: lineagebox/kept.py:558
+msgid "on its photo page"
+msgstr "на странице фото"
+
+#: lineagebox/kept.py:559
+msgid "on Suggested dates"
+msgstr "в «Предложенных датах»"
+
+#: lineagebox/kept.py:560
+msgid "removed on Suggested dates"
+msgstr "удалено в «Предложенных датах»"
+
+#: lineagebox/kept.py:561
+msgid "papers and documents"
+msgstr "бумаги и документы"
+
+#: lineagebox/kept.py:562
+msgid "screens and screenshots"
+msgstr "экраны и снимки экрана"
+
+#: lineagebox/kept.py:563
+msgid "wiring, parts and repairs"
+msgstr "проводка, детали и ремонт"
+
+#: lineagebox/kept.py:564
+#, python-format
+msgid "a document of the kind %(what)s"
+msgstr "документ: %(what)s"
+
+#: lineagebox/kept.py:565
+msgid "passport or id"
+msgstr "паспорт или удостоверение"
+
+#: lineagebox/kept.py:566
+msgid "money or tax paper"
+msgstr "финансовый или налоговый документ"
+
+#: lineagebox/kept.py:567
+msgid "a number set out like a Social Security number"
+msgstr "число, похожее на номер социального страхования США"
+
+#: lineagebox/kept.py:568
+msgid "a number set out like a bank card's"
+msgstr "число, похожее на номер банковской карты"
+
+#: lineagebox/kept.py:569
+msgid "the words Social Security"
+msgstr "слова Social Security"
+
+#: lineagebox/kept.py:570
+msgid "a driver's license's words"
+msgstr "слова, как на водительском удостоверении"
+
+#: lineagebox/kept.py:571
+msgid "a date of birth"
+msgstr "дата рождения"
+
+#: lineagebox/kept.py:576
+msgid "driver's license"
+msgstr "водительское удостоверение"
+
+#: lineagebox/kept.py:576
+msgid "drivers license"
+msgstr "водительское удостоверение"
+
+#: lineagebox/kept.py:576
+msgid "driver license"
+msgstr "водительское удостоверение"
+
+#: lineagebox/kept.py:576
+msgid "driver's licence"
+msgstr "водительское удостоверение"
+
+#: lineagebox/kept.py:577
+msgid "driving licence"
+msgstr "водительское удостоверение"
+
+#: lineagebox/kept.py:577
+msgid "id card"
+msgstr "удостоверение личности"
+
+#: lineagebox/kept.py:577
+msgid "identification card"
+msgstr "удостоверение личности"
+
+#: lineagebox/kept.py:577
+msgid "identity card"
+msgstr "удостоверение личности"
+
+#: lineagebox/kept.py:577
+msgid "photo id"
+msgstr "удостоверение с фотографией"
+
+#: lineagebox/kept.py:578
+msgid "state id"
+msgstr "удостоверение, выданное штатом"
+
+#: lineagebox/kept.py:578
+msgid "passport"
+msgstr "паспорт"
+
+#: lineagebox/kept.py:578
+msgid "social security card"
+msgstr "карта социального страхования"
+
+#: lineagebox/kept.py:578
+msgid "social security number"
+msgstr "номер социального страхования"
+
+#: lineagebox/kept.py:578
+msgid "green card"
+msgstr "грин-карта"
+
+#: lineagebox/kept.py:579
+msgid "permanent resident card"
+msgstr "карта постоянного жителя"
+
+#: lineagebox/kept.py:579
+msgid "military id"
+msgstr "военное удостоверение"
+
+#: lineagebox/kept.py:579
+msgid "student id"
+msgstr "студенческий билет"
+
+#: lineagebox/kept.py:579
+msgid "credit card"
+msgstr "кредитная карта"
+
+#: lineagebox/kept.py:579
+msgid "debit card"
+msgstr "дебетовая карта"
+
+#: lineagebox/kept.py:580
+msgid "bank card"
+msgstr "банковская карта"
+
+#: lineagebox/kept.py:580
+msgid "bank statement"
+msgstr "банковская выписка"
+
+#: lineagebox/kept.py:580
+msgid "checkbook"
+msgstr "чековая книжка"
+
+#: lineagebox/kept.py:580
+msgid "check book"
+msgstr "чековая книжка"
+
+#: lineagebox/kept.py:580
+msgid "personal check"
+msgstr "личный чек"
+
+#: lineagebox/kept.py:580
+msgid "bank check"
+msgstr "банковский чек"
+
+#: lineagebox/kept.py:581
+msgid "cheque"
+msgstr "банковский чек"
+
+#: lineagebox/kept.py:581
+msgid "pay stub"
+msgstr "расчётный листок"
+
+#: lineagebox/kept.py:581
+msgid "paystub"
+msgstr "расчётный листок"
+
+#: lineagebox/kept.py:581
+msgid "payslip"
+msgstr "расчётный листок"
+
+#: lineagebox/kept.py:581
+msgid "pay slip"
+msgstr "расчётный листок"
+
+#: lineagebox/kept.py:581
+msgid "tax return"
+msgstr "налоговая декларация"
+
+#: lineagebox/kept.py:581
+msgid "tax form"
+msgstr "налоговая форма"
+
+#: lineagebox/kept.py:582
+msgid "tax forms"
+msgstr "налоговые формы"
+
+#: lineagebox/kept.py:582
+msgid "w-2"
+msgstr "форма W-2"
+
+#: lineagebox/kept.py:582
+msgid "w2 form"
+msgstr "форма W-2"
+
+#: lineagebox/kept.py:582
+msgid "1099"
+msgstr "форма 1099"
+
+#: lineagebox/kept.py:582
+msgid "form 1040"
+msgstr "форма 1040"
+
+#: lineagebox/kept.py:582
+msgid "account number"
+msgstr "номер счёта"
+
+#: lineagebox/kept.py:583
+msgid "routing number"
+msgstr "код банка"
+
+#: lineagebox/kept.py:583
+msgid "password"
+msgstr "пароль"
+
+#: lineagebox/kept.py:583
+msgid "pin number"
+msgstr "ПИН-код"
+
+#: lineagebox/kept.py:583
+msgid "insurance card"
+msgstr "карта страхования"
+
+#: lineagebox/kept.py:583
+msgid "health insurance"
+msgstr "медицинская страховка"
+
+#: lineagebox/kept.py:584
+msgid "medicare card"
+msgstr "карта Medicare"
+
+#: lineagebox/kept.py:584
+msgid "medicaid card"
+msgstr "карта Medicaid"
+
+#: lineagebox/kept.py:584
+msgid "medical record"
+msgstr "медицинский документ"
+
+#: lineagebox/kept.py:584
+msgid "medical records"
+msgstr "медицинские документы"
+
+#: lineagebox/kept.py:584
+msgid "lab results"
+msgstr "результаты анализов"
+
+#: lineagebox/kept.py:585
+msgid "lab report"
+msgstr "результаты анализов"
+
+#: lineagebox/kept.py:585
+msgid "test results"
+msgstr "результаты анализов"
+
+#: lineagebox/kept.py:585
+msgid "blood test"
+msgstr "анализ крови"
+
+#: lineagebox/kept.py:585
+msgid "vaccination card"
+msgstr "карта прививок"
+
+#: lineagebox/kept.py:585
+msgid "vaccination record"
+msgstr "сведения о прививках"
+
+#: lineagebox/kept.py:586
+msgid "immunization record"
+msgstr "сведения о прививках"
+
+#: lineagebox/kept.py:586
+msgid "immunization records"
+msgstr "сведения о прививках"
+
+#: lineagebox/kept.py:586
+msgid "prescription"
+msgstr "рецепт врача"
+
+#: lineagebox/kept.py:586
+msgid "hospital bill"
+msgstr "счёт из больницы"
+
+#: lineagebox/kept.py:587
+msgid "hospital statement"
+msgstr "выписка по счёту из больницы"
+
+#: lineagebox/kept.py:587
+msgid "hospital account"
+msgstr "больничный счёт"
+
+#: lineagebox/kept.py:587
+msgid "medical bill"
+msgstr "счёт за лечение"
+
+#: lineagebox/kept.py:587
+msgid "medical bills"
+msgstr "счета за лечение"
+
+#: lineagebox/kept.py:587
+msgid "medical expenses"
+msgstr "расходы на лечение"
+
+#: lineagebox/kept.py:588
+msgid "doctor's bill"
+msgstr "счёт от врача"
+
+#: lineagebox/kept.py:588
+msgid "discharge summary"
+msgstr "выписка из больницы"
+
+#: lineagebox/kept.py:588
+msgid "birth certificate"
+msgstr "свидетельство о рождении"
+
+#: lineagebox/kept.py:588
+msgid "certificate of birth"
+msgstr "свидетельство о рождении"
+
+#: lineagebox/kept.py:589
+msgid "certificate of live birth"
+msgstr "свидетельство о рождении"
+
+#: lineagebox/kept.py:589
+msgid "marriage certificate"
+msgstr "свидетельство о браке"
+
+#: lineagebox/kept.py:589
+msgid "marriage license"
+msgstr "разрешение на брак"
+
+#: lineagebox/kept.py:589
+msgid "adoption papers"
+msgstr "документы об усыновлении"
+
+#: lineagebox/kept.py:590
+msgid "adoption decree"
+msgstr "решение об усыновлении"
+
+#: lineagebox/kept.py:590
+msgid "adoption certificate"
+msgstr "свидетельство об усыновлении"
+
+#: lineagebox/kept.py:590
+msgid "receipt"
+msgstr "чек"
+
+#: lineagebox/kept.py:590
+msgid "receipts"
+msgstr "чеки"
+
+#: lineagebox/kept.py:590
+msgid "invoice"
+msgstr "счёт"
+
+#: lineagebox/kept.py:590
+msgid "paperwork"
+msgstr "бумаги"
+
+#: lineagebox/kept.py:591
+msgid "printed page"
+msgstr "печатная страница"
+
+#: lineagebox/kept.py:591
+msgid "printed document"
+msgstr "печатный документ"
+
+#: lineagebox/kept.py:591
+msgid "document"
+msgstr "документ"
+
+#: lineagebox/kept.py:591
+msgid "documents"
+msgstr "документы"
+
+#: lineagebox/kept.py:591
+msgid "handwritten note"
+msgstr "рукописная записка"
+
+#: lineagebox/kept.py:592
+msgid "sticky note"
+msgstr "клейкий листок"
+
+#: lineagebox/kept.py:592
+msgid "whiteboard"
+msgstr "маркерная доска"
+
+#: lineagebox/kept.py:592
+msgid "business card"
+msgstr "визитка"
+
+#: lineagebox/kept.py:592
+msgid "price tag"
+msgstr "ценник"
+
+#: lineagebox/kept.py:592
+msgid "instruction manual"
+msgstr "инструкция"
+
+#: lineagebox/kept.py:593
+msgid "user manual"
+msgstr "руководство пользователя"
+
+#: lineagebox/kept.py:593
+msgid "shipping label"
+msgstr "транспортная этикетка"
+
+#: lineagebox/kept.py:593
+msgid "packing slip"
+msgstr "упаковочный лист"
+
+#: lineagebox/kept.py:593
+msgid "bill of sale"
+msgstr "договор купли-продажи"
+
+#: lineagebox/kept.py:593
+msgid "screenshot"
+msgstr "снимок экрана"
+
+#: lineagebox/kept.py:594
+msgid "computer screen"
+msgstr "экран компьютера"
+
+#: lineagebox/kept.py:594
+msgid "laptop screen"
+msgstr "экран ноутбука"
+
+#: lineagebox/kept.py:594
+msgid "phone screen"
+msgstr "экран телефона"
+
+#: lineagebox/kept.py:594
+msgid "tablet screen"
+msgstr "экран планшета"
+
+#: lineagebox/kept.py:594
+msgid "tv screen"
+msgstr "экран телевизора"
+
+#: lineagebox/kept.py:595
+msgid "television screen"
+msgstr "экран телевизора"
+
+#: lineagebox/kept.py:595
+msgid "monitor showing"
+msgstr "на мониторе"
+
+#: lineagebox/kept.py:595
+msgid "monitor displaying"
+msgstr "на мониторе"
+
+#: lineagebox/kept.py:595
+msgid "screen showing"
+msgstr "на экране"
+
+#: lineagebox/kept.py:596
+msgid "screen displaying"
+msgstr "на экране"
+
+#: lineagebox/kept.py:596
+msgid "error message"
+msgstr "сообщение об ошибке"
+
+#: lineagebox/kept.py:596
+msgid "blue screen"
+msgstr "синий экран"
+
+#: lineagebox/kept.py:596
+msgid "wiring"
+msgstr "проводка"
+
+#: lineagebox/kept.py:596
+msgid "exposed wires"
+msgstr "оголённые провода"
+
+#: lineagebox/kept.py:597
+msgid "circuit board"
+msgstr "печатная плата"
+
+#: lineagebox/kept.py:597
+msgid "circuit boards"
+msgstr "печатные платы"
+
+#: lineagebox/kept.py:597
+msgid "electrical panel"
+msgstr "электрощит"
+
+#: lineagebox/kept.py:597
+msgid "electrical box"
+msgstr "электрическая коробка"
+
+#: lineagebox/kept.py:597
+msgid "electrical outlet"
+msgstr "розетка"
+
+#: lineagebox/kept.py:598
+msgid "breaker box"
+msgstr "щиток с автоматами"
+
+#: lineagebox/kept.py:598
+msgid "breaker panel"
+msgstr "щиток с автоматами"
+
+#: lineagebox/kept.py:598
+msgid "fuse box"
+msgstr "щиток с предохранителями"
+
+#: lineagebox/kept.py:598
+msgid "junction box"
+msgstr "распределительная коробка"
+
+#: lineagebox/kept.py:598
+msgid "serial number"
+msgstr "серийный номер"
+
+#: lineagebox/kept.py:599
+msgid "model number"
+msgstr "номер модели"
+
+#: lineagebox/kept.py:599
+msgid "barcode"
+msgstr "штрихкод"
+
+#: lineagebox/kept.py:599
+msgid "server rack"
+msgstr "серверная стойка"
+
+#: lineagebox/kept.py:599
+msgid "water heater"
+msgstr "водонагреватель"
+
+#: lineagebox/kept.py:599
+msgid "furnace"
+msgstr "отопительный котёл"
+
+#: lineagebox/kept.py:599
+msgid "thermostat"
+msgstr "термостат"
+
+#: lineagebox/kept.py:600
+msgid "plumbing"
+msgstr "водопровод"
+
+#: lineagebox/kept.py:600
+msgid "water damage"
+msgstr "следы протечки"
+
+#: lineagebox/kept.py:600
+msgid "disassembled"
+msgstr "в разобранном виде"
+
+#: lineagebox/kept.py:600
+msgid "internal components"
+msgstr "внутренние детали"
+
+#: lineagebox/kept.py:605
 #, python-format
 msgid "Only the one name %(name)s is known about them, and nothing in their family agrees."
 msgstr "О человеке известно только одно имя, %(name)s, и в семье ничего не совпадает."
 
-#: lineagebox/kept.py:548
+#: lineagebox/kept.py:606
 #, python-format
 msgid "Here they are only %(name)s, and nothing in their family agrees."
 msgstr "Здесь указано только %(name)s, и в семье ничего не совпадает."
 
-#: lineagebox/kept.py:549
+#: lineagebox/kept.py:607
 #, python-format
 msgid "In the file, %(name)s's %(kin)s is %(other)s (%(ours)s here); here, %(person)s's %(kin)s is %(parent)s."
 msgstr "В файле %(kin)s (для кого: %(name)s) — %(other)s (здесь %(ours)s); здесь %(kin)s (для кого: %(person)s) — %(parent)s."
 
-#: lineagebox/kept.py:550
+#: lineagebox/kept.py:608
 #, python-format
 msgid "Here, %(person)s is %(name)s's %(kin)s; in the file, %(other)s's %(kin)s is %(parent)s."
 msgstr "Здесь %(person)s — %(kin)s (для кого: %(name)s); в файле %(kin)s (для кого: %(other)s) — %(parent)s."
 
-#: lineagebox/kept.py:551
+#: lineagebox/kept.py:609
 #, python-format
 msgid "Born in %(year)s here, and in %(other)s in the file."
 msgstr "Год рождения здесь %(year)s, а в файле %(other)s."
 
-#: lineagebox/kept.py:552
+#: lineagebox/kept.py:610
 #, python-format
 msgid "The file says born in %(year)s, but here %(why)s."
 msgstr "В файле год рождения %(year)s, но здесь %(why)s."
 
-#: lineagebox/kept.py:553
+#: lineagebox/kept.py:611
 #, python-format
 msgid "Born in %(year)s here, but in the file %(why)s."
 msgstr "Здесь год рождения %(year)s, но в файле %(why)s."
 
-#: lineagebox/kept.py:554
+#: lineagebox/kept.py:612
 #, python-format
 msgid "their %(kin)s %(name)s was born in %(year)s"
 msgstr "%(kin)s, %(name)s, — %(year)s года рождения"
 
-#: lineagebox/kept.py:555
+#: lineagebox/kept.py:613
 #, python-format
 msgid "they are in photos from %(year)s"
 msgstr "есть фото с этим человеком %(year)s года"
 
-#: lineagebox/kept.py:556
+#: lineagebox/kept.py:614
 #, python-format
 msgid "they died in %(year)s"
 msgstr "год смерти %(year)s"
 
-#: lineagebox/kept.py:557
+#: lineagebox/kept.py:615
 #, python-format
 msgid "%(person)s is in photos from %(year)s, named by hand, after the file says they died (%(other)s)."
 msgstr "%(person)s: есть подписанные вручную фото %(year)s года, а по файлу год смерти %(other)s."
 
-#: lineagebox/kept.py:558
+#: lineagebox/kept.py:616
 #, python-format
 msgid "%(person)s is in photos from %(year)s, named by hand, before the file says they were born (%(other)s)."
 msgstr "%(person)s: есть подписанные вручную фото %(year)s года, а по файлу год рождения %(other)s."
 
-#: lineagebox/kept.py:559
+#: lineagebox/kept.py:617
 #, python-format
 msgid "Here, %(name)s is %(person)s's descendant, and the file makes them %(other)s's parent."
 msgstr "Здесь %(name)s — потомок (предок: %(person)s), а по файлу это родитель (ребёнок: %(other)s)."
 
-#: lineagebox/kept.py:560
+#: lineagebox/kept.py:618
 #, python-format
 msgid "Here, %(name)s is %(person)s's ancestor, and the file makes them %(other)s's child."
 msgstr "Здесь %(name)s — предок (потомок: %(person)s), а по файлу это ребёнок (родитель: %(other)s)."
 
-#: lineagebox/kept.py:561
+#: lineagebox/kept.py:619
 #, python-format
 msgid "Here, %(a)s and %(b)s are %(how)s, and the file makes them a couple."
 msgstr "Здесь %(a)s и %(b)s — %(how)s, а по файлу это пара."
 
-#: lineagebox/kept.py:562
+#: lineagebox/kept.py:620
 msgid "parent and child"
 msgstr "родитель и ребёнок"
 
-#: lineagebox/kept.py:563
+#: lineagebox/kept.py:621
 msgid "grandparent and grandchild"
 msgstr "бабушка или дедушка и внук или внучка"
 
-#: lineagebox/kept.py:564
+#: lineagebox/kept.py:622
 msgid "brother and sister"
 msgstr "брат и сестра"
 
-#: lineagebox/kept.py:565
+#: lineagebox/kept.py:623
 msgid "close relatives"
 msgstr "близкие родственники"
 
-#: lineagebox/kept.py:566
+#: lineagebox/kept.py:624
 #, python-format
 msgid "%(person)s is also chosen for %(names)s in the file."
 msgstr "%(person)s: выбрано и для других в файле: %(names)s."
 
-#: lineagebox/kept.py:567
+#: lineagebox/kept.py:625
 #, python-format
 msgid "Found through the family, not by name: %(why)s."
 msgstr "Найдено по семье, а не по имени: %(why)s."
 
-#: lineagebox/kept.py:568
+#: lineagebox/kept.py:626
 #, python-format
 msgid "%(n)s people in the file are called %(name)s: check that this one is %(person)s."
 msgstr "В файле есть однофамильцы с именем %(name)s, всего %(n)s: проверьте, что это %(person)s."
 
-#: lineagebox/kept.py:569
+#: lineagebox/kept.py:627
 #, python-format
 msgid "Here, %(person)s's partners are %(names)s; in the file, %(name)s's are %(others)s."
 msgstr "Партнёры здесь (%(person)s): %(names)s; в файле (%(name)s): %(others)s."
 
-#: lineagebox/kept.py:570
+#: lineagebox/kept.py:628
 #, python-format
 msgid "%(person)s's %(kin)s here is %(name)s, with the same first name as %(other)s"
 msgstr "здесь %(kin)s (для кого: %(person)s) — %(name)s, имя то же, что у %(other)s"
 
-#: lineagebox/kept.py:571
+#: lineagebox/kept.py:629
 #, python-format
 msgid "the only %(kin)s %(person)s has here is %(name)s"
 msgstr "здесь один %(kin)s (для кого: %(person)s): %(name)s"
 
-#: lineagebox/kept.py:572
+#: lineagebox/kept.py:630
 #, python-format
 msgid "%(event)s: %(fact)s here, %(other_fact)s in the file."
 msgstr "%(event)s: здесь %(fact)s, в файле %(other_fact)s."
 
-#: lineagebox/kept.py:573
+#: lineagebox/kept.py:631
 #, python-format
 msgid "%(event)s (%(a)s and %(b)s): %(fact)s here, %(other_fact)s in the file."
 msgstr "%(event)s (%(a)s и %(b)s): здесь %(fact)s, в файле %(other_fact)s."
 
-#: lineagebox/kept.py:574
+#: lineagebox/kept.py:632
 #, python-format
 msgid "%(person)s is %(sex)s here, and %(was_sex)s in the file."
 msgstr "%(person)s: пол здесь %(sex)s, а в файле %(was_sex)s."
 
-#: lineagebox/kept.py:575
+#: lineagebox/kept.py:633
 #, python-format
 msgid "Here they are called %(person)s, and in the file %(name)s."
 msgstr "Здесь имя %(person)s, а в файле %(name)s."
 
-#: lineagebox/kept.py:576
+#: lineagebox/kept.py:634
 #, python-format
 msgid "%(person)s's %(kin)s here is %(parent)s; the file gives %(name)s."
 msgstr "Здесь %(kin)s (для кого: %(person)s) — %(parent)s; в файле %(name)s."
 
-#: lineagebox/kept.py:577
+#: lineagebox/kept.py:635
 #, python-format
 msgid "%(person)s is chosen for %(names)s now."
 msgstr "%(person)s: сейчас выбрано для %(names)s."
 
-#: lineagebox/kept.py:578
+#: lineagebox/kept.py:636
 #, python-format
 msgid "%(names)s in the file fit %(person)s here as well as each other."
 msgstr "%(names)s из файла одинаково подходят: %(person)s."
 
-#: lineagebox/kept.py:579
+#: lineagebox/kept.py:637
 #, python-format
 msgid "%(why)s. Not made by itself: %(reason)s"
 msgstr "%(why)s. Автоматически не связано: %(reason)s"
 
-#: lineagebox/kept.py:580
+#: lineagebox/kept.py:638
 msgid "the same person (same UID)"
 msgstr "тот же человек (тот же UID)"
 
-#: lineagebox/kept.py:581
+#: lineagebox/kept.py:639
 msgid "same UID"
 msgstr "тот же UID"
 
-#: lineagebox/kept.py:582
+#: lineagebox/kept.py:640
 msgid "nobody here like them"
 msgstr "здесь нет никого похожего"
 
-#: lineagebox/kept.py:583
+#: lineagebox/kept.py:641
 msgid "you said they are someone else"
 msgstr "вы отметили, что это другой человек"
 
-#: lineagebox/kept.py:584
+#: lineagebox/kept.py:642
 #, python-format
 msgid "same name (%(name)s)"
 msgstr "то же имя (%(name)s)"
 
-#: lineagebox/kept.py:585
+#: lineagebox/kept.py:643
 #, python-format
 msgid "only the one name '%(word)s' is the same as '%(name)s'"
 msgstr "совпадает только одно имя «%(word)s»: «%(name)s»"
 
-#: lineagebox/kept.py:586
+#: lineagebox/kept.py:644
 #, python-format
 msgid "same first name and surname as %(name)s"
 msgstr "те же имя и фамилия: %(name)s"
 
-#: lineagebox/kept.py:587
+#: lineagebox/kept.py:645
 #, python-format
 msgid "name '%(word)s' ≈ '%(name)s'"
 msgstr "имя «%(word)s» ≈ «%(name)s»"
 
-#: lineagebox/kept.py:588
+#: lineagebox/kept.py:646
 #, python-format
 msgid ", but one is %(a)s, the other %(b)s"
 msgstr ", но один %(a)s, другой %(b)s"
 
-#: lineagebox/kept.py:589
+#: lineagebox/kept.py:647
 #, python-format
 msgid ", but only one is %(a)s"
 msgstr ", но %(a)s только один"
 
-#: lineagebox/kept.py:590
+#: lineagebox/kept.py:648
 #, python-format
 msgid ", born %(year)s"
 msgstr ", год рождения %(year)s"
 
-#: lineagebox/kept.py:591
+#: lineagebox/kept.py:649
 msgid ", born the same day"
 msgstr ", тот же день рождения"
 
-#: lineagebox/kept.py:592
+#: lineagebox/kept.py:650
 #, python-format
 msgid ", and %(relatives)s match"
 msgstr ", и совпадают %(relatives)s"
 
-#: lineagebox/kept.py:593
+#: lineagebox/kept.py:651
 #, python-format
 msgid ", and %(relatives)s have the same first names"
 msgstr ", и одинаковы имена: %(relatives)s"
 
-#: lineagebox/kept.py:594
+#: lineagebox/kept.py:652
 msgid "parents"
 msgstr "родители"
 
-#: lineagebox/kept.py:595 lineagebox/tours.py:691
+#: lineagebox/kept.py:653 lineagebox/tours.py:691
 #: lineagebox/web/templates/tour_wizard.html:36
 msgid "children"
 msgstr "дети"
 
-#: lineagebox/kept.py:596 lineagebox/tours.py:690
+#: lineagebox/kept.py:654 lineagebox/tours.py:690
 #: lineagebox/web/templates/tour_wizard.html:36
 msgid "partners"
 msgstr "партнёры"
 
-#: lineagebox/kept.py:597
+#: lineagebox/kept.py:655
 msgid "children and parents"
 msgstr "дети и родители"
 
-#: lineagebox/kept.py:598
+#: lineagebox/kept.py:656
 msgid "children and partners"
 msgstr "дети и партнёры"
 
-#: lineagebox/kept.py:599
+#: lineagebox/kept.py:657
 msgid "parents and partners"
 msgstr "родители и партнёры"
 
-#: lineagebox/kept.py:600
+#: lineagebox/kept.py:658
 msgid "children and parents and partners"
 msgstr "дети, родители и партнёры"
 
-#: lineagebox/kept.py:601
+#: lineagebox/kept.py:659
 msgid "; but two others in the file fit them as well"
 msgstr "; но в файле подходят и двое других"
 
-#: lineagebox/kept.py:602
+#: lineagebox/kept.py:660
 #, python-format
 msgid "; %(names)s in the file fit as well"
 msgstr "; из файла подходят и другие: %(names)s"
 
-#: lineagebox/kept.py:603
+#: lineagebox/kept.py:661
 #, python-format
 msgid "%(name)s: %(sex)s, as in the file (was %(was_sex)s)"
 msgstr "%(name)s: пол %(sex)s, как в файле (было: %(was_sex)s)"
 
-#: lineagebox/kept.py:604
+#: lineagebox/kept.py:662
 #, python-format
 msgid "%(name)s: the file says %(sex)s, here %(was_sex)s (kept)"
 msgstr "%(name)s: в файле пол %(sex)s, здесь %(was_sex)s (оставлено)"
 
-#: lineagebox/kept.py:605
+#: lineagebox/kept.py:663
 #, python-format
 msgid "%(name)s: the file has another life story, “%(text)s” (the one here kept)"
 msgstr "%(name)s: в файле другое жизнеописание, «%(text)s» (оставлено здешнее)"
 
-#: lineagebox/kept.py:606
+#: lineagebox/kept.py:664
 #, python-format
 msgid "%(name)s: the group “%(group)s”. %(why)s"
 msgstr "%(name)s: группа «%(group)s». %(why)s"
 
-#: lineagebox/kept.py:607
+#: lineagebox/kept.py:665
 #, python-format
 msgid "%(name)s: %(event)s %(date)s in the file, %(ourdate)s here (kept)"
 msgstr "%(name)s: %(event)s: в файле %(date)s, здесь %(ourdate)s (оставлено)"
 
-#: lineagebox/kept.py:608
+#: lineagebox/kept.py:666
 #, python-format
 msgid ". Its note in the file: “%(text)s”"
 msgstr ". Заметка в файле: «%(text)s»"
 
-#: lineagebox/kept.py:609
+#: lineagebox/kept.py:667
 #, python-format
 msgid "%(name)s: %(event)s %(date)s, as in the file (was %(ourdate)s)"
 msgstr "%(name)s: %(event)s: %(date)s, как в файле (было: %(ourdate)s)"
 
-#: lineagebox/kept.py:610
+#: lineagebox/kept.py:668
 #, python-format
 msgid "%(name)s: %(event)s in %(place)s, as in the file (was %(other)s)"
 msgstr "%(name)s: %(event)s: место %(place)s, как в файле (было: %(other)s)"
 
-#: lineagebox/kept.py:611
+#: lineagebox/kept.py:669
 #, python-format
 msgid "%(name)s: %(event)s in %(place)s in the file, %(ours)s here (kept)"
 msgstr "%(name)s: %(event)s: место в файле %(place)s, здесь %(ours)s (оставлено)"
 
-#: lineagebox/kept.py:612
+#: lineagebox/kept.py:670
 #, python-format
 msgid "%(names)s: added as former partners, since one of them has another current partner here"
 msgstr "%(names)s: добавлены как бывшие партнёры, потому что у одного из них здесь есть другой партнёр"
 
-#: lineagebox/kept.py:613
+#: lineagebox/kept.py:671
 #, python-format
 msgid "%(name)s: %(parent)s not linked as a parent, as chosen"
 msgstr "%(name)s: %(parent)s не добавлено в родители, как вы выбрали"
 
-#: lineagebox/kept.py:614
+#: lineagebox/kept.py:672
 #, python-format
 msgid "%(name)s: %(parent)s as a parent in place of %(other)s, as chosen"
 msgstr "%(name)s: родитель теперь %(parent)s вместо %(other)s, как вы выбрали"
 
-#: lineagebox/kept.py:615
+#: lineagebox/kept.py:673
 #, python-format
 msgid "Of a family with no couple in the file: %(text)s"
 msgstr "О семье, для которой в файле нет пары: %(text)s"
 
-#: lineagebox/kept.py:616
+#: lineagebox/kept.py:674
 msgid "nobody in the tree like them"
 msgstr "в древе нет никого похожего"
 
-#: lineagebox/kept.py:617
+#: lineagebox/kept.py:675
 #, python-format
 msgid "%(person)s's %(kin)s in the tree, %(name)s"
 msgstr "в древе это %(kin)s (для кого: %(person)s), %(name)s"
 
-#: lineagebox/kept.py:618
+#: lineagebox/kept.py:676
 #, python-format
 msgid "%(person)s's %(kin)s in the tree"
 msgstr "в древе это %(kin)s (для кого: %(person)s)"
 
-#: lineagebox/kept.py:619
+#: lineagebox/kept.py:677
 #, python-format
 msgid "%(kin)s of %(person)s in the tree, %(name)s"
 msgstr "в древе это тот, для кого %(person)s — %(kin)s: %(name)s"
 
-#: lineagebox/kept.py:620
+#: lineagebox/kept.py:678
 #, python-format
 msgid "%(kin)s of %(person)s in the tree"
 msgstr "в древе это тот, для кого %(person)s — %(kin)s"
 
-#: lineagebox/kept.py:621
+#: lineagebox/kept.py:679
 #, python-format
 msgid "the only %(kin)s of %(person)s in the tree, %(name)s, by another first name"
 msgstr "в древе это единственный %(kin)s (для кого: %(person)s), %(name)s, но имя другое"
 
-#: lineagebox/kept.py:622
+#: lineagebox/kept.py:680
 #, python-format
 msgid "; but the tree has them as %(person)s's %(kin)s"
 msgstr "; но в древе это %(kin)s (для кого: %(person)s)"
 
-#: lineagebox/kept.py:623
+#: lineagebox/kept.py:681
 #, python-format
 msgid ", and the tree has them as %(relations)s"
 msgstr ", и в древе указана та же связь: %(relations)s"
 
-#: lineagebox/kept.py:624 lineagebox/web/templates/family_read_review.html:98
+#: lineagebox/kept.py:682 lineagebox/web/templates/family_read_review.html:98
 msgid "added from this"
 msgstr "добавлено отсюда"
 
-#: lineagebox/kept.py:625
+#: lineagebox/kept.py:683
 #, python-format
 msgid "Add %(name)s"
 msgstr "Добавить: %(name)s"
 
-#: lineagebox/kept.py:626
+#: lineagebox/kept.py:684
 #, python-format
 msgid " (born %(name)s)"
 msgstr " (при рождении %(name)s)"
 
-#: lineagebox/kept.py:627
+#: lineagebox/kept.py:685
 #, python-format
 msgid " (called %(name)s)"
 msgstr " (зовут %(name)s)"
 
-#: lineagebox/kept.py:628
+#: lineagebox/kept.py:686
 msgid "The surname is worked out from the family"
 msgstr "Фамилия определена по семье"
 
-#: lineagebox/kept.py:629
+#: lineagebox/kept.py:687
 msgid "The birth name is worked out from the family"
 msgstr "Фамилия при рождении определена по семье"
 
-#: lineagebox/kept.py:630
+#: lineagebox/kept.py:688
 #, python-format
 msgid "%(name)s is male"
 msgstr "%(name)s: пол мужской"
 
-#: lineagebox/kept.py:631
+#: lineagebox/kept.py:689
 #, python-format
 msgid "%(name)s is female"
 msgstr "%(name)s: пол женский"
 
-#: lineagebox/kept.py:632
+#: lineagebox/kept.py:690
 msgid "The text has them living, and the tree as having died: check this is the same person."
 msgstr "По тексту человек жив, а в древе отмечена смерть: проверьте, тот ли это человек."
 
-#: lineagebox/kept.py:633
+#: lineagebox/kept.py:691
 #, python-format
 msgid "Goes with \"%(text)s\": %(why)s"
 msgstr "Связано с «%(text)s»: %(why)s"
 
-#: lineagebox/kept.py:634
+#: lineagebox/kept.py:692
 #, python-format
 msgid "Full name: %(name)s"
 msgstr "Полное имя: %(name)s"
 
-#: lineagebox/kept.py:635
+#: lineagebox/kept.py:693
 #, python-format
 msgid "Also known as %(name)s"
 msgstr "Другое имя: %(name)s"
 
-#: lineagebox/kept.py:636
+#: lineagebox/kept.py:694
 #, python-format
 msgid "Also known as: %(name)s"
 msgstr "Другое имя: %(name)s"
 
-#: lineagebox/kept.py:637
+#: lineagebox/kept.py:695
 #, python-format
 msgid "Married name: %(name)s"
 msgstr "Имя в браке: %(name)s"
 
-#: lineagebox/kept.py:638
+#: lineagebox/kept.py:696
 #, python-format
 msgid "Birth name: %(name)s"
 msgstr "Имя при рождении: %(name)s"
 
-#: lineagebox/kept.py:639
+#: lineagebox/kept.py:697
 #, python-format
 msgid "Nickname: %(name)s"
 msgstr "Прозвище: %(name)s"
 
-#: lineagebox/kept.py:640
+#: lineagebox/kept.py:698
 #, python-format
 msgid "The text calls them %(name)s"
 msgstr "В тексте имя %(name)s"
 
-#: lineagebox/kept.py:641
+#: lineagebox/kept.py:699
 #, python-format
 msgid "The text spells the surname %(name)s"
 msgstr "В тексте фамилия написана так: %(name)s"
 
-#: lineagebox/kept.py:642
+#: lineagebox/kept.py:700
 #, python-format
 msgid "the tree has %(fact)s"
 msgstr "в древе: %(fact)s"
 
-#: lineagebox/kept.py:643
+#: lineagebox/kept.py:701
 msgid "no date or place"
 msgstr "нет ни даты, ни места"
 
-#: lineagebox/kept.py:644 lineagebox/web/templates/cleanup_similar.html:78
+#: lineagebox/kept.py:702 lineagebox/web/templates/cleanup_similar.html:78
 msgid "no date"
 msgstr "без даты"
 
-#: lineagebox/kept.py:645
+#: lineagebox/kept.py:703
 #, python-format
 msgid "%(event)s: %(fact)s"
 msgstr "%(event)s: %(fact)s"
 
-#: lineagebox/kept.py:646
+#: lineagebox/kept.py:704
 #, python-format
 msgid "%(event)s in %(place)s"
 msgstr "%(event)s: %(place)s"
 
-#: lineagebox/kept.py:647
+#: lineagebox/kept.py:705
 #, python-format
 msgid "%(name)s died %(died)s"
 msgstr "%(name)s: смерть, %(died)s"
 
-#: lineagebox/kept.py:648
+#: lineagebox/kept.py:706
 #, python-format
 msgid "%(name)s has died"
 msgstr "%(name)s: отмечена смерть"
 
-#: lineagebox/kept.py:649
+#: lineagebox/kept.py:707
 msgid "Worked out from their age when they died"
 msgstr "Рассчитано по возрасту на момент смерти"
 
-#: lineagebox/kept.py:650
+#: lineagebox/kept.py:708
 msgid "the text doesn't say how they are related"
 msgstr "в тексте не сказано, кем они приходятся"
 
-#: lineagebox/kept.py:651
+#: lineagebox/kept.py:709
 #, python-format
 msgid "%(person)s's %(kin)s: the text doesn't say whose child or partner they are"
 msgstr "%(kin)s (для кого: %(person)s): в тексте не сказано, чей это ребёнок или партнёр"
 
-#: lineagebox/kept.py:652
+#: lineagebox/kept.py:710
 #, python-format
 msgid "%(name)s is %(person)s's %(kin)s"
 msgstr "%(name)s — %(kin)s (для кого: %(person)s)"
 
-#: lineagebox/kept.py:653
+#: lineagebox/kept.py:711
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child by birth"
 msgstr "в древе %(name)s — ребёнок по рождению (родитель: %(person)s)"
 
-#: lineagebox/kept.py:654
+#: lineagebox/kept.py:712
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child by adoption"
 msgstr "в древе %(name)s — усыновлённый ребёнок (родитель: %(person)s)"
 
-#: lineagebox/kept.py:655
+#: lineagebox/kept.py:713
 #, python-format
 msgid "the tree has %(name)s as %(person)s's child fostered"
 msgstr "в древе %(name)s — приёмный ребёнок (родитель: %(person)s)"
 
-#: lineagebox/kept.py:656
+#: lineagebox/kept.py:714
 #, python-format
 msgid "the tree has %(name)s as %(person)s's %(kin)s"
 msgstr "в древе %(name)s — %(kin)s (для кого: %(person)s)"
 
-#: lineagebox/kept.py:657
+#: lineagebox/kept.py:715
 #, python-format
 msgid "the tree has %(name)s as his %(kin)s"
 msgstr "в древе его %(kin)s — %(name)s"
 
-#: lineagebox/kept.py:658
+#: lineagebox/kept.py:716
 #, python-format
 msgid "the tree has %(name)s as her %(kin)s"
 msgstr "в древе её %(kin)s — %(name)s"
 
-#: lineagebox/kept.py:659
+#: lineagebox/kept.py:717
 #, python-format
 msgid "the tree has %(name)s as their %(kin)s"
 msgstr "в древе %(kin)s этого человека — %(name)s"
 
-#: lineagebox/kept.py:660
+#: lineagebox/kept.py:718
 #, python-format
 msgid "the text gives %(person)s %(name)s as %(kin)s"
 msgstr "в тексте %(name)s — %(kin)s (для кого: %(person)s)"
 
-#: lineagebox/kept.py:661
+#: lineagebox/kept.py:719
 #, python-format
 msgid "the tree already has two parents for %(name)s"
 msgstr "в древе уже есть два родителя: %(name)s"
 
-#: lineagebox/kept.py:662
+#: lineagebox/kept.py:720
 #, python-format
 msgid "%(a)s and %(b)s were together"
 msgstr "%(a)s и %(b)s были вместе"
 
-#: lineagebox/kept.py:663
+#: lineagebox/kept.py:721
 msgid "the tree has them as former partners"
 msgstr "в древе они бывшие партнёры"
 
-#: lineagebox/kept.py:664
+#: lineagebox/kept.py:722
 #, python-format
 msgid "The text calls them %(person)s's %(kin)s"
 msgstr "В тексте это %(kin)s (для кого: %(person)s)"
 
-#: lineagebox/kept.py:665
+#: lineagebox/kept.py:723
 #, python-format
 msgid "%(person)s's parent's son-in-law, with %(person)s's surname"
 msgstr "Зять родителя, фамилия та же: %(person)s"
 
-#: lineagebox/kept.py:666
+#: lineagebox/kept.py:724
 #, python-format
 msgid "%(person)s's partner since is %(name)s"
 msgstr "Партнёр с тех пор (%(person)s): %(name)s"
 
-#: lineagebox/kept.py:667
+#: lineagebox/kept.py:725
 #, python-format
 msgid "the tree has %(name)s as %(person)s's partner now"
 msgstr "в древе нынешний партнёр (%(person)s): %(name)s"
 
-#: lineagebox/kept.py:668
+#: lineagebox/kept.py:726
 #, python-format
 msgid "%(person)s's %(kin)s"
 msgstr "%(kin)s (для кого: %(person)s)"
 
-#: lineagebox/kept.py:669
+#: lineagebox/kept.py:727
 #, python-format
 msgid "%(a)s and %(b)s married %(fact)s"
 msgstr "%(a)s и %(b)s: свадьба, %(fact)s"
 
-#: lineagebox/kept.py:670
+#: lineagebox/kept.py:728
 #, python-format
 msgid "%(change)s: only with %(others)s"
 msgstr "%(change)s: только вместе с: %(others)s"
 
-#: lineagebox/kept.py:671
+#: lineagebox/kept.py:729
 msgid "the text has them as a friend"
 msgstr "в тексте это друг или подруга"
 
-#: lineagebox/kept.py:672
+#: lineagebox/kept.py:730
 #, python-format
 msgid "the text has it only as %(name)s's surname"
 msgstr "в тексте это только фамилия (%(name)s)"
 
-#: lineagebox/kept.py:673
+#: lineagebox/kept.py:731
 #, python-format
 msgid "%(kin)s of %(person)s"
 msgstr "тот, для кого %(person)s — %(kin)s"
 
-#: lineagebox/kept.py:674
+#: lineagebox/kept.py:732
 msgid "sure"
 msgstr "точно"
 
-#: lineagebox/kept.py:675
+#: lineagebox/kept.py:733
 msgid "likely"
 msgstr "вероятно"
 
-#: lineagebox/kept.py:676 lineagebox/web/templates/family_import.html:42
+#: lineagebox/kept.py:734 lineagebox/web/templates/family_import.html:42
 msgid "unsure"
 msgstr "под вопросом"
 
-#: lineagebox/kept.py:677 lineagebox/web/templates/family_import.html:42
+#: lineagebox/kept.py:735 lineagebox/web/templates/family_import.html:42
 #: lineagebox/web/templates/family_read_review.html:6
 msgid "new"
 msgstr "ещё не в древе"
 
-#: lineagebox/kept.py:678
+#: lineagebox/kept.py:736
 msgid "chosen"
 msgstr "выбрано"
 
-#: lineagebox/kept.py:679
+#: lineagebox/kept.py:737
 msgid "family"
 msgstr "по семье"
 
-#: lineagebox/kept.py:680
+#: lineagebox/kept.py:738
 msgid "ai"
 msgstr "ИИ"
 
-#: lineagebox/kept.py:681
+#: lineagebox/kept.py:739
 msgid "uid"
 msgstr "UID"
 
-#: lineagebox/kept.py:742 lineagebox/memories.py:262 lineagebox/tours.py:534
+#: lineagebox/kept.py:800 lineagebox/memories.py:262 lineagebox/tours.py:534
 #: lineagebox/web/common.py:652
 #: lineagebox/web/templates/cleanup_camera_clock.html:101
 #: lineagebox/web/templates/cleanup_camera_clock.html:137
@@ -5065,7 +5687,7 @@ msgstr[0] "%(n)s фотография"
 msgstr[1] "%(n)s фотографии"
 msgstr[2] "%(n)s фотографий"
 
-#: lineagebox/kept.py:746
+#: lineagebox/kept.py:804
 #, python-format
 msgid "%(n)s face"
 msgid_plural "%(n)s faces"
@@ -7470,8 +8092,8 @@ msgstr "Такого человека нет"
 #: lineagebox/web/routes/face_checks.py:171 lineagebox/web/routes/faces.py:174
 #: lineagebox/web/routes/faces.py:206 lineagebox/web/routes/historical.py:437
 #: lineagebox/web/routes/photos.py:134 lineagebox/web/routes/photos.py:291
-#: lineagebox/web/routes/places.py:125 lineagebox/web/routes/places.py:189
-#: lineagebox/web/routes/places.py:257 lineagebox/web/routes/private.py:40
+#: lineagebox/web/routes/places.py:125 lineagebox/web/routes/places.py:190
+#: lineagebox/web/routes/places.py:258 lineagebox/web/routes/private.py:40
 #: lineagebox/web/routes/reading.py:101 lineagebox/web/routes/reading.py:120
 #: lineagebox/web/routes/removal.py:34
 #: lineagebox/web/routes/suggested_dates.py:59
@@ -7508,7 +8130,7 @@ msgstr "Такого показа нет"
 
 #: lineagebox/web/common.py:321 lineagebox/web/routes/browse.py:94
 #: lineagebox/web/routes/folders.py:28 lineagebox/web/routes/places.py:145
-#: lineagebox/web/routes/places.py:148 lineagebox/web/routes/places.py:238
+#: lineagebox/web/routes/places.py:148 lineagebox/web/routes/places.py:239
 #: lineagebox/web/routes/sharing.py:59 lineagebox/web/routes/uploads.py:214
 msgid "No such folder"
 msgstr "Такой папки нет"
@@ -10508,43 +11130,43 @@ msgstr "В этом альбоме нет фото"
 msgid "the %(photos)s of “%(album)s”"
 msgstr "%(photos)s из альбома «%(album)s»"
 
-#: lineagebox/web/routes/places.py:153
+#: lineagebox/web/routes/places.py:154
 #, python-format
 msgid "the folder %(name)s"
 msgstr "папка %(name)s"
 
-#: lineagebox/web/routes/places.py:202
+#: lineagebox/web/routes/places.py:203
 msgid "Saved where it was taken."
 msgstr "Место съёмки сохранено."
 
-#: lineagebox/web/routes/places.py:202 lineagebox/web/routes/places.py:249
+#: lineagebox/web/routes/places.py:203 lineagebox/web/routes/places.py:250
 msgid "Taken off the map."
 msgstr "Убрано с карты."
 
-#: lineagebox/web/routes/places.py:213
+#: lineagebox/web/routes/places.py:214
 msgid "Click the map where they were taken first."
 msgstr "Сначала щёлкните на карте место съёмки."
 
-#: lineagebox/web/routes/places.py:227
+#: lineagebox/web/routes/places.py:228
 #, python-format
 msgid "Took %(photos)s off the map."
 msgstr "Убрано с карты: %(photos)s."
 
-#: lineagebox/web/routes/places.py:228
+#: lineagebox/web/routes/places.py:229
 #, python-format
 msgid "Saved %(photos)s at %(place)s."
 msgstr "Место сохранено (%(place)s): %(photos)s."
 
-#: lineagebox/web/routes/places.py:229
+#: lineagebox/web/routes/places.py:230
 #, python-format
 msgid "Saved %(photos)s where they were taken."
 msgstr "Место съёмки сохранено: %(photos)s."
 
-#: lineagebox/web/routes/places.py:250
+#: lineagebox/web/routes/places.py:251
 msgid "Saved where its photos were taken."
 msgstr "Место съёмки фото из папки сохранено."
 
-#: lineagebox/web/routes/places.py:259
+#: lineagebox/web/routes/places.py:260
 msgid "Written into the file."
 msgstr "Записано в файл."
 
@@ -16694,6 +17316,14 @@ msgstr "удалённый с тех пор аккаунт"
 msgid "No photo is waiting: nobody has suggested removing one."
 msgstr "Ничего не ждёт решения: никто не предлагал удалить фото."
 
+#: lineagebox/web/templates/cleanup_turned.html:7
+#, python-format
+msgid "%(n)s face says it is turned"
+msgid_plural "%(n)s faces say it is turned"
+msgstr[0] "Судя по лицам, фото повёрнуто: %(n)s лицо"
+msgstr[1] "Судя по лицам, фото повёрнуто: %(n)s лица"
+msgstr[2] "Судя по лицам, фото повёрнуто: %(n)s лиц"
+
 #: lineagebox/web/templates/cleanup_turned.html:10
 #, python-format
 msgid "Photo from %(taken_at)s, shown turned"
@@ -21207,6 +21837,12 @@ msgstr "Идёт поиск лиц: %(name)s…"
 #, python-format
 msgid "not known: the photos say %(value)s"
 msgstr "неизвестно; судя по фото: %(value)s"
+
+#: lineagebox/web/templates/person.html:93
+#: lineagebox/web/templates/person.html:173
+#, python-format
+msgid "between %(first)s and %(last)s"
+msgstr "между %(first)s и %(last)s"
 
 #: lineagebox/web/templates/person.html:94
 msgid "not known yet"

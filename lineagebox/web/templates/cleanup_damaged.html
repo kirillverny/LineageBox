@@ -19,7 +19,7 @@ the originals by the worker, once a day.{% endtrans %}</p>
       <label class="pick"><input type="checkbox" name="image" value="{{ f.id }}" aria-label="{{ f.path }}">
         <img src="/t/{{ f.sha256 }}" alt="" width="96" height="96" loading="lazy"></label>
       <span><a href="/image/{{ f.image_id }}">{{ f.path }}</a>
-        <span class="hint">{{ f.damage }}{% if f.good_copies %} · {% trans count=f.good_copies %}{{ count }} good copy elsewhere{% pluralize %}{{ count }} good copies elsewhere{% endtrans %}{% else %} · {% trans %}the only copy{% endtrans %}{% endif %}</span></span>
+        <span class="hint">{{ f.damage|kept }}{% if f.good_copies %} · {% trans count=f.good_copies %}{{ count }} good copy elsewhere{% pluralize %}{{ count }} good copies elsewhere{% endtrans %}{% else %} · {% trans %}the only copy{% endtrans %}{% endif %}</span></span>
       <button type="button" class="quiet" data-api="/api/damaged/ok" data-body='{{ {"image_ids": [f.id]}|tojson }}' data-remove="#d{{ f.id }}">{% trans %}Fine as it is{% endtrans %}</button>
     </li>
     {%- endfor %}
