@@ -37,7 +37,7 @@ versions can't open the updated one.
 
 - **Back to the faces you skipped.** Name faces has three more buttons at the top: **Skipped**, **You don't know** and
   **You asked the family** hold the faces you left without a name, to answer about whenever you like. A face skipped
-  waits there, not in the queue again. **Log of answers** (for admins) lists every answer about a face with its
+  waits there, not in the queue again. **Stop asking the family** takes your question back. **Log of answers** (for admins) lists every answer about a face with its
   picture: tap it to answer again, or press **Undo**. Don't know and Ask the family can be undone too
   ([naming faces](docs/user-guide.md#naming-faces)).
 

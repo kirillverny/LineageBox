@@ -134,7 +134,9 @@ some of them blurry.)
   stops asking you about it; **Ask the family** puts it on everyone's Home under **Who is this?**.
 - **Changed your mind?** The buttons **Skipped**, **You don't know** and **You asked the family** at the top hold the
   faces you left without a name (with family accounts, each their own): open one to go through them and answer. They
-  aren't asked about in the queue, nor counted in **All**. **Log of answers**, for admins, is Cleanup → Recent changes
+  aren't asked about in the queue, nor counted in **All**. **Stop asking the family**, on a face you asked about, takes
+  the question off everyone's Home and puts the face under **You don't know**; **Don't know** alone leaves the family
+  asked. **Log of answers**, for admins, is Cleanup → Recent changes
   with only the answers about faces: each shows the faces it was about, to tap and answer again, and **Undo**, for 90
   days. A group set aside with **Don't know them** comes back whole with its Undo there. Faces skipped are under
   **Skipped** rather than in the log.

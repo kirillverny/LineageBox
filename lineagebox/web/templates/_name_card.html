@@ -178,6 +178,9 @@
       {%- if card.how == "open" and not card.asked %}
       <button type="button" class="quiet" data-answer="skip" data-url="/api/faces/{{ f.id }}/ask"{% if not kept %} data-skip-face="{{ f.id }}"{% endif %} data-alone
               title="{{ _("Don't know them? Ask the family: the face goes on Home for everyone who sees this photo") }}">{% trans %}Ask the family{% endtrans %}</button>
+      {%- elif card.asked and card.asked.mine and card.how in ("open", "suggested") %}
+      <button type="button" class="quiet" data-answer="done" data-url="/api/faces/{{ f.id }}/unask" data-alone
+              title="{{ _("Take your question back: the face leaves everyone's Home, and goes under You don't know") }}">{% trans %}Stop asking the family{% endtrans %}</button>
       {%- endif %}
       {%- if p.video %}
       <button type="button" class="quiet" data-answer="done" data-url="/api/images/{{ f.image_id }}/ignore-unnamed" data-alone
