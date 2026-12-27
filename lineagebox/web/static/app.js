@@ -1160,7 +1160,7 @@ async function suggestNames(input) {
   const names = (p) => [p.name, ...p.also.split(" · ")];
   if (list && text && !list.some((p) => names(p).some((n) => fold(n) === fold(text)))) {
     const added = Object.assign(document.createElement("li"), {
-      className: "new", textContent: `${found.length ? t("Or someone new") : t("Someone new")}: “${text}”` });
+      className: "new", textContent: (found.length ? t("Or someone new") : t("Someone new")) + `: “${text}”` });
     added.addEventListener("click", () => {
       closeNames();
       useName(input);

@@ -158,6 +158,14 @@ msgstr[0] "写真{n}枚"
 msgid "no photos yet"
 msgstr "写真はまだありません"
 
+#: lineagebox/web/static/app.js:1163
+msgid "Or someone new"
+msgstr "または新しい人"
+
+#: lineagebox/web/static/app.js:1163
+msgid "Someone new"
+msgstr "新しい人"
+
 #: lineagebox/web/static/app.js:1383
 msgid "Music off"
 msgstr "音楽オフ"

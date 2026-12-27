@@ -160,6 +160,14 @@ msgstr[2] "{n} фотографий"
 msgid "no photos yet"
 msgstr "фото пока нет"
 
+#: lineagebox/web/static/app.js:1163
+msgid "Or someone new"
+msgstr "Или новый человек"
+
+#: lineagebox/web/static/app.js:1163
+msgid "Someone new"
+msgstr "Новый человек"
+
 #: lineagebox/web/static/app.js:1383
 msgid "Music off"
 msgstr "Музыка выключена"

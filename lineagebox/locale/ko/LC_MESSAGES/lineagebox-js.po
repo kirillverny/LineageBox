@@ -158,6 +158,14 @@ msgstr[0] "사진 {n}장"
 msgid "no photos yet"
 msgstr "아직 사진 없음"
 
+#: lineagebox/web/static/app.js:1163
+msgid "Or someone new"
+msgstr "또는 새 사람"
+
+#: lineagebox/web/static/app.js:1163
+msgid "Someone new"
+msgstr "새 사람"
+
 #: lineagebox/web/static/app.js:1383
 msgid "Music off"
 msgstr "음악 끄기"
