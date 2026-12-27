@@ -64,9 +64,9 @@ def link_person(person_id: int, body: LinkBody, v=Depends(viewer), c=Depends(con
 
     def link():
         other = existing or people.person_id(w, body.name, body.name_id, seen_people(v), added_by(v))
-        family.link(w, person_id, body.word, other, with_parent, seen_people(v), as_typed=body.checked)
+        family.link(w, person_id, word, other, with_parent, seen_people(v), as_typed=body.checked)
 
-    with changes.tracking(w, v, "family", f"Added {body.name} as {name}'s {body.word}",
+    with changes.tracking(w, v, "family", f"Added {body.name} as {name}'s {word}",
                           family_spec(v, person_id, with_parent, existing)):
         link()
     return {}

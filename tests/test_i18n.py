@@ -280,6 +280,26 @@ def test_a_family_word_picked_in_a_language_is_understood(lang):
         assert kin_words.entered("godfather") == "godfather"
 
 
+@pytest.mark.parametrize("lang, sister, grandmother", [
+    ("ru", "Сестра", "бабушка"), ("ru", "старшая сестра", "бабуля"), ("ja", "姉妹", "祖母"), ("ko", "자매", "할머니")])
+def test_a_relative_added_in_a_language_is_in_the_tree(con, cfg, family, lang, sister, grandmother):
+    """The word typed on someone's page makes the link it says, not a label of its own; one that is worked out is
+    refused in the same language."""
+    c, cora = TestClient(webapp.create_app(cfg), client=LAN), family["people"]["Cora"]
+    add = lambda word, name: c.post(f"/api/people/{cora}/link", json={"word": word, "name": name},  # noqa: E731
+                                    headers={"accept-language": lang, **APP})
+    assert add(sister, "Zelda").json() == {}
+    zelda = con.execute("SELECT id, sex FROM person WHERE name = 'Zelda'").fetchone()
+    assert zelda["sex"] == "female"
+    assert con.execute("SELECT 1 FROM sibling WHERE min(a, b) = ? AND max(a, b) = ?",
+                       sorted((cora, zelda["id"]))).fetchone()
+    assert not con.execute("SELECT 1 FROM relation WHERE person_id = ?", (zelda["id"],)).fetchone()
+
+    refused = add(grandmother, "Yvonne")
+    assert refused.status_code == 400 and "randmother" not in refused.json()["detail"]
+    assert not con.execute("SELECT 1 FROM person WHERE name = 'Yvonne'").fetchone()
+
+
 # ---- what comes from the code ---------------------------------------------------------------------------------------
 
 def test_a_problem_is_answered_in_the_language(family, cfg):
