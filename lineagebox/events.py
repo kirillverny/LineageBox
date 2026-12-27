@@ -428,10 +428,25 @@ def split_name(name: str) -> tuple[str, str | None]:
     return " ".join(words[:start]), " ".join(words[start:])
 
 
-def first_name(name: str) -> str:
-    """What someone is called in a few words: "Anna" for Anna Van Dyke. A Chinese, Japanese or Korean name has the
-    surname first and often no space to tell it by, so it is said whole."""
-    return name if _SURNAME_FIRST.match(name) else (name.split() or [name])[0]
+def first_name(person) -> str:
+    """What someone (their name, given_name and surname) is called in a few words: "Anna" for Anna Van Dyke, and the
+    given names whole where the surname is written first (Нара Анна Петровна: Анна Петровна). A name that isn't those
+    parts, as in another language, may start with the surname, so it is said whole; so is a Chinese, Japanese or
+    Korean one, which often has no space to tell the surname by."""
+    name, given, surname = (" ".join((person[k] or "").split()) for k in ("name", "given_name", "surname"))
+    if given and surname and name.casefold() == f"{surname} {given}".casefold():
+        return given
+    first = (name.split() or [""])[0]
+    if _SURNAME_FIRST.match(name) or (given and first.casefold() != given.split()[0].casefold()):
+        return name
+    return first
+
+
+def first_names(con: sqlite3.Connection, ids) -> dict[int, str]:
+    """first_name of each of these people, as the connection reads their names (wording.py)."""
+    return {r["id"]: first_name(r) for r in con.execute(
+        "SELECT id, name, given_name, surname FROM person WHERE id IN (SELECT value FROM json_each(?))",
+        (json.dumps(list(ids)),))}
 
 
 def set_name_parts(con: sqlite3.Connection, pid: int, given: str, surname: str, name_type: str) -> None:

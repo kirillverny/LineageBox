@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from lineagebox import db, people, tagging
+from lineagebox import db, events, people, tagging
 from lineagebox.ingest import ingest
 from lineagebox.scan import scan
 from lineagebox.web import app as webapp
@@ -68,6 +68,19 @@ def test_person_id_by_pick_name_and_among(con):
     assert a3 not in (a1, a2)
     with pytest.raises(people.Problem):
         people.person_id(con, "  ")
+
+
+def test_another_name_typed_is_whoever_has_it(con):
+    kostya, sasha, other = (people.person_id(con, n) for n in ("Константин Им", "Александр Им", "Александра Ли"))
+    for pid, name in ((kostya, "Костя"), (sasha, "Саша"), (other, "Саша")):
+        events.add_name(con, pid, name, "nickname")
+    assert {people.person_id(con, n) for n in ("Костя", "костя", "константин им")} == {kostya}
+    with pytest.raises(people.Problem, match="2 people are called Саша"):  # so whoever typed it picks one
+        people.person_id(con, "Саша")
+    assert people.person_id(con, "Саша", among={sasha}) == sasha  # a member sees one of them
+    assert people.existing_person_id(con, "Костя", among={sasha}) is None
+    named = con.execute("INSERT INTO person(name) VALUES ('Саша')").lastrowid
+    assert people.person_id(con, "Саша") == named  # someone's own name goes before another's nickname
 
 
 def test_rename_merges_only_when_asked_and_unambiguous(con):

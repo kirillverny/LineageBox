@@ -6,7 +6,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from lineagebox import accounts, comments, i18n, kin_words, people, search, settings, wording
+from lineagebox import accounts, comments, events, i18n, kin_words, people, search, settings, wording
 from lineagebox.web import app as webapp
 from tests import family_fixture as fx
 from tests.conftest import LAN
@@ -90,8 +90,24 @@ def test_a_name_in_another_language_is_shortened_as_it_is_written(home, fam, con
     con.execute("UPDATE person SET name = 'Cora Miller', given_name = 'Cora', surname = 'Miller' WHERE id = ?", (cora,))
     con.commit()
     post(home, f"/api/people/{cora}/wording", {"name:ru": "Кора Миллер", "name:ja": "三浦 花"})
-    for headers, called in (({}, "Cora"), (RU, "Кора"), (JA, "三浦 花")):  # the surname comes first in Japanese
-        assert f"+ Add to {called}'s page" in home.get(f"/person/{cora}", headers=headers).text
+    def called(headers):
+        return re.search(r"\+ Add to (.*?)'s page", home.get(f"/person/{cora}", headers=headers).text)[1]
+    # another language's name may have the surname first: whole
+    assert [called(h) for h in ({}, RU, JA)] == ["Cora", "Кора Миллер", "三浦 花"]
+    con.execute("UPDATE person SET name = 'Хак Пе Им', given_name = 'Хак Пе', surname = 'Им' WHERE id = ?", (cora,))
+    con.commit()
+    post(home, f"/api/people/{cora}/wording", {"name:ru": "Им Хак Пе"})
+    assert called(RU) == "Хак Пе"  # the parts say which is the surname
+    for url in (f"/home/person/{cora}", f"/person/{cora}"):
+        assert "Им's" not in home.get(url, headers=RU).text
+
+
+@pytest.mark.parametrize("name, given, surname, called", [
+    ("Anna Van Dyke", "Anna", "Van Dyke", "Anna"), ("Dyke Anna Mae", "Anna Mae", "Dyke", "Anna Mae"),
+    ("Grandpa", "Grandpa", None, "Grandpa"), ("Grandpa Joe", "Joseph", "Baker", "Grandpa Joe"),
+    ("三浦 花", "花", "三浦", "花"), ("三浦花", "三浦花", None, "三浦花"), ("Rex", None, None, "Rex")])
+def test_what_someone_is_called_for_short(name, given, surname, called):
+    assert events.first_name({"name": name, "given_name": given, "surname": surname}) == called
 
 
 def test_a_caption_in_other_languages(home, fam, con):

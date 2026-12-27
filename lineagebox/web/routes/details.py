@@ -131,7 +131,7 @@ def add_to_group(person_id: int, body: GroupBody, v=Depends(viewer), c=Depends(c
     kin = people.group_family(c, person_id, body.name)
     group = people.group_name(c, body.name)
     if body.also is None and kin:
-        first = person["name"].split()[0] if person["name"].split() else person["name"]
+        first = events.first_name(person)
         return {"choose": {
             "title": gettext("Put %(name)s's family in %(group)s too?") % {"name": first, "group": group},
             "text": gettext("They are %(name)s's family and aren't in %(group)s yet. Untick anyone who isn't.") % {
@@ -248,7 +248,7 @@ def add_name(person_id: int, body: OtherNameBody, v=Depends(viewer), c=Depends(c
         raise HTTPException(404, "No such person")
     whole = None if body.checked else events.whole_name(c, person_id, body.name, body.type)
     if whole:
-        word, first = body.name.strip(), person["name"].split()[0]
+        word, first = body.name.strip(), events.first_name(person)
         return {"choose": {
             "title": gettext("%(name)s's whole %(kind)s?") % {
                 "name": first, "kind": gettext(events.NAME_TYPES[body.type]).lower()},

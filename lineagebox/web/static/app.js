@@ -1091,7 +1091,8 @@ document.addEventListener("focusin", async (e) => {
 // with their face, years and photos, so that two people of the same name can be told apart. A click or a tap on one
 // uses it at once (useName), and so does Enter on one picked with ↓ ↑; Tab takes it and moves on; Esc closes. Enter
 // with none picked, or "Or someone new" at the foot of the list, uses the name as typed: someone new, unless it is
-// someone's whole name. The list stays in sight on a phone, over its box when the keyboard leaves no room under it.
+// someone's whole name or other name. The list stays in sight on a phone, over its box when the keyboard leaves no
+// room under it.
 function fold(text) { return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
 const nameBox = { input: null, box: null, found: [], on: -1 };
 let everyone = null; // fetched when a name box is first used, and again after any change
@@ -1156,7 +1157,8 @@ async function suggestNames(input) {
     });
     box.append(li);
   });
-  if (list && text && !found.some((p) => fold(p.name) === fold(text))) {
+  const names = (p) => [p.name, ...p.also.split(" · ")];
+  if (list && text && !list.some((p) => names(p).some((n) => fold(n) === fold(text)))) {
     const added = Object.assign(document.createElement("li"), {
       className: "new", textContent: `${found.length ? t("Or someone new") : t("Someone new")}: “${text}”` });
     added.addEventListener("click", () => {

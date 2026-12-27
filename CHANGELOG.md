@@ -41,6 +41,12 @@ versions can't open the updated one.
   picture: tap it to answer again, or press **Undo**. Don't know and Ask the family can be undone too
   ([naming faces](docs/user-guide.md#naming-faces)).
 
+### Updated
+
+- **A nickname typed in a name box is the person who has it.** So is any other name of theirs, where it used to add
+  someone new; when several people have it, you are asked to pick one. Pages also call people by their given name, not
+  their surname, where the surname is written first.
+
 ## 1.17.0 (2026-12-24)
 
 **Catalog update** (migrations 052 to 059).

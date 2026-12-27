@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from lineagebox import (access, catalog, changes, documents, family, historical, introductions, life, moments,
+from lineagebox import (access, catalog, changes, documents, events, family, historical, introductions, life, moments,
                         paper_cards, paper_reading, paper_search, papers, search, wording)
 from lineagebox.folders import FolderIndex
 from lineagebox.i18n import gettext, ngettext
@@ -226,7 +226,8 @@ def historical_timeline(request: Request, theme: str = Query("", max_length=20),
         return "/historical/timeline?" + urlencode({k: x for k, x in q.items() if x})
 
     return page(request, "historical_timeline.html", nav="historical", eras=eras, themes=moments.counts(found),
-                theme=theme, lines=found["lines"], whose=chosen, direct=direct, link=link, current="timeline")
+                theme=theme, lines=found["lines"], first_names=events.first_names(c, lines.values()), whose=chosen,
+                direct=direct, link=link, current="timeline")
 
 
 def _surname(name: str) -> str:
