@@ -90,6 +90,9 @@ ORDER.append("removal_suggestion")
 # The family's words in other languages (wording.py)
 KEYS["wording"] = ("id",)
 ORDER.append("wording")
+# Answers about a face that leave it unnamed: the family asked who it is, and Don't know (web/routes/home.py)
+KEYS.update(face_question=("face_id",), face_question_skip=("face_id", "account_id"))
+ORDER += ["face_question", "face_question_skip"]
 # the tables whose rows are numbered as they come: one a change added has a number above the largest before it
 NUMBERED = ("person", "tag", "event", "person_name", "citation", "share", "comment", "source", "source_citation",
             "tree_media", "story", "album", "camera_clock", "back_scan", "wording")
@@ -405,17 +408,33 @@ def albums_in(con: sqlite3.Connection, change_ids: list[int]) -> set[int]:
     return found - {None}
 
 
-def recent(con: sqlite3.Connection, limit: int = 300, members_only: bool = False) -> list[dict]:
+def faces_in(con: sqlite3.Connection, change_ids: list[int]) -> dict[int, list[int]]:
+    """The faces each of these answers about faces was given for, of those still in the catalog."""
+    found: dict[int, list[int]] = {}
+    for r in con.execute("""SELECT DISTINCT c.id, f.id AS face_id FROM main.change_log c, json_each(c.undo) side,
+                                   json_each(side.value) picked, json_each(picked.value) saved
+                            JOIN main.face f ON f.id = json_extract(saved.key, '$[0]')
+                            WHERE c.id IN (SELECT value FROM json_each(?)) AND c.kind = 'faces'
+                              AND picked.key IN ('face', 'face_not_person', 'face_question', 'face_question_skip')
+                            ORDER BY c.id, f.id""", (json.dumps(change_ids),)):
+        found.setdefault(r["id"], []).append(r["face_id"])
+    return found
+
+
+def recent(con: sqlite3.Connection, limit: int = 300, members_only: bool = False, kind: str | None = None,
+           before: int | None = None) -> list[dict]:
     """Changes, newest first, with who made them (role 'member' or 'admin'; None without family accounts) and whom
-    each widened access to. members_only: family members' changes alone."""
+    each widened access to. members_only: family members' changes alone; kind: those of one kind; before: those made
+    before this one."""
     names = dict(con.execute("SELECT id, name FROM main.person"))
     out = []
-    only = "WHERE a.role = 'member'" if members_only else ""
+    only = "AND a.role = 'member'" if members_only else ""
     # not c.undo: the rows kept to undo a big change (a merge, a camera's dates) are megabytes, and the list needs none
     for r in con.execute(f"""SELECT c.id, c.account_id, c.at, c.kind, c.summary, c.undone_at, c.widened, a.email,
                                     a.role, p.name AS who FROM main.change_log c
                              LEFT JOIN main.account a ON a.id = c.account_id LEFT JOIN main.person p ON p.id = a.person_id
-                             {only} ORDER BY c.id DESC LIMIT ?""", (limit,)):
+                             WHERE c.kind = coalesce(:kind, c.kind) AND (:before IS NULL OR c.id < :before) {only}
+                             ORDER BY c.id DESC LIMIT :limit""", {"kind": kind, "before": before, "limit": limit}):
         widened = {int(k): [names.get(p, "?") for p in v] for k, v in json.loads(r["widened"] or "{}").items()}
         out.append({**{k: r[k] for k in ("id", "account_id", "at", "kind", "summary", "undone_at", "email", "who",
                                           "role")},

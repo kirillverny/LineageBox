@@ -5,10 +5,13 @@
 <p class="meta">{% trans %}What was changed on the site, newest first: names, tags, dates, the family tree, people merged or
 removed. Undo puts one back, as long as nobody has changed the same thing again since.{% endtrans %} {% if widened %}<b>{{ widened }}</b>
 {% trans %}of them let a family member see more of the family than before (marked below): look at those first.{% endtrans %}{% endif %}</p>
-{% if has_members %}
+{% if has_members and not faces %}
 <p class="chips">{% if members %}{% trans %}<a href="/cleanup/changes">Everyone's changes</a> <b>Family members' only</b>{% endtrans %}
 {%- else %}{% trans %}<b>Everyone's changes</b> <a href="/cleanup/changes?members=1">Family members' only</a>{% endtrans %}{% endif %}</p>
 {% endif %}
+<p class="chips">{% if faces %}<a href="/cleanup/changes">{% trans %}All changes{% endtrans %}</a> <b>{% trans %}Answers about faces{% endtrans %}</b>
+{%- else %}<a href="/cleanup/changes?faces=1">{% trans %}Answers about faces{% endtrans %}</a>{% endif %}</p>
+{% if faces %}<p class="hint">{% trans %}Tap a face to answer about it again.{% endtrans %}</p>{% endif %}
 {% if rows %}
 <ul class="changes">
   {%- for r in rows %}
@@ -26,9 +29,15 @@ removed. Undo puts one back, as long as nobody has changed the same thing again 
     {%- if r.account_id %}<button type="button" class="quiet" data-api="/api/changes/undo-since" data-body='{{ {"account_id": r.account_id, "since": r.id}|tojson }}'
       data-confirm="{{ _('Undo this and everything %(email)s changed after it?', email=r.who or r.email) }}">{% trans %}Undo this and their later changes{% endtrans %}</button>{% endif %}
     {%- endif %}
+    {%- if faces_in.get(r.id) %}
+    <span class="faces">
+      {%- for f in faces_in[r.id][:12] %}<a href="/people/name?face={{ f }}" title="{{ _('Answer again') }}"><img src="/face/{{ f }}" alt="{{ _('The face') }}" loading="lazy" width="80" height="80"></a>{% endfor %}
+      {%- if faces_in[r.id]|length > 12 %} <span class="hint inline">{% trans n=(faces_in[r.id]|length - 12)|number %}and {{ n }} more{% endtrans %}</span>{% endif %}</span>
+    {%- endif %}
   </li>
   {%- endfor %}
 </ul>
+{% if older %}<p><a class="button" href="/cleanup/changes?{{ {"members": members|int, "faces": faces|int, "before": older}|urlencode }}">{% trans %}Older changes{% endtrans %}</a></p>{% endif %}
 {% else %}
 <p class="note">{% trans %}No changes yet.{% endtrans %}</p>
 {% endif %}

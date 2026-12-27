@@ -11,11 +11,13 @@ tapped on its photo) use:
   then says who it may be instead.
 - Who it is, typed: POST /api/faces/{id}/name {"name", "name_id"} (routes/faces.py). Don't know: POST
   /api/faces/{id}/skip (routes/home.py), never asked of this account again.
+- Skip: POST /api/faces/{id}/later {"together", "group"}, listed under Skipped for this account until it is answered.
 - POST /api/people/{id}/yes {"yes": [face ids]}: Check faces' ticked faces are them.
 - POST /api/faces/sure-yes {"step", "at_least"}: yes to every face of the queue's step (recognized, or looks like
   someone) that is at least so sure (people.how_sure), as one change to undo.
 """
 import json
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -41,6 +43,7 @@ ACCESS = {
     "/api/faces/{face_id}/who": MEMBER,
     "/api/faces/{face_id}/yes": MEMBER,
     "/api/faces/{face_id}/no": MEMBER,
+    "/api/faces/{face_id}/later": MEMBER,
     "/api/people/{person_id}/yes": MEMBER,
     "/api/faces/sure-yes": MEMBER,
 }
@@ -48,6 +51,8 @@ ACCESS = {
 QUEUE_FOR = 300  # seconds the faces recognized and the groups are kept for each viewer (_kept)
 STEPS = {"asked": N_("Asked about"), "suggested": N_("Looks like someone"), "recognized": N_("Recognized, to check"),
          "groups": N_("Groups to name")}
+# what an account answered without a name, to come back to: out of the queue, and not counted in it
+RETURN_TO = {"skipped": N_("Skipped"), "unknown": N_("You don't know"), "family": N_("You asked the family")}
 MOST_PASSED = 2000  # faces, and groups, a page passes over at most (Skip): the oldest are asked again
 GROUP_SHOWN = 12  # faces of a group on its card
 SURE_STEPS = ("suggested", "recognized")  # the steps whose faces can be said yes to at once, the surest
@@ -66,6 +71,10 @@ class NoBody(PersonBody):
     also: list[int] = Field(default_factory=list, max_length=5)  # nor any of these (Neither)
 
 
+class LaterBody(TogetherBody):
+    group: bool = False  # the face stands for its whole group
+
+
 class YesBody(BaseModel):
     yes: list[int] = Field(min_length=1, max_length=1000)
 
@@ -82,7 +91,7 @@ def _ids(text: str) -> list[int]:
 
 def _state(only: str, skip: str, skip_groups: str) -> dict:
     """Where a page is in the queue: one step of it only (or all), and the faces and groups it passed over."""
-    return {"only": only if only in STEPS else "", "skip": _ids(skip), "skip_groups": _ids(skip_groups)}
+    return {"only": only if only in (*STEPS, *RETURN_TO) else "", "skip": _ids(skip), "skip_groups": _ids(skip_groups)}
 
 
 def _kept(s: Site, v: access.Viewer, c) -> dict:
@@ -125,10 +134,34 @@ def _still_grouped(c, chunk) -> set:
                                        AND cluster_id IN (SELECT value FROM json_each(?))""", (json.dumps(chunk),))}
 
 
+def _to_return_to(c, v: access.Viewer) -> dict[str, list[tuple[str, int]]]:
+    """What the viewer's account left without a name, for each of RETURN_TO: ("face", id) or ("group", id), the last
+    left first. A face is where its last word puts it: asked the family about, else said not to know, else skipped;
+    and in none of them once someone has named it or said it isn't a face. Nothing without accounts."""
+    if v.account_id is None:
+        return {}
+    rows = lambda sql: c.execute(f"""{sql} AND {VISIBLE} ORDER BY at DESC, f.id DESC""", (v.account_id,)).fetchall()
+    family = [("face", r["id"]) for r in rows("""
+        SELECT f.id, t.asked_at AS at FROM face_question t JOIN face f ON f.id = t.face_id JOIN image i ON i.id = f.image_id
+        WHERE t.account_id = ? AND f.person_id IS NULL AND f.assigned_by IS NOT 'not_a_face'""")]
+    unknown = [("face", r["id"]) for r in rows("""
+        SELECT f.id, 0 AS at FROM face_question_skip t JOIN face f ON f.id = t.face_id JOIN image i ON i.id = f.image_id
+        WHERE t.account_id = ? AND coalesce(f.assigned_by, '') NOT IN ('user', 'not_a_face')""")]
+    skipped = [("group", r["cluster_id"]) if r["grouped"] and r["cluster_id"] is not None else ("face", r["id"])
+               for r in rows("""
+        SELECT f.id, f.cluster_id, t.grouped, t.at FROM face_skipped t JOIN face f ON f.id = t.face_id
+        JOIN image i ON i.id = f.image_id WHERE t.account_id = ? AND coalesce(f.assigned_by, 'auto') = 'auto'""")]
+    asked = set(family)
+    unknown = [x for x in unknown if x not in asked]
+    asked.update(unknown)
+    skipped = [x for x in dict.fromkeys(skipped) if x not in asked]
+    return {"skipped": skipped, "unknown": unknown, "family": family}
+
+
 def _next(s: Site, v: access.Viewer, c, w, state: dict, every_count: bool = False) -> tuple[dict | None, dict]:
-    """The next card of the queue, or of one step of it (state["only"]), leaving out what the page passed over and the
-    faces the viewer said they don't know; and how many each step has left (every step's for every_count, else those
-    up to the card's). The order:
+    """The next card of the queue, or of one step of it (state["only"]), leaving out what the page passed over and what
+    the viewer left without a name (_to_return_to: shown only when state["only"] is one of RETURN_TO); and how many
+    each step has left (every step's for every_count, else those up to the card's, and RETURN_TO's). The order:
     1. faces someone in the family asked about, the newest question first: someone is waiting for the answer;
     2. faces beside people named in their photo that look like someone else named (people.together, as Cleanup →
        Confirm faces): right 99.7% of the time at its bar, one tap each, and the face then counts for that person
@@ -141,6 +174,13 @@ def _next(s: Site, v: access.Viewer, c, w, state: dict, every_count: bool = Fals
     passed = set(state["skip"]) | {r[0] for r in c.execute(
         "SELECT face_id FROM face_question_skip WHERE account_id = ?", (v.account_id or 0,))}
     passed_groups, only = set(state["skip_groups"]), state["only"]
+    left = _to_return_to(c, v)
+    if only in RETURN_TO:
+        return _next_left(v, c, w, only, left, set(state["skip"]), passed_groups, every_count and _next(
+            s, v, c, w, {**state, "only": "", "skip": [], "skip_groups": []}, True)[1])
+    for kind, n in (x for found in left.values() for x in found):
+        (passed_groups if kind == "group" else passed).add(n)
+    left = {step: len(found) for step, found in left.items()}
 
     def asked():
         waiting = [q for q in who_is_this(c, v, 1000) if q["face_id"] not in passed]
@@ -166,6 +206,7 @@ def _next(s: Site, v: access.Viewer, c, w, state: dict, every_count: bool = Fals
             first, counts[step] = work()
             if found is None and first is not None and only in ("", step):
                 found = (step, first)
+        counts.update(left)
         if found is None:
             return None, counts
         step, first = found
@@ -184,6 +225,19 @@ def _next(s: Site, v: access.Viewer, c, w, state: dict, every_count: bool = Fals
             passed_groups.add(first)
         else:
             passed.add(first["face_id"] if step == "asked" else first[0])
+    return None, counts
+
+
+def _next_left(v: access.Viewer, c, w, only: str, left: dict, passed: set[int], passed_groups: set[int],
+               counts: dict | bool) -> tuple[dict | None, dict]:
+    """The next card of one of RETURN_TO, and the counts (counts: the queue's own, when they are wanted too)."""
+    counts = {**(counts or {}), **{step: len(found) for step, found in left.items()}}
+    for kind, n in left.get(only, []):
+        if n in (passed_groups if kind == "group" else passed):
+            continue
+        card = _group_card(v, c, n, w) if kind == "group" else _face_card(v, c, w, n, group=1)
+        if card is not None:
+            return {**card, "step": only}, counts
     return None, counts
 
 
@@ -280,7 +334,7 @@ def _group_card(v: access.Viewer, c, cluster_id: int, w=None) -> dict | None:
 
 def _sure_enough(s: Site, v: access.Viewer, c, step: str, bar: float) -> dict[int, list[int]]:
     """The faces of a step of the queue (SURE_STEPS) at least bar sure (people.how_sure), by person, but for those the
-    viewer said they don't know."""
+    viewer skipped, asked the family about or said they don't know."""
     if step == "recognized":
         found = people.recognized_sure(c, bar)
     else:
@@ -288,18 +342,21 @@ def _sure_enough(s: Site, v: access.Viewer, c, step: str, bar: float) -> dict[in
         found = {g["person_id"]: [f["id"] for f in g["faces"] if (f.get("sure") or 0) >= bar - 1e-9] for g in groups}
     unknown = {r[0] for r in c.execute("SELECT face_id FROM face_question_skip WHERE account_id = ?",
                                        (v.account_id or 0,))}
+    unknown |= {n for left in _to_return_to(c, v).values() for kind, n in left if kind == "face"}
     found = {pid: [f for f in faces if f not in unknown] for pid, faces in found.items()}
     return {pid: faces for pid, faces in found.items() if faces}
 
 
 @router.get("/people/name", response_class=HTMLResponse)
 def name_faces_page(request: Request, only: str = "", skip: str = "", skip_groups: str = "", sure: int = 98,
-                    v=Depends(viewer), c=Depends(con), w=Depends(writer), s: Site = Depends(site)):
+                    face: int | None = None, v=Depends(viewer), c=Depends(con), w=Depends(writer), s: Site = Depends(site)):
     """One face at a time, with how many each step of the queue has left above it. On a step whose names can be sure
     (SURE_STEPS), how many of its faces are at least each of people.SURE_BARS sure, to say yes to at once: sure, the
-    bar picked (percent)."""
+    bar picked (percent). face: that face's card first, whatever was said about it (to put an answer right)."""
     state = _state(only, skip, skip_groups)
     card, counts = _next(s, v, c, w, state, every_count=True)
+    if face is not None and (card := _face_card(v, c, w, face)) is None:
+        raise HTTPException(404, "No such face")
     surest = None
     if state["only"] in SURE_STEPS:
         bars = [(round(bar * 100), sum(map(len, _sure_enough(s, v, c, state["only"], bar).values())))
@@ -307,8 +364,9 @@ def name_faces_page(request: Request, only: str = "", skip: str = "", skip_group
         if any(n for _, n in bars):
             picked = sure if sure in dict(bars) else bars[0][0]
             surest = {"bars": bars, "bar": picked, "faces": dict(bars)[picked]}
-    return page(request, "name_faces.html", nav="people", card=card, counts=counts, steps=STEPS, one=False,
-                surest=surest, **state)
+    return page(request, "name_faces.html", nav="people", card=card, counts=counts, steps=STEPS,
+                return_to=RETURN_TO, one=False,
+                total=sum(counts.get(step, 0) for step in STEPS), surest=surest, **state)
 
 
 @router.get("/people/name/next", response_class=HTMLResponse)
@@ -317,7 +375,8 @@ def next_card(request: Request, only: str = "", skip: str = "", skip_groups: str
     """The next card, for app.js after an answer."""
     state = _state(only, skip, skip_groups)
     card, counts = _next(s, v, c, w, state)
-    return page(request, "_name_card.html", card=card, counts=counts, steps=STEPS, one=False, **state)
+    return page(request, "_name_card.html", card=card, counts=counts, steps=STEPS, return_to=RETURN_TO, one=False,
+                **state)
 
 
 @router.get("/people/name/face/{face_id}", response_class=HTMLResponse)
@@ -328,7 +387,7 @@ def face_card(request: Request, face_id: int, one: bool = False, only: str = "",
     card = _face_card(v, c, w, face_id, group=0 if one else 1)
     if card is None:
         raise HTTPException(404, "No such face")
-    return page(request, "_name_card.html", card=card, counts={}, steps=STEPS, one=one,
+    return page(request, "_name_card.html", card=card, counts={}, steps=STEPS, return_to=RETURN_TO, one=one,
                 **_state(only, skip, skip_groups))
 
 
@@ -400,6 +459,20 @@ def no(face_id: int, body: NoBody, v=Depends(viewer), c=Depends(con), w=Depends(
     return {"message": gettext("Not %(names)s: noted.") % {"names": pgettext(
         "names, any of them", "%(first)s or %(last)s") % {"first": ", ".join(names[:-1]), "last": names[-1]}
         if len(names) > 1 else names[0]}, "undo": kept.id}
+
+
+@router.post("/api/faces/{face_id}/later", dependencies=[Depends(from_app)])
+def later(face_id: int, body: LaterBody, v=Depends(viewer), c=Depends(con), w=Depends(writer)):
+    """Skip: left for later, under Skipped. Without accounts nothing is kept: the page passes it over by itself."""
+    if catalog.face(c, face_id) is None:
+        raise HTTPException(404, "No such face")
+    ids = [face_id, *together_faces(c, v, face_id, body.together)]
+    if v.account_id is not None:
+        now = datetime.now().isoformat(timespec="seconds")
+        w.executemany("INSERT OR REPLACE INTO face_skipped(face_id, account_id, grouped, at) VALUES (?, ?, ?, ?)",
+                      [(f, v.account_id, body.group, now) for f in ids])
+        w.commit()
+    return {}
 
 
 @router.post("/api/faces/sure-yes", dependencies=[Depends(from_app)])

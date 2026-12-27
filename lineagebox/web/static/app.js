@@ -3351,7 +3351,7 @@ function namingLeft(root) {
   const left = JSON.parse(root.querySelector("[data-naming-left]")?.dataset.namingLeft ?? "{}");
   const steps = [...document.querySelectorAll(".naming-steps a[data-step]")];
   for (const a of steps) if (a.dataset.step in left) a.dataset.left = left[a.dataset.step];
-  const all = steps.reduce((sum, a) => sum + Number(a.dataset.left ?? 0), 0);
+  const all = steps.reduce((sum, a) => sum + (a.hasAttribute("data-apart") ? 0 : Number(a.dataset.left ?? 0)), 0);
   for (const a of steps) {
     const n = a.dataset.step ? Number(a.dataset.left) : all;
     a.querySelector("span").textContent = num(n);

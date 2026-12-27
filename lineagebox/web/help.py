@@ -338,7 +338,7 @@ PAGES = {
     "name_faces": Page(N_("Name faces"), (
         N_("One face at a time, the whole photo beside it with the face outlined. “Is this …?”: Yes names the face as "
            "them; Not them says it isn't them, and then who else it may be is asked, or who it is; Skip leaves it for "
-           "later. A face nobody looks enough like has a box to type who it is in, and Don't know, after which you "
+           "later, under Skipped. A face nobody looks enough like has a box to type who it is in, and Don't know, after which you "
            "aren't asked about it again. Pick them from the names listed as you type: a click or a tap names the "
            "face at once (Enter alone adds the name as typed, as someone new). Recognition learns from every face you "
            "name."),
@@ -357,7 +357,10 @@ PAGES = {
            "more like: Yes names it them, “No, it's …” keeps the name it was given, and Neither says it is neither."),
         N_("Not a face hides a pattern, a statue or a poster. Ask the family puts a face on Home for everyone who sees "
            "its photo. Open the photo shows it with the others in it. Tapped the wrong answer? The message that says "
-           "what it did has Undo beside it.")),
+           "what it did has Undo beside it."),
+        N_("Skipped, You don't know and You asked the family, at the top, hold the faces you left without a name: open "
+           "one to answer about them after all. Log of answers, for admins, lists the answers about faces: tap a face "
+           "to answer again, or Undo.")),
         keys=(("→", N_("skip, as S does")),)),
     "cleanup_faces": Page(N_("Confirm faces"), (
         N_("Seen together: unnamed faces in photos where someone is already named, grouped by who they look most like. "
